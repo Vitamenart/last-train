@@ -67,6 +67,12 @@ void main(){ float by=bayer4(gl_FragCoord.xy), N=36.; vec2 q=(floor(vU*vec2(N*uS
       if(q.t>=0&&(q.wait-=dt)<0){ if(!pr.gone){ pr.gone=true; snd.flutter?.(1); } q.t+=dt; if(!q.v){ const s=Math.sign(q.z-pathZ(q.x))||-1; q.h=Math.atan2(-s*rnd(.5,1.2),rnd(.5,1.4)); q.v=rnd(3,4.5); q.up=rnd(4,6.5); q.w=rnd(-.16,.16); } q.f=Math.min(1,q.f+dt*7); q.v+=(rnd(11,15)-q.v)*Math.min(1,dt*.9); q.up+=((q.t<4?2.6:.8)-q.up)*Math.min(1,dt*.8); q.h+=(q.w+Math.sin(q.t*1.7+i)*.12)*dt; q.x+=Math.cos(q.h)*q.v*dt; q.z-=Math.sin(q.h)*q.v*dt; q.y+=q.up*dt; q.ph+=dt*(q.t<1.5?30:21); let e=q.h-q.yaw; e=Math.atan2(Math.sin(e),Math.cos(e)); q.yaw+=e*Math.min(1,dt*7); }
       q.a=Math.min(1,pr.t/2.5,q.t>0?Math.max(0,(13-q.t)/3.5):1); if(q.a>0&&q.x-st.x>-260) left++; pr.P.setXYZ(i,q.x,q.y,q.z); pr.D.setXYZW(i,q.yaw,q.ph,q.f,q.a); } pr.P.needsUpdate=pr.D.needsUpdate=true; if(pr.t>3&&!left) pr.B=null; }
 
+  // ---------- птицы, которых гудок поднимает с деревьев ----------
+  const NF=54, fl=(()=>{ const g=pr.o.geometry.clone(), P=new THREE.InstancedBufferAttribute(new Float32Array(NF*3),3), D=new THREE.InstancedBufferAttribute(new Float32Array(NF*4),4); g.setAttribute('iP',P); g.setAttribute('iD',D); g.instanceCount=NF; const o=new THREE.Mesh(g,pr.o.material); o.frustumCulled=false; o.visible=false; scene.add(o); return {o,P,D,B:null}; })();
+  function flush(sure){ if(fl.B||(!sure&&Math.abs(Math.sin(Math.floor(st.x/260)*12.9898+K.SEED)*43758.5453)%1>.6)) return false; const S=[]; for(const c of X.chunks.values()) for(const t of c.trees||[]){ const a=t.m.geometry.attributes.iP; for(let i=0;i<a.count;i++){ const x=a.getX(i), z=a.getZ(i), dx=x-st.x, d=Math.abs(z-pathZ(x)); if(dx>-45&&dx<95&&d>7&&d<48) S.push([x,a.getY(i),z,d]); } } if(S.length<5) return false;
+    const B=[], n=4+Math.random()*3|0; for(let k=0;k<n;k++){ const q=S[Math.random()*S.length|0], m=5+Math.random()*7|0, w=rnd(.05,.7), s=Math.sign(q[2]-pathZ(q[0]))||1, h=Math.atan2(-s*rnd(.4,1.3),rnd(-.7,1.2)); for(let i=0;i<m&&B.length<NF;i++) B.push({x:q[0]+rnd(-1.4,1.4),y:q[1]+rnd(3.4,6),z:q[2]+rnd(-1.4,1.4),h:h+rnd(-.5,.5),yaw:h,v:rnd(3,5),up:rnd(4.5,8),w:rnd(-.2,.2),ph:rnd(0,6),wait:w+rnd(0,.55),t:0}); } fl.B=B; snd.flutter?.(.8); return true; }
+  function flushed(dt){ const B=fl.B; fl.o.visible=!!B; if(!B) return; let left=0; for(let i=0;i<NF;i++){ const q=B[i]; if(!q||(q.wait-=dt)>0){ fl.D.setXYZW(i,0,0,0,0); if(q) left++; continue; } q.t+=dt; q.v+=(rnd(11,15)-q.v)*Math.min(1,dt*.9); q.up+=((q.t<3?2.4:.6)-q.up)*Math.min(1,dt*.8); q.h+=(q.w+Math.sin(q.t*1.9+i)*.18)*dt; q.x+=Math.cos(q.h)*q.v*dt; q.z-=Math.sin(q.h)*q.v*dt; q.y+=q.up*dt; q.ph+=dt*(q.t<1.5?31:22); const a=Math.min(1,q.t/.25,(12-q.t)/3.5); if(a>0) left++; fl.P.setXYZ(i,q.x,q.y,q.z); fl.D.setXYZW(i,q.h,q.ph,1,Math.max(0,a)); } fl.P.needsUpdate=fl.D.needsUpdate=true; if(!left) fl.B=null; }
+
   // ---------- метеорит ----------
   const met={t:9,on:false,boom:false}; let metAt=0;
   const clear=()=>wx.o<.42&&wx.f<.45&&wx.z<.3;
@@ -88,12 +94,12 @@ void main(){ float by=bayer4(gl_FragCoord.xy), N=36.; vec2 q=(floor(vU*vec2(N*uS
   function step(dt){ const calmSky=wx.g<1.7&&wx.r<.35&&wx.f<.5&&wx.s<.6;
     if((tBal-=dt)<0){ tBal=20; if(!bal.on&&calmSky&&U.uNight.value<.6&&!haunt(st.x+300)&&Math.abs(st.x-STATION)>500){ flyBalloon(); tBal=rnd(300,620); } }
     if((tPer-=dt)<0) tPer=!pr.B&&wx.r<.3&&wx.g<2.2&&U.uNight.value<.7&&perch(330,440)?rnd(600,1200):5; // очень редко
-    lamps(dt); balloon(dt); ghosts(dt); perched(dt); wonders(dt); }
+    lamps(dt); balloon(dt); ghosts(dt); perched(dt); flushed(dt); wonders(dt); }
   // гудок: звери врассыпную, призраки тают
-  function honk(){ for(const a of herd){ const d=a.z-pathZ(a.x); if(Math.abs(a.x-st.x+10)<150&&Math.abs(d)<85&&a.st!=='cross'){ a.st='flee'; a.t=3.5+Math.random()*2.5; a.dir=Math.atan2(-Math.sign(d||1),(Math.random()-.5)*1.5); } } scare=7; if(pr.B&&pr.B[0]&&Math.abs(pr.B[0].x-st.x)<170) startle(); if(bal.on) bal.on.burn=2.4; }
-  function reset(all){ lights.fill(null); bal.on=null; pr.B=null; pr.o.visible=false; for(const f of gh){ f.on=null; f.a=0; f.h.visible=false; } bal.g.visible=false; met.on=false; if(all){ metAt=rnd(5000,END*.6); tBal=rnd(90,200); tPer=rnd(240,600); } }
+  function honk(){ for(const a of herd){ const d=a.z-pathZ(a.x); if(Math.abs(a.x-st.x+10)<150&&Math.abs(d)<85&&a.st!=='cross'){ a.st='flee'; a.t=3.5+Math.random()*2.5; a.dir=Math.atan2(-Math.sign(d||1),(Math.random()-.5)*1.5); } } scare=7; if(pr.B&&pr.B[0]&&Math.abs(pr.B[0].x-st.x)<170) startle(); flush(); if(bal.on) bal.on.burn=2.4; }
+  function reset(all){ lights.fill(null); bal.on=null; pr.B=null; pr.o.visible=false; fl.B=null; fl.o.visible=false; for(const f of gh){ f.on=null; f.a=0; f.h.visible=false; } bal.g.visible=false; met.on=false; if(all){ metAt=rnd(5000,END*.6); tBal=rnd(90,200); tPer=rnd(240,600); } }
   // показать сразу, из настроек
   const SHOW={ perch(){ for(let i=0;i<30&&!perch(55+i*8,110+i*10);i++); }, balloon:flyBalloon, meteor(){ night(); st.pitch=Math.min(st.pitch,.12); setTimeout(meteor,X.TEST?0:2500); } }, night=()=>{ if(U.uNight.value<.85) X.toHour(22.5); };
   const HARD=/meteor|balloon/; function show(k){ if(!SHOW[k]) return; if(HARD.test(k)&&(wx.f>.4||wx.o>.4)) X.weather('broken'); SHOW[k](); }
   reset(true);
-  return { pts:scene.children.find(o=>o.geometry===lg), step, honk, reset, show, bal, pr, gh, lights, haunt }; }
+  return { pts:scene.children.find(o=>o.geometry===lg), step, honk, reset, show, flush, fl, bal, pr, gh, lights, haunt }; }

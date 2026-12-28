@@ -7,7 +7,7 @@ function dab(c, x, y, r, col, ang, sq=.55){ c.save(); c.translate(x,y); c.rotate
 const hx=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)/255), pick=(r,a)=>a[r()*a.length|0], hs=a=>a.map(hx);
 const C={ spruce:hs(['#2c5a48','#33664c','#26504a','#3d7350']), frost:hs(['#2f5560','#375f68','#28495a']), oak:hs(['#4f8448','#5c9449','#437a4c','#6ca350']), birch:hs(['#d99a3a','#e6ab45','#c9822f','#efbf5a']), pine:hs(['#3f7050','#4a7d54','#35624e']), poplar:hs(['#4c7f42','#5f9449','#416f45']), bush:hs(['#4c7c44','#5c8c48','#3f6d48']) };
 const WOOD=hx('#8a5540'), RED=hx('#a05c40'), PALE=hx('#ece4d8'), GREY=hx('#6e5a56'), SNOW=hx('#eef1fb');
-// вид комка: 1 круглая листва, 2 хвоя, 3 травинки, 4 цветок, 5 снег
+// вид комка: 1 круглая листва, 2 хвоя, 3 травинки, 4 цветок, 5 снег, 6 свисающие ветви ивы
 class P { constructor(s){ this.r=rng(s); this.p=[];this.n=[];this.c=[];this.k=[];this.i=[]; }
   quad(ps,n,col,ks){ const b=this.p.length/3; ps.forEach((q,j)=>{ this.p.push(...q); this.n.push(...n); this.c.push(...col); this.k.push(...ks[j]); }); this.i.push(b,b+1,b+2,b,b+2,b+3); }
   card(x,y,z,w,h,n,col,kind){ const v=Math.floor(this.r()*50); this.quad([[x,y,z],[x,y,z],[x,y,z],[x,y,z]],n,col,[[-w,-h],[w,-h],[w,h],[-w,h]].map(q=>[...q,kind,v])); return this; }
@@ -44,11 +44,16 @@ const MODEL={
  [T.fire]:v=>{ const m=new P(180+v), c=hs(['#c85aa8','#b04a9c','#de7abc']); for(let i=0;i<4;i++){ const x=(m.r()-.5)*1.5, z=(m.r()-.5)*1.5, h=1+m.r()*.6; m.card(x,h*.35,z,.24,h*.38,[0,1,0],hx('#4f7c4c'),3); for(let q=0;q<4;q++) m.card(x,h*(.62+q*.17),z,.19-q*.035,.13,[0,1,0],pick(m.r,c),4); } return m; },
  [T.apple]:v=>{ const m=new P(190+v), c=hs(v===1?['#d98aa0','#e8a4b4','#f2c0c8','#f8dcdc']:['#d8b8bc','#ead0d0','#f4e4e0','#fbf4ee']); m.trunk(0,0,-.4,2.6,.36,.24,WOOD).trunk(0,0,2,3.4,.2,.1,WOOD,1.2,.4).trunk(0,0,2,3.4,.2,.1,WOOD,-1,-.7).blob(0,4.1,0,2.1,1.5,c,24,.8).blob(1.4,3.6,.6,1.3,1,c,11,.7).blob(-1.3,3.7,-.8,1.3,1,c,11,.7).blob(0,3.2,0,1.6,.6,C.oak,8,.6); return m; },
  [T.larch]:v=>spruce(200,v,hs(['#b08a3a','#c49a40','#9a7c3c','#d8b04c']),0),
- [T.willow]:v=>{ const m=new P(210+v), c=hs(['#6f8a48','#809a50','#5c7a48','#93a85a']); m.trunk(0,0,-.4,3.4,.5,.34,GREY,.4,0).blob(.3,4.8,0,2,1.2,c,16,.9); for(let i=0;i<11;i++){ const a=i*.571, R=1.9+m.r()*.6; for(let q=0;q<4;q++) m.card(.3+Math.cos(a)*(R+q*.1),4.4-q*.85,Math.sin(a)*(R+q*.1),.42-q*.05,.62,[Math.cos(a),.3,Math.sin(a)],pick(m.r,c),3); } return m; },
+ [T.willow]:v=>{ const m=new P(210+v), c=hs(['#6f8f48','#7f9f50','#5e8046','#90ad5a']), dk=hs(['#557443','#4c6a40','#5e7c46']), lx=(v%2?-1:1)*.5; // плакучая ива: толстый ствол, пышная шапка, с её краёв завесой свисают тонкие ветви разной длины
+   m.trunk(0,0,-.4,2.6,.62,.42,GREY,lx*.4,.1); m.trunk(lx*.4,.1,2.5,5,.3,.14,GREY,lx*2.2,.5); m.trunk(lx*.4,.1,2.5,5.2,.32,.15,GREY,-lx*1.7,-.4); m.trunk(lx*.4,.1,2.5,5.4,.26,.12,GREY,lx*.1,-1.1);
+   for(let i=0;i<9;i++){ const a=i*.698+v, R=1.5+m.r()*.3; m.card(Math.cos(a)*R,4.05+m.r()*.3,Math.sin(a)*R,.95,1.35,[Math.cos(a)*.7,.1,Math.sin(a)*.7],pick(m.r,dk),6); }
+   for(let i=0;i<13;i++){ const a=i*.4833+v*.7, R=2.35+m.r()*.45, h=1.75+m.r()*.45; m.card(Math.cos(a)*R,5.5-h,Math.sin(a)*R,.85+m.r()*.2,h,[Math.cos(a),.25,Math.sin(a)],pick(m.r,c),6); }
+   m.blob(0,5.75,0,2.3,1.0,c,24,.95); m.blob(lx,6.45,.3,1.4,.7,c,10,.8); for(let i=0;i<7;i++){ const a=i*.9+v, R=1.9+m.r()*.5, h=1.2+m.r()*.4; m.card(Math.cos(a)*R,6.2-h,Math.sin(a)*R,.8,h,[Math.cos(a)*.9,.45,Math.sin(a)*.9],pick(m.r,c.slice(1)),6); } return m; },
  [T.salt]:v=>stone(220,v,1),
  // бамбук: пучок тонких стволов с коленцами, макушки клонятся в стороны, листья длинными кистями
  [T.bamboo]:v=>{ const m=new P(230+v), st=hs(['#8aa24c','#7a9644','#9cae58','#6f8a40']), lf=hs(['#5f8f3e','#74a448','#4f7f3c','#8ab452']); for(let i=0;i<6;i++){ const a=i*1.05+v, x=Math.cos(a)*(.35+m.r()*.75), z=Math.sin(a)*(.35+m.r()*.75), H=8.5+m.r()*4.5, dx=Math.cos(a)*(.4+m.r()*.6), dz=Math.sin(a)*(.4+m.r()*.6), c=st[i%4]; m.trunk(x,z,-.4,H*.55,.13,.11,c,dx*.4,dz*.4).trunk(x+dx*.4,z+dz*.4,H*.55,H,.10,.04,c,dx*1.5,dz*1.5); for(let q=1;q<4;q++) m.trunk(x+dx*.4*q/5,z+dz*.4*q/5,H*.55*q/4,H*.55*q/4+.09,.17,.17,c.map(w=>w*.72));
     for(let q=0;q<6;q++){ const f=.42+q*.11, y=H*f, k=f<.55?.4*f/.55:.4+(f-.55)/.45*1.5, b=a+q*2.4+m.r(), R=.5+m.r()*.35; m.card(x+dx*k+Math.cos(b)*R,y,z+dz*k+Math.sin(b)*R,.62,.5,[Math.cos(b)*.7,.6,Math.sin(b)*.7],pick(m.r,lf),q%2?1:2); } } return m; },
+ [T.sun]:v=>{ const m=new P(240+v), g=hx('#5f8a42'); for(let i=0;i<3;i++){ const x=(i-1)*.62+(m.r()-.5)*.2, z=(m.r()-.5)*.8, h=1.35+m.r()*.4; m.card(x,h*.45,z,.3,h*.5,[0,1,0],g,3).card(x,h*.5,z,.34,.26,[0,1,0],hx('#6f9a4a'),1).card(x,h+.1,z,.36,.36,[.2,.9,.2],hx(pick(m.r,['#f0bc38','#f6cc4c','#e8a92e'])),4).card(x,h+.1,z,.15,.15,[.2,1,.2],hx('#5a3a2c'),4); } return m; },
  16:v=>{ const m=new P(160+v), c=[FLOWER[3],FLOWER[1],FLOWER[2],hx('#7ea4e0')][v]; for(let i=0;i<4;i++) m.card((m.r()-.5)*2.2,.34,(m.r()-.5)*2.2,.13,.13,[0,1,0],c,4); return m; } };
 export const FLOWERS=16, KINDS=Object.keys(MODEL).map(Number);
 export const variants=t=>t===T.tulip?5:t===FLOWERS?4:3;

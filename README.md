@@ -2,8 +2,8 @@
 
 Ранний прототип игры: поезд уходит от потопа из Нидерландов в Гималаи.
 
-**Играть в браузере:** https://vitamenart.github.io/last-train/
+**Играть в браузере:** https://vitamen.art/last-train/
 
 Лучше всего открывать на компьютере.
 
-Чужое в игре: библиотека three.js (лицензия MIT, `three-license.txt`) и шрифт Pixelify Sans (лицензия SIL OFL, `pixelify-license.txt`).
+Чужое в игре: библиотека three.js (лицензия MIT, `three-license.txt`) и шрифт (лицензия SIL OFL, `trainpixel-license.txt`).

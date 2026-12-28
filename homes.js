@@ -8,8 +8,8 @@ export function addShapes(THREE,geo,flat){
 }
 
 // b на стене: ax 'z' — длинная стена, 'x' — торец; s — сторона, u — место вдоль стены, off — расстояние от центра
-function wall(b,ax,s,u,y,off){ return (du,dy,w,h,t,c,em=0,lift=0)=>{ const o=s*(off+lift+t/2); return ax==='z'?b.box(u+du,y+dy,o,w,h,t,c,em):b.box(o,y+dy,u+du,t,h,w,c,em); }; }
-function win(b,ax,s,u,y,off,w,h,o={}){ const q=wall(b,ax,s,u,y,off), f=o.f||'#e8e0d0', k=Math.abs(Math.sin(u*12.9+y*7.3+s*3.1+off)), t=.09;
+export function wall(b,ax,s,u,y,off){ return (du,dy,w,h,t,c,em=0,lift=0)=>{ const o=s*(off+lift+t/2); return ax==='z'?b.box(u+du,y+dy,o,w,h,t,c,em):b.box(o,y+dy,u+du,t,h,w,c,em); }; }
+export function win(b,ax,s,u,y,off,w,h,o={}){ const q=wall(b,ax,s,u,y,off), f=o.f||'#e8e0d0', k=Math.abs(Math.sin(u*12.9+y*7.3+s*3.1+off)), t=.09;
   q(0,0,w,h,.05,WIN,1); q(-w/2,-t,t,h+2*t,.12,f); q(w/2,-t,t,h+2*t,.12,f); q(0,h,w,t,.12,f); q(0,-.12,w+.3,.12,.26,o.sill||f);
   if(!b.dead||k>.35){ q(0,0,.06,h,.08,f); if(h>.8) q(0,h*.62,w,.06,.08,f); }
   if(b.dead&&k>.62) for(const e of [-.2,.18]){ ax==='z'?b.add('box',u,y+h/2+e,s*(off+.18),w+.4,.17,.05,'#8a6a4c',0,0,0,e*1.5):b.add('box',s*(off+.18),y+h/2+e,u,.05,.17,w+.4,'#8a6a4c',0,e*1.5); }
