@@ -1,0 +1,277 @@
+// МИР: маршрут, биомы, рельеф. Числа здесь можно менять, чтобы настраивать биомы.
+export const W = 4500;              // длина одного биома
+export const T = { spruce:0, spruceSnow:1, oak:2, birch:3, pine:4, bare:5, bush:6, dry:7, grass:8, tulip:9, rock:10, rockSnow:11, poplar:12, reed:13, dead:14, shrubSnow:15, poppy:17, fire:18, apple:19, larch:20, willow:21, salt:22, bamboo:23 };
+
+// trees / small: [рисунок, вес, мин. высота, макс. высота]
+// hill: горы на горизонте (0 ровная линия), mounts и mA: сколько гор у путей и их рост, far: город на горизонте,
+// land: как часты завод, дальняя деревня и дальний город, bag: что встречается по пути
+export const BIOMES = [
+ { name:'Нидерланды', snd:0, fauna:['cow', 'sheep', 'hare'], note:'Каналы, мельницы и тюльпаны', base:.35, amp:1.1, ridge:0, mesa:0, polder:1, water:-.75, snow:0,
+   a:'#6a9a50', b:'#86ae58', c:'#4f8650', rock:'#6d6a5c', dens:.13, trees:[[T.poplar,3,8,12],[T.oak,2,5,8]],
+   udens:.55, small:[[T.grass,3,.8,1.5],[T.reed,3,1.3,2.4],[T.bush,1,1.2,2]], homes:2, kind:'nl', 
+   hill:0, mounts:0, mA:1, far:0.7, land:[0.45, 0.9, 0.5], bag:{road:3,fork:2,loop:1,river:2},
+   weather:['rain','fog','drizzle','rain','mist','clouds','overcast','farrain','rainbow','clear','murk'] },
+ { name:'Рур', snd:1, fauna:['deer','fox','hare','boar'], note:'Заводы, трубы и ржавые краны', base:0.9, amp:4.2, ridge:0, mesa:0, polder:0, water:-2.4, snow:0, works:1,
+   a:'#6d7f4e', b:'#86905a', c:'#566d4c', rock:'#6a6260', dens:0.22, trees:[[T.birch,4,6,10],[T.oak,2,5,8],[T.dead,1,5,8],[T.poplar,1,8,11]],
+   udens:0.55, small:[[T.grass,3,.7,1.4],[T.dry,3,.7,1.5],[T.bush,1.4,1,2.2],[T.rock,.6,.8,2]], homes:1, kind:'fach',
+   hill:0.1, mounts:0, mA:1, far:1, land:[1, 0.6, 1], bag:{road:4,fork:4,loop:2,river:2},
+   weather:['overcast','drizzle','rain','clouds','fog','farrain','broken','storm','deluge'] },
+ { name:'Альпы', snd:1, fauna:['cow','goat','deer','fox'], note:'Луга, шале и дорога, которая петляет между гор', base:1.6, amp:7, ridge:92, mesa:0, polder:0, water:-1.6, snow:.1, bend:34,
+   a:'#5f9e4c', b:'#7fb858', c:'#4a8650', rock:'#7c7f8a', dens:.42, trees:[[T.spruce,8,8,14],[T.larch,2,8,12],[T.birch,.8,6,9]],
+   udens:.75, small:[[T.grass,5,.7,1.4],[T.bush,.8,1,2],[T.rock,1,.8,2.6],[T.poppy,.6,.6,1]], homes:1.3, kind:'chalet',
+   hill:1.2, mounts:3, mA:.8, far:0, land:[.1,.9,0], bag:{road:2,loop:1,river:3,gorge:3,tunnel:1},
+   weather:['clear','broken','clouds','rainbow','rain','mist','storm','clear'] },
+ { name:'Альпийский перевал', snd:6, fauna:['goat','wolf','deer'], note:'Снег, виадуки и крутые повороты', base:2.4, amp:8, ridge:122, mesa:0, polder:0, water:-9, snow:.55, bend:38,
+   a:'#8a9a86', b:'#a9b4a4', c:'#6d8274', rock:'#6c7084', dens:.3, trees:[[T.spruceSnow,6,7,13],[T.spruce,3,7,12],[T.larch,1,7,11]],
+   udens:.3, small:[[T.rock,2,.8,3],[T.rockSnow,2,.8,2.8],[T.grass,2,.5,1.1],[T.shrubSnow,1,.8,1.6]], homes:.5, kind:'chalet',
+   hill:1.4, mounts:2, mA:.8, far:0, land:[0,.4,0], bag:{road:1,loop:1,gorge:5,tunnel:2},
+   weather:['clear','snow','sunsnow','mist','broken','blizzard','clouds','clear'] },
+ { name:'Германия', snd:1, fauna:['deer','hare','boar','cow','fox'], note:'Фахверковые дома, замок и старый Берлин', base:.8, amp:3.6, ridge:0, mesa:0, polder:0, water:-2.4, snow:0,
+   a:'#5f9450', b:'#84aa58', c:'#4a7f4c', rock:'#77705f', dens:.36, trees:[[T.oak,5,6,10],[T.spruce,2,8,13],[T.birch,1,7,11],[T.poplar,.8,8,12]],
+   udens:.55, small:[[T.grass,4,.8,1.5],[T.bush,2,1.2,2.4],[T.dry,.6,.8,1.4]], homes:1.7, kind:'fach', 
+   hill:0.16, mounts:0, mA:1, far:0.7, land:[0.7, 1, 0.6], bag:{road:3,fork:2,loop:1,river:2},
+   weather:['clouds','broken','drizzle','overcast','clear','rain','mist','storm','rainbow','deluge'] },
+ { name:'Польша', snd:1, fauna:['deer', 'bear', 'boar', 'fox', 'deer'], note:'Старый смешанный лес', base:.9, amp:4, ridge:5, mesa:0, polder:0, water:-2.4, snow:0,
+   a:'#558a4c', b:'#6f9e54', c:'#44784c', rock:'#77705f', dens:.95, trees:[[T.spruce,5,7,13],[T.oak,4,6,10],[T.pine,2,9,14],[T.dead,.3,5,8]],
+   udens:.6, small:[[T.bush,3,1.2,2.6],[T.grass,3,.7,1.4],[T.rock,.6,.8,2]], homes:.8, kind:'log', 
+   hill:0.06, mounts:0, mA:1, far:0.8, land:[0.6, 0.8, 0.5], bag:{road:2,fork:2,loop:1,river:3},
+   weather:['fog','clouds','rain','broken','storm','mist','clear','mackerel','hurricane'] },
+ { name:'Трансильвания', haunt:1, bend:18, snd:1, fauna:['wolf','deer','bear','wolf'], note:'Карпаты, город-призрак и замок в зелёном тумане', base:1.6, amp:6, ridge:44, mesa:0, polder:0, water:-2.6, snow:0,
+   a:'#4f6e4a', b:'#6b7c4e', c:'#3c5a48', rock:'#5c5864', dens:.5, trees:[[T.spruce,6,7,13],[T.dead,2.4,5,9],[T.oak,.6,6,9]],
+   udens:.55, small:[[T.grass,3,.7,1.4],[T.bush,1,1,2.2],[T.dry,2,.7,1.4],[T.rock,1,.8,2.4]], homes:.15, kind:'log', 
+   hill:.9, mounts:2, mA:.8, far:0, land:[0,.2,0], bag:{road:2,river:2,gorge:2,tunnel:1},
+   weather:['mist','overcast','fog','broken','storm','mist','drizzle','murk'] },
+ { name:'Болота Полесья', mid:1, snd:1, fauna:['elk','boar','fox'], note:'Туман, топь и сухие стволы', base:-.2, amp:2.6, ridge:0, mesa:0, polder:0, water:-.85, snow:0,
+   a:'#5f7d4a', b:'#7c8a4c', c:'#4a6a4e', rock:'#6a6656', dens:.26, trees:[[T.dead,3,5,8],[T.birch,1.4,6,9],[T.spruce,1,6,10],[T.willow,2.4,5,8]],
+   udens:.85, small:[[T.reed,5,1.3,2.6],[T.grass,2,.8,1.5],[T.bush,.7,1,2]], homes:.35, kind:'log', 
+   hill:0, mounts:0, mA:1, far:0, land:[0.15, 0.35, 0], bag:{road:2,fork:1,loop:1,river:4},
+   weather:['fog','mist','drizzle','fog','overcast','rain','clear','broken','murk'] },
+ { name:'Поля Беларуси', snd:1, fauna:['deer','elk','hare','cow','boar'], note:'Рожь, васильки и деревянные хутора', base:0.7, amp:3, ridge:0, mesa:0, polder:0, water:-2.4, snow:0,
+   a:'#a8a552', b:'#c2b45c', c:'#7f9850', rock:'#77705f', dens:0.16, trees:[[T.birch,3,6,10],[T.oak,3,6,10],[T.spruce,1.4,7,12],[T.poplar,1,8,11]],
+   udens:0.8, small:[[T.grass,6,.9,1.6],[T.dry,3,.9,1.6],[T.bush,.6,1,2]], homes:1.5, kind:'log',
+   hill:0, mounts:0, mA:1, far:0.4, land:[0.4, 1, 0.3], bag:{road:3,fork:1,loop:1,river:2},
+   weather:['clouds','clear','rain','broken','rainbow','farrain','mist','storm','mackerel'] },
+ { name:'Москва', town:'block', snd:2, fauna:['hare','fox','elk'], note:'Кремль, высотки и пустые кварталы', base:.7, amp:2.4, ridge:0, mesa:0, polder:0, water:-2.4, snow:.06,
+   a:'#7f8f58', b:'#979c62', c:'#677f54', rock:'#77726c', dens:.2, trees:[[T.birch,4,7,11],[T.poplar,2,8,12],[T.oak,1.4,6,9],[T.spruce,1,7,11]],
+   udens:.5, small:[[T.grass,4,.7,1.4],[T.bush,1.6,1,2.2],[T.dry,2,.7,1.5]], homes:1.2, kind:'izba', 
+   hill:0, mounts:0, mA:1, far:1, land:[0.6, 0.5, 1], bag:{road:4,fork:3,loop:2,river:1},
+   weather:['overcast','drizzle','clouds','sunsnow','snow','broken','clear','leaves'] },
+ { name:'Русская равнина', snd:2, fauna:['elk', 'deer', 'horse', 'fox', 'hare'], note:'Берёзы и золотая осень', base:.7, amp:3.4, ridge:0, mesa:0, polder:0, water:-2.4, snow:0,
+   a:'#b0934e', b:'#c6a75a', c:'#8c9450', rock:'#8a7a62', dens:.42, trees:[[T.birch,6,7,12],[T.spruce,1.5,7,12],[T.oak,.6,6,9]],
+   udens:.6, small:[[T.grass,4,.8,1.5],[T.bush,1,1.2,2.2],[T.dry,2,.8,1.6]], homes:1.8, kind:'izba', 
+   hill:0, mounts:0, mA:1, far:0.5, land:[0.5, 1, 0.4], bag:{road:3,fork:1,loop:2,river:3},
+   weather:['leaves','clear','rain','mackerel','leaves','broken','clouds','storm','mist','hurricane'] },
+ { name:'Казань и Волга', snd:2, fauna:['horse','hare','fox','deer'], note:'Белый кремль над широкой рекой', base:0.6, amp:3.8, ridge:0, mesa:0, polder:0, water:-2, snow:0,
+   a:'#7d9a50', b:'#98ac5c', c:'#5f8450', rock:'#a08a70', dens:0.24, trees:[[T.oak,4,6,10],[T.birch,2,6,10],[T.poplar,2,8,12],[T.willow,1.4,5,8]],
+   udens:0.6, small:[[T.grass,4,.8,1.5],[T.bush,1.4,1,2.2],[T.reed,1,1.2,2]], homes:1.6, kind:'izba',
+   hill:0.05, mounts:0, mA:1, far:0.9, land:[0.6, 0.9, 0.7], bag:{road:2,fork:2,loop:1,river:5},
+   weather:['clear','clouds','broken','rainbow','rain','mist','storm','mackerel','murk'] },
+ { name:'Тайга Предуралья', mid:1, snd:2, fauna:['bear','elk','wolf','fox'], note:'Кедры, поздний иван-чай и первый снег', base:1, amp:5.5, ridge:10, mesa:0, polder:0, water:-2, snow:.6,
+   a:'#4d7a58', b:'#6f8f5e', c:'#3f665a', rock:'#5f6072', dens:.95, bloom:T.fire, trees:[[T.spruce,5,9,14],[T.pine,3,9,14],[T.larch,2,8,13],[T.spruceSnow,3.4,8,12]],
+   udens:.7, small:[[T.grass,2,.8,1.4],[T.fire,.5,1,2],[T.bush,1,1,2],[T.shrubSnow,1,1,2],[T.rock,.5,.8,2],[T.rockSnow,.4,.8,2]], homes:.5, kind:'log', 
+   hill:0.4, mounts:1, mA:0.55, far:0.35, land:[0.45, 0.5, 0.2], bag:{road:2,fork:1,loop:1,river:2,gorge:1},
+   weather:['clouds','snow','fog','sunsnow','overcast','clear','storm','broken'] },
+ { name:'Екатеринбург', snd:3, fauna:['elk', 'bear', 'wolf', 'deer'], note:'Зимний Урал, большая станция', base:1, amp:5, ridge:16, mesa:0, polder:0, water:-2.4, snow:1,
+   a:'#c9d3ea', b:'#dfe6f5', c:'#a9b6d8', rock:'#5d5f7c', dens:.72, trees:[[T.spruceSnow,6,7,13],[T.bare,2,6,9],[T.pine,.6,9,13]],
+   udens:.25, small:[[T.shrubSnow,2,1,2],[T.rockSnow,1,.8,2]], homes:1.6, kind:'izba', 
+   hill:0.4, mounts:2, mA:0.6, far:1, land:[1, 0.8, 1], bag:{road:2,fork:2,loop:1,river:1,gorge:1,tunnel:1},
+   weather:['snow','clear','blizzard','sunsnow','snow','overcast','fog','broken'] },
+ { name:'Западная Сибирь', snd:3, fauna:['elk','bear','wolf','fox'], note:'Замёрзшие болота без конца и края', base:0.1, amp:2.2, ridge:0, mesa:0, polder:0, water:-0.8, snow:0.8,
+   a:'#aab7c8', b:'#c6d0de', c:'#8a9b9a', rock:'#5f6072', dens:0.4, trees:[[T.spruceSnow,3,6,11],[T.dead,2.4,5,8],[T.bare,2.4,5,8],[T.larch,1,8,12]],
+   udens:0.5, small:[[T.shrubSnow,3,.9,2],[T.reed,3,1.2,2.2],[T.dry,2,.7,1.4]], homes:0.4, kind:'log',
+   hill:0, mounts:0, mA:1, far:0.15, land:[0.6, 0.3, 0.2], bag:{road:1,fork:1,loop:2,river:4},
+   weather:['snow','fog','blizzard','overcast','sunsnow','clear','mist'] },
+ { name:'Озёрный край', mid:1, snd:2, fauna:['deer','horse','hare'], note:'Синие озёра и гранитные скалы', base:.4, amp:8.5, ridge:14, mesa:0, polder:0, water:-.9, snow:0,
+   a:'#6a9660', b:'#8aa968', c:'#4f8262', rock:'#8d7f86', dens:.3, trees:[[T.pine,5,8,13],[T.birch,2,6,10],[T.larch,1,7,11]],
+   udens:.55, small:[[T.grass,3,.7,1.4],[T.rock,1.6,.9,2.8],[T.reed,1.4,1,2],[T.bush,.7,1,2]], homes:.8, kind:'izba', 
+   hill:0.35, mounts:1, mA:0.6, far:0.5, land:[0.25, 0.7, 0.3], bag:{road:2,fork:1,loop:1,river:3,gorge:1},
+   weather:['clear','clouds','storm','rainbow','mist','mackerel','rain','broken','hurricane'] },
+ { name:'Астана', snd:4, fauna:['horse','hare','fox'], note:'Стеклянные башни посреди степи', base:0.7, amp:2.6, ridge:0, mesa:0, polder:0, water:-3, snow:0, town:'glass',
+   a:'#9c9f5e', b:'#b2b068', c:'#7f925a', rock:'#8a7d6c', dens:0.05, trees:[[T.poplar,3,6,10],[T.birch,1,5,8]],
+   udens:0.6, small:[[T.grass,5,.7,1.3],[T.dry,2,.7,1.4],[T.bush,.6,1,2]], homes:0.8, kind:'yurt',
+   hill:0, mounts:0, mA:1, far:1, land:[0.4, 0.4, 1], bag:{road:4,fork:3,loop:2,river:1},
+   weather:['clear','broken','clouds','dust','storm','mackerel','sunsnow'] },
+ { name:'Казахстан', snd:4, fauna:['horse', 'camel', 'sheep'], note:'Степь до горизонта', base:.8, amp:4.5, ridge:0, mesa:0, polder:0, water:-9, snow:0,
+   a:'#a89a5e', b:'#beac6c', c:'#87905a', rock:'#93806a', dens:.012, trees:[[T.poplar,1,6,9],[T.dead,1,4,6]],
+   udens:.75, small:[[T.grass,5,.7,1.4],[T.dry,3,.7,1.5],[T.rock,.5,.6,1.6]], homes:.9, kind:'yurt', 
+   hill:0, mounts:0, mA:1, far:0.6, land:[0.5, 0.5, 0.5], bag:{road:3,fork:2,loop:1,gorge:1},
+   weather:['clear','heat','clouds','broken','storm','clear','mackerel','farrain'] },
+ { name:'Озеро Балхаш', snd:4, fauna:['camel','horse','fox'], note:'Бирюзовая вода и пустые причалы', base:0.1, amp:3.4, ridge:0, mesa:0, polder:0, water:-0.9, snow:0,
+   a:'#b5a368', b:'#c9b67a', c:'#969860', rock:'#9a8672', dens:0.02, trees:[[T.poplar,1,5,8],[T.dead,1,3,6],[T.willow,1,4,6]],
+   udens:0.55, small:[[T.reed,4,1.2,2.4],[T.dry,4,.7,1.5],[T.grass,2,.7,1.3]], homes:0.6, kind:'yurt',
+   hill:0, mounts:0, mA:1, far:0.4, land:[0.6, 0.4, 0.4], bag:{road:2,fork:1,loop:1,river:1},
+   weather:['clear','mackerel','heat','broken','clouds','storm','dust','farrain','hurricane'] },
+ { name:'Чарынский каньон', bend:14, snd:4, fauna:['goat','horse','fox'], note:'Красные стены и каменные башни', base:1.4, amp:5, ridge:0, mesa:44, polder:0, water:-9, snow:0,
+   a:'#b98a58', b:'#cc9f68', c:'#9c7a50', rock:'#b4684a', dens:0.03, trees:[[T.poplar,1,5,8],[T.dead,1,3,6]],
+   udens:0.35, small:[[T.dry,4,.7,1.6],[T.rock,2,.8,2.6],[T.grass,1,.6,1.2]], homes:0.2, kind:'yurt',
+   hill:0.35, mounts:0, mA:1, far:0, land:[0.1, 0.2, 0.1], bag:{road:1,fork:1,gorge:5,tunnel:1},
+   weather:['clear','heat','broken','clouds','dust','farrain'] },
+ { name:'Предгорья Алматы', mid:1, snd:4, fauna:['horse','sheep','goat'], note:'Маковые холмы и дикие яблони', base:1.6, amp:9, ridge:34, mesa:0, polder:0, water:-9, snow:0,
+   a:'#74a04e', b:'#93b45a', c:'#588a50', rock:'#857a72', dens:.16, bloom:T.poppy, trees:[[T.apple,5,5,7],[T.poplar,1.4,8,11],[T.spruce,.8,7,11]],
+   udens:.95, small:[[T.poppy,5,.7,1.2],[T.grass,3,.7,1.4],[T.bush,.4,1,2]], homes:.7, kind:'yurt', 
+   hill:1, mounts:4, mA:1.15, far:0.7, land:[0.35, 0.8, 0.7], bag:{road:3,fork:1,loop:1,river:2,gorge:1},
+   weather:['clear','clouds','rainbow','rain','storm','broken','farrain','mist','deluge'] },
+ { name:'Тянь-Шань', bend:24, snd:6, fauna:['horse','goat','sheep','wolf'], note:'Еловые склоны и белые вершины', base:2, amp:8, ridge:88, mesa:0, polder:0, water:-9, snow:0.2,
+   a:'#6c9452', b:'#86a85c', c:'#4f7c52', rock:'#74707c', dens:0.42, trees:[[T.spruce,8,8,14],[T.larch,1,8,12],[T.apple,.5,4,6]],
+   udens:0.6, small:[[T.grass,4,.7,1.4],[T.poppy,1,.7,1.1],[T.rock,1.4,.8,2.8],[T.bush,.7,1,2]], homes:0.6, kind:'yurt',
+   hill:1.3, mounts:2, mA:0.8, far:0, land:[0.1, 0.5, 0.1], bag:{road:1,fork:1,river:2,gorge:3,tunnel:1},
+   weather:['clear','clouds','broken','rain','mist','snow','rainbow','storm','deluge'] },
+ { name:'Турфан', snd:5, fauna:['camel','goat','sheep'], note:'Пламенеющие горы и виноградники', base:0.9, amp:3, ridge:26, mesa:0, polder:0, water:-9, snow:0,
+   a:'#cf8a52', b:'#dd9f63', c:'#b97048', rock:'#b84a32', dens:0.05, trees:[[T.poplar,5,6,10],[T.apple,1,4,5],[T.dead,1,3,5]],
+   udens:0.45, small:[[T.bush,4,.8,1.5],[T.dry,4,.7,1.4],[T.rock,1,.6,1.8]], homes:1.2, kind:'clay',
+   hill:0.6, mounts:4, mA:0.7, far:0.3, land:[0.3, 1, 0.3], bag:{road:3,fork:1,loop:1,gorge:1},
+   weather:['heat','clear','heat','dust','clear','broken','mackerel'] },
+ { name:'Китай, пустыня', snd:5, fauna:['camel', 'goat'], note:'Красные скалы и дюны', base:1.2, amp:5, ridge:6, mesa:30, polder:0, water:-9, snow:0,
+   a:'#d59a5c', b:'#e2b071', c:'#c07d4d', rock:'#b0573b', dens:.012, trees:[[T.dead,1,3,6]],
+   udens:.22, small:[[T.dry,4,.7,1.6],[T.rock,2,.8,2.6]], homes:.45, kind:'tower', 
+   hill:0.7, mounts:3, mA:1, far:0.5, land:[0.4, 0.5, 0.6], bag:{road:2,fork:1,loop:1,gorge:3,tunnel:1},
+   weather:['clear','dust','clear','heat','mackerel','broken','dust'] },
+ { name:'Дюны Дуньхуана', snd:5, fauna:['camel','camel','fox'], note:'Поющие пески и старая пагода', base:1, amp:2, ridge:0, mesa:0, polder:0, water:-9, snow:0, dune:24,
+   a:'#e0b070', b:'#ecc283', c:'#cf9a5e', rock:'#b88256', dens:0.004, trees:[[T.poplar,1,5,8],[T.dead,2,3,5]],
+   udens:0.07, small:[[T.dry,5,.7,1.4]], homes:0.35, kind:'clay',
+   hill:0.3, mounts:0, mA:1, far:0.2, land:[0.1, 0.5, 0.2], bag:{road:1,loop:1},
+   weather:['clear','heat','dust','clear','mackerel','broken'] },
+ { name:'Солёные озёра Цинхая', mid:1, snd:5, fauna:['camel','goat','yak'], note:'Белая соль, в которой лежит небо', base:-1.15, amp:1.6, ridge:9, mesa:0, polder:0, water:-.8, snow:0,
+   a:'#e6dcd8', b:'#f2ece6', c:'#cfc3cc', rock:'#a08a8c', dens:.008, trees:[[T.dead,1,3,5]],
+   udens:.05, small:[[T.salt,5,.5,1.4],[T.dry,1.4,.6,1.2]], homes:.25, kind:'yurt', 
+   hill:0.9, mounts:1, mA:1, far:0.35, land:[0.25, 0.2, 0.2], bag:{road:2,fork:1,loop:2},
+   weather:['clear','clouds','broken','mackerel','farrain','clear'] },
+ { name:'Бамбуковый лес', mid:1, bend:14, snd:1, fauna:['panda','deer','goat'], note:'Зелёные стебли, туман и далёкие горы', base:1.6, amp:7, ridge:30, mesa:0, polder:0, water:-1.6, snow:0,
+   a:'#5f8f4c', b:'#7aa556', c:'#4a7a4c', rock:'#6f7a72', dens:.9, trees:[[T.bamboo,9,8,13],[T.willow,.5,5,8],[T.oak,.5,6,9]],
+   udens:.7, small:[[T.grass,4,.7,1.4],[T.bush,1.4,1,2],[T.reed,.7,1,2],[T.rock,.6,.8,2.2]], homes:.5, kind:'clay',
+   hill:.9, mounts:3, mA:.9, far:0, land:[0, .6, 0], bag:{road:1,river:4,gorge:1,loop:1},
+   weather:['mist','drizzle','clouds','clear','rain','fog','rainbow','broken'] },
+ { name:'Тибет', snd:6, fauna:['yak','goat','sheep','wolf'], note:'Белые дома, флажки и дворец на холме', base:2, amp:8, ridge:46, mesa:0, polder:0, water:-1.2, snow:0.12,
+   a:'#94905c', b:'#a8a068', c:'#7a8258', rock:'#80685c', dens:0.02, trees:[[T.poplar,1,5,8],[T.dead,1,3,5]],
+   udens:0.45, small:[[T.grass,5,.5,1],[T.rock,2,.7,2.4],[T.dry,2,.5,1.1]], homes:1, kind:'tibet',
+   hill:1.2, mounts:3, mA:0.9, far:0, land:[0.05, 0.8, 0.1], bag:{road:2,fork:1,loop:1,river:2,gorge:2,tunnel:1},
+   weather:['clear','broken','clouds','sunsnow','clear','farrain','snow','mackerel'] },
+ { name:'Гималаи', bend:24, snd:6, fauna:['yak', 'goat', 'bear'], note:'Дорога к убежищу', base:2.5, amp:7, ridge:105, mesa:0, polder:0, water:-9, snow:.45,
+   a:'#7e8a6a', b:'#9a9a7c', c:'#66745f', rock:'#6d6680', dens:.13, trees:[[T.spruce,3,6,10],[T.spruceSnow,3,6,11]],
+   udens:.17, small:[[T.rock,3,.6,3],[T.rockSnow,1.5,.8,2.6],[T.grass,2,.6,1.1]], homes:.5, kind:'stupa', 
+   hill:1.3, mounts:0, mA:1, far:0, land:[0, 0.35, 0], bag:{road:1,loop:1,gorge:4,tunnel:1},
+   weather:['clear','snow','sunsnow','mist','broken','clouds','blizzard','mackerel'] } ];
+const hex = s => [1,3,5].map(i => parseInt(s.slice(i,i+2),16)/255);
+for (const b of BIOMES) for (const k of ['a','b','c','rock']) b[k] = hex(b[k]);
+for (const b of BIOMES) { b.dune ||= 0; b.bend ||= 0; }
+
+export const START = 90, END = W*BIOMES.length - 70, CITY = BIOMES.findIndex(b=>b.name==='Екатеринбург'), HIGH = BIOMES.length-1, CASTLE = W*(BIOMES.findIndex(b=>b.haunt)+.62), STATION = W*(CITY+.5);
+
+export const clamp = (v,a=0,b=1) => v<a?a:v>b?b:v;
+export const lerp = (a,b,t) => a+(b-a)*t;
+export const ss = (a,b,v) => { v = clamp((v-a)/(b-a)); return v*v*(3-2*v); };
+export function rng(seed){ let s = (Math.imul(seed|0,2654435761)^Math.imul(SEED,40503))>>>0 || 1; return () => { s = s+0x6D2B79F5|0; let t = Math.imul(s^s>>>15,1|s); t = t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+export let SEED = 1;                // номер мира: от него зависит вся случайность
+const h2 = (x,y) => { let h = Math.imul(x,374761393)+Math.imul(y,668265263)+Math.imul(SEED,1274126177)|0; h = Math.imul(h^h>>>13,1274126177); return ((h^h>>>16)>>>0)/4294967296; };
+export function noise(x,y){ const i=Math.floor(x), j=Math.floor(y); let f=x-i, g=y-j; f=f*f*(3-2*f); g=g*g*(3-2*g);
+  return lerp(lerp(h2(i,j),h2(i+1,j),f), lerp(h2(i,j+1),h2(i+1,j+1),f), g)*2-1; }
+export const fbm = (x,y,o=3) => { let s=0,a=.55; for(let i=0;i<o;i++){ s+=a*noise(x,y); x=x*2.03+17; y=y*2.03+5; a*=.5; } return s; };
+
+// ---------- маршрут и препятствия: реки, ущелья, тоннели ----------
+let PH=[0,1,2]; export let FEATURES=[], BUCKET=[];
+// в горах путь петляет сильнее: bend биома это размах поворотов в метрах
+const bend = x => { const q=clamp(x/W-.5,0,BIOMES.length-1), i=Math.min(BIOMES.length-2,Math.floor(q)), a=BIOMES[i].bend, b=BIOMES[i+1].bend; return a||b ? lerp(a,b,ss(.35,.65,q-i))*Math.sin(x*.0125+PH[1]) : 0; };
+export const pathZ = x => 60*Math.sin(x*.0031+PH[0])+20*Math.sin(x*.0085+PH[1])+8*Math.sin(x*.019+PH[2])+bend(x);
+export const pathD = x => .186*Math.cos(x*.0031+PH[0])+.17*Math.cos(x*.0085+PH[1])+.152*Math.cos(x*.019+PH[2])+bend(x+.5)-bend(x-.5);
+// затопленные долины: перед водой путь спускается на 0.75 м, и рельсы идут вровень с водой
+export let VALE=[], SITES=[];
+export const trackY = x => { let y=ss(W*HIGH, END, x)*34; for(const f of VALE) if(Math.abs(x-f.x)<f.L+30) y-=.75*(1-ss(f.L-50,f.L+30,Math.abs(x-f.x))); return y; };
+export function setSeed(s){ SEED=s|0; const r=rng(77); PH=[r()*6.28,r()*6.28,r()*6.28]; FEATURES=[]; BUCKET=[]; VALE=[]; SITES=[]; const place=f=>{ FEATURES.push(f); for(let b=Math.floor((f.x-f.r-20)/60);b<=Math.floor((f.x+f.r+20)/60);b++) (BUCKET[b]??=[]).push(f); };
+  // океан с портом: D это полоса земли между путями и причалом, O половина длины берега
+  const PORT=[[0,W*.62],[1,W*(BIOMES.findIndex(b=>b.name==='Озеро Балхаш')+.5)]].map(([i,x])=>({t:'port',x:x+(r()-.5)*300,s:r()<.5?-1:1,L:120+r()*30,O:620+r()*120,D:46+r()*12,r:800,k:r()*50,isl:BIOMES[i].hill*130+5})); PORT.forEach(place); // isl: высота островов
+  // озёра, в которых стоит колокольня затопленной деревни
+  const LAKE=[['Альпы',.62],['Казань и Волга',.24]].map(([n,u])=>{ const x=W*(BIOMES.findIndex(b=>b.name===n)+u)+(r()-.5)*200; return {t:'lake',x,s:r()<.5?-1:1,D:74,R:50,r:130,y:trackY(x)-1.5,k:r()*50}; }); LAKE.forEach(place);
+  // затопленные долины: поезд едет прямо по воде между домами, из воды торчат крыши. L половина длины, w половина ширины воды, y уровень воды
+  VALE=[['Польша',.5],['Русская равнина',.26],['Озёрный край',.5]].map(([n,u])=>{ const L=390+r()*60, x=W*(BIOMES.findIndex(b=>b.name===n)+u)+(r()-.5)*200; return {t:'vale',x,L,w:150+r()*30,r:L+150,y:-.81,k:r()*50}; }); VALE.forEach(place);
+  // кладбище локомотивов (yard), плотина (dam: s сторона водохранилища), каменный акведук (aqua), Китайская стена вдалеке (wall)
+  SITES=[['yard','Рур',.88,150],['yard','Казахстан',.5,210],['dam','Казань и Волга',.76,120],['dam','Тянь-Шань',.4,95],['aqua','Альпы',.16,4],['aqua','Альпийский перевал',.36,4],['wall','Китай, пустыня',.55,1000],['fall','Альпы',.46,100],['fall','Альпийский перевал',.8,100],['fall','Предгорья Алматы',.3,100],['fall','Тянь-Шань',.56,100],['fall','Бамбуковый лес',.45,100],['fall','Тибет',.35,100]].map(([t,n,u,L])=>({t,x:W*(BIOMES.findIndex(b=>b.name===n)+u),L,w:t==='dam'?L:4,s:r()<.5?-1:1,k:r()*50,r:t==='aqua'?40:L+130})); for(const f of SITES) if(f.t==='fall') Object.assign(f,{D:47,R:19,H:32+(f.k*7.3%1)*12,ww:7+(f.k*3.1%1)*4,y:trackY(f.x)-2}); /* водопад (fall): чаша у пути, за ней обрыв высотой H */ SITES.forEach(place);
+
+  for(const [i,{mounts:n,mA}] of BIOMES.entries()) for(let q=0;q<n;q++) place({t:'mount',x:W*(i+(q+.2+r()*.6)/n),s:r()<.5?-1:1,L:330+r()*230,r:600,A:(70+r()*60)*mA,k:r()*50});
+  let bag=[], bi=-1; for(let x=START+210;x<END-200;){ const i=clamp(Math.floor(x/W),0,BIOMES.length-1); if(i!==bi||!bag.length){ bi=i; bag=Object.entries(BIOMES[i].bag).flatMap(([t,n])=>Array(n).fill(t)); for(let k=bag.length-1;k>0;k--){ const q=r()*(k+1)|0; [bag[k],bag[q]]=[bag[q],bag[k]]; } }
+    const t=bag.pop(), f={t,k:r()*50,wood:r()<.5}; let a=30, b=30;
+    if(t==='river'){ f.w=11+r()*8; f.r=f.w+18; a=b=f.r; } else if(t==='gorge'){ f.w=20+r()*20; f.deep=22+r()*14; f.r=f.w+34; a=b=f.r; } else if(t==='tunnel'){ f.L=34+r()*34; f.A=19+r()*12; f.r=f.L*1.9; a=b=f.r; }
+    else if(t==='road'){ f.w=2.7; f.r=26; } else { f.t='fork'; f.loop=t==='loop'; f.dir=f.loop||r()<.6?1:-1; f.len=f.loop?230:330; f.s=r()<.5?-1:1; f.r=f.len+20; if(f.dir>0) b=f.len+20; else a=f.len+20; }
+    if(BIOMES[i].haunt&&t!=='road'&&t!=='loop'){ const u=(x+a)/W-i, d=b/W+.03; if((u+d>.19&&u-a/W<.35)||(u+d>.53&&u-a/W<.72)) { x+=60; continue; } } // у города-призрака и замка путь открыт: без тоннелей и ущелий
+    f.x=x+a; const end=f.x+b, sea=PORT.find(p=>end>p.x-p.O-40&&f.x-a<p.x+p.O+40), lake=LAKE.find(p=>end>p.x-95&&f.x-a<p.x+95)||VALE.find(p=>end>p.x-p.L-130&&f.x-a<p.x+p.L+130)||SITES.find(p=>p.t!=='wall'&&end>p.x-p.L-90&&f.x-a<p.x+p.L+90), ok=t==='road'||f.loop; if(f.loop) f.lost=f.k%10<3.6; if(!lake&&end<END-150&&(end<STATION-260||f.x-a>STATION+200)&&(!sea||(ok&&(t!=='road'||Math.abs(f.x-sea.x)>sea.L+60)))){ if(sea&&t==='road') f.sea=-sea.s; if(sea&&f.loop) f.s=-sea.s; place(f); }
+    x=end+140+r()*200; } }
+
+const NONE=[];
+export const atSide=(f,x,z)=>(z-pathZ(x))*f.s; export const near = x => BUCKET[Math.floor(x/60)]||NONE;
+// ось русла: река и ущелье слегка извиваются
+export const bed = (f,z) => { const o=z-pathZ(f.x); return f.x+(12*Math.sin(o*.025+f.k)-12*Math.sin(f.k))+(f.t==='gorge'?6*Math.sin(o*.06+f.k):0)*Math.min(1,Math.abs(o)/20); };
+export const roadX = (f,z) => { const o=z-pathZ(f.x), q=ss(8,60,Math.abs(o)); return f.x+q*(13*Math.sin(o*.021+f.k)-13*Math.sin(f.k)); };
+// боковой путь: настоящая развилка уходит вдаль, разъезд возвращается обратно. Возвращает сдвиг от главного пути
+export const sideTrack = (f,x) => { const u=(x-f.x)*f.dir; if(u<0||u>f.len) return null; return f.s*(f.loop ? 4.7*ss(0,48,Math.min(u,f.len-u)) : u<110 ? u*u/275 : 44+(u-110)*.8); };
+export const sideSlope = (f,x) => pathD(x)+(sideTrack(f,Math.min(x+.5,f.dir>0?f.x+f.len:f.x))-sideTrack(f,Math.max(x-.5,f.dir>0?f.x:f.x-f.len)));
+// расстояние до ближайшего бокового пути, со знаком
+export const sideDist = (x,z) => { let m=30; for(const f of near(x)) if(f.t==='fork'){ const o=sideTrack(f,x); if(o===null) continue; const q=(z-pathZ(x)-o)/Math.hypot(1,sideSlope(f,x)); if(Math.abs(q)<Math.abs(m)) m=q; } return m; };
+export const tunnelAt = (x,pad=0) => near(x).find(f=>f.t==='tunnel'&&Math.abs(x-f.x)<=f.L+pad);
+const QUIET=new Set(['fall','mount','port','fork','lake','vale','wall','yard']);
+export const busy = (x,pad=8) => near(x).some(f=>!QUIET.has(f.t)&&Math.abs(x-f.x)<(f.t==='tunnel'?f.L:f.t==='road'?0:f.w+14)+pad);
+
+const NUM = ['base','amp','ridge','mesa','polder','water','snow','dens','udens','hill','far','dune'];
+export function biomeAt(x, z, out={}){
+  const q = clamp((x+26*noise(z*.02,x*.01))/W-.5, 0, BIOMES.length-1), i = Math.min(BIOMES.length-2, Math.floor(q));
+  const t = ss(.08,.92,q-i), A = BIOMES[i], B = BIOMES[i+1];
+  for (const k of NUM) out[k] = lerp(A[k],B[k],t);
+  out.A=A; out.B=B; out.t=t; return out;
+}
+// горы: большие хребты с округлыми гребнями, на них отроги помельче и уступы. gap: шаг сетки земли, мельче него деталей нет, иначе выходят зубья
+export const landGap = o => o<240 ? Math.min(6.5,.9+o*.04) : o*.065;
+function crag(x, z, k, ad, A){
+  const gap=landGap(ad), wx=noise(x*.007+k,z*.007)*24, wz=noise(z*.007+k,x*.007+7)*24; x+=wx; z+=wz; let s=0, a=.62, f=.0046, p=1;
+  for(let i=0;i<4;i++){ const q=1-ss(.2,.5,f*gap); if(q<=0) break; const v=noise(x*f+k+i*19,z*f+i*7), n=Math.max(0,1-(Math.sqrt(v*v+.006)-.077)*1.75); s+=a*p*q*n*n; p=Math.min(1,.25+n); a*=.43; f*=2.15; }
+  const H=A*s, st=9+3*noise(k,x*.004), y=H/st+noise(x*.02,z*.02+k)*.9, t=y-Math.floor(y); return H+st*(ss(.2,.8,t)-t)*.6*ss(.5,2,H/st)*(1-ss(150,280,ad));
+}
+// Китайская стена: расстояние от путей и плавное начало и конец
+export const wallO=(f,x)=>150+26*Math.sin(x*.006+f.k)+9*Math.sin(x*.019), wallK=(f,x)=>1-ss(f.L-160,f.L,Math.abs(x-f.x));
+// стена обрывается перед рекой, ущельем и дорогой: 0 у русла, 1 там, где она снова стоит
+export const wallCut=(f,x)=>{ const z=pathZ(x)+f.s*wallO(f,x); let m=1; for(const g of near(x)) if(g.t==='river'||g.t==='gorge') m=Math.min(m,ss(g.w+9,g.w+36,Math.abs(x-bed(g,z)))); else if(g.t==='road') m=Math.min(m,ss(7,20,Math.abs(x-roadX(g,z)))); return m; };
+export const siteAt=(t,x,pad=0)=>SITES.find(f=>f.t===t&&Math.abs(x-f.x)<f.L+pad);
+// запасные пути кладбища локомотивов: сдвиг пути номер o в точке x
+export const yardOff=(f,o,x)=>o*ss(0,30+Math.abs(o)*3,f.L-Math.abs(x-f.x));
+export const tmp = {};             // биом последней точки, для которой считали высоту
+// lid=true: поверхность холма над тоннелем, иначе дно тоннеля, где лежат рельсы
+export function height(x, z, lid=false){
+  const b = biomeAt(x,z,tmp), d = z-pathZ(x), ad = Math.abs(d), ty = trackY(x), F = near(x); let slot=false;
+  let h = b.base + b.amp*fbm(x*.013,z*.013) + b.amp*.28*noise(x*.06,z*.06) + ty*.9;
+  if (b.ridge>.1)h += crag(x,z,9,ad,b.ridge)*ss(32,150,ad);
+  if (b.mesa>.1){ const m = fbm(x*.014+40,z*.014,3); h += b.mesa*(.45*ss(.08,.2,m)+.55*ss(.23,.36,m))*ss(26,62,ad); }
+  if (b.dune>.1){ const u=(x*.55+z*.83)/104+noise(x*.006,z*.006)*.9, i=Math.floor(u), f=u-i; h += b.dune*(f<.72?ss(0,.78,f)*1.02:ss(0,1,(1-f)/.28))*(.45+.55*Math.abs(noise(x*.008+i*3.7,z*.008))*2)*ss(16,120,ad); } // дюны: пологий склон с ветреной стороны, крутой с другой
+  if (b.polder>.01){ const c = Math.abs(((d+400)%34)-17); h -= b.polder*2.6*(1-ss(1.6,3.6,c))*ss(8,11,ad); }
+  for (const f of F) if (f.t==='mount'){ const q=(1-ss(f.L*.35,f.L,Math.abs(x-f.x)))*ss(34,150,d*f.s)*F.reduce((m,g)=>g.t==='gorge'?m*ss(g.w,g.w+34,Math.abs(x-bed(g,z))):m,1); if(q>0)h+=q*(f.A*.2+crag(x,z,f.k,ad,f.A)); }
+  for (const f of F) if (f.t==='tunnel'){ const dx=Math.abs(x-f.x)/f.r; if (dx<1){ h += f.A*(1-dx*dx)*(1-.75*ss(60,190,ad+30*noise(x*.02,z*.02)))*(.92+.3*noise(x*.05,z*.05)); if (Math.abs(x-f.x)<=f.L){ slot=true; h=Math.max(h,ty+10.5*(1-ss(9,24,ad))); const e=f.L-Math.abs(x-f.x), low=lerp(ty+9.6,lerp(ty-.35,h,ss(3.2,20,ad)),ss(7.5,17,ad)); h=lerp(low,Math.max(h,low),ss(2,26,e)); /* у входа склон спускается к порталу */ } } }
+  if (slot) return lid||ad>3.6 ? h : ty-.35;
+  h = lerp(ty-.35, h, ss(3.2,20,ad));
+  for (const f of F){ if (f.t==='tunnel'||f.t==='mount'||f.t==='fork') continue;
+    if (f.t==='aqua') continue;
+    if (f.t==='fall'){ const u=x-f.x, au=Math.abs(u), o=d*f.s, q=(1-ss(f.L-25,f.L+45,au+8*noise(z*.03,f.k)))*ss(3.2,16,ad)*(o>0?1:0); if(q<=0) continue;
+      const line=66-17*ss(10,52,au)+6*noise(x*.05,f.k), k=clamp((o-line+4*ss(f.ww,f.ww+16,au))/lerp(8,17,ss(f.ww,f.ww+16,au))), st=Math.floor(k*3)/3, step=lerp(ss(0,1,k),st+ss(.2,1,(k-st)*3)/3,.3), side=1-.62*ss(26,f.L+20,au), ch=1-ss(f.ww*.4,f.ww*.8+1.5,Math.abs(u+3*Math.sin((o-line)*.06)*ss(0,20,o-line)));
+      const top=ty+f.H*side+Math.max(0,o-line)*.10+2.2*noise(x*.05,z*.05)*ss(4,16,au)-1.1*ch, e=Math.hypot(u,(o-f.D)*1.15)+3*noise(x*.07+f.k,z*.07), low=lerp(f.y-4.5,ty-.5+1.2*noise(x*.05,z*.05),ss(f.R*.5,f.R+5,e));
+      h=lerp(h,lerp(lerp(low,top,step),Math.max(h,top),ss(110,210,o)),q); continue; }
+    if (f.t==='yard'){ const q=(1-ss(f.L-5,f.L+45,Math.abs(x-f.x)))*(1-ss(86,116,ad+6*noise(x*.03,f.k))); h=lerp(h,ty-.35,q); continue; }
+    if (f.t==='wall'){ const o=d*f.s, w=wallO(f,x), k=wallK(f,x)*ss(14,40,o)*(1-ss(w+50,w+130,o)); h=lerp(h,ty+(h-ty)*.12+2*noise(x*.02,z*.02),k)+(17+9*noise(x*.008+f.k,2))*wallK(f,x)*wallCut(f,x)*Math.exp(-(((o-w)/38)**2)); continue; } // стена идёт по гребню
+    if (f.t==='dam'){ const q=1-ss(f.L-2,f.L+62,Math.abs(x-f.x)+10*noise(z*.03,f.k)), o=d*f.s; if(q<=0) continue; const far=ss(230,340,ad+30*noise(x*.01,f.k)), up=Math.max(h,ty+2); // справа водохранилище, слева глубокая долина
+      const b2=ad<5?ty-.35:o>0?lerp(lerp(ty-.35,ty-15,ss(5,7.5,o)),up,far):lerp(lerp(lerp(ty-.6,ty-37,clamp((-o-5)/27))+(o<-34?2.2*noise(x*.03,z*.03):0),ty-32.7+.5*noise(x*.03,z*.03),ss(122,146,-o+7*noise(x*.025,f.k))),up,ss(262,350,-o+24*noise(x*.01,f.k))); /* внизу озеро, за ним ровный берег с городом */ h=lerp(h,b2,q); continue; }
+    if (f.t==='vale'){ const dx=Math.abs(x-f.x)+14*noise(z*.02+f.k,3), o=ad+30*noise(x*.011+f.k,z*.011), rim=(1-ss(f.L+60,f.L+130,dx))*ss(4,14,ad); if(rim<=0&&dx>f.L+60) continue; // дно, склоны долины и насыпь под рельсами
+      h=lerp(h,Math.max(h,f.y+1.1+.5*noise(x*.05,z*.05)),rim); const bank=Math.max(h,f.y+1.2)+(9+7*noise(x*.012,f.k))*ss(f.w+20,f.w+130,ad); let v=lerp(f.y-3.6+1.3*noise(x*.03,z*.03+f.k),bank,ss(f.w-10,f.w+45,o)); v=lerp(ty-.35,v,ss(2.2,9,ad)); h=lerp(v,h,ss(f.L-45,f.L+25,dx)); continue; }
+    if (f.t==='lake'){ const e=Math.hypot(x-f.x,(z-pathZ(f.x)-f.s*f.D)*1.15)+7*noise(x*.03+f.k,z*.03); if(e<f.R+62){ const bed=lerp(f.y-8,f.y+.9,ss(f.R*.55,f.R+5,e)); h=lerp(bed,h,ss(f.R+4,f.R+62,e)*ss(-2,30,e-f.R)); if(ad<11) h=lerp(ty-.35,h,ss(3.2,11,ad)); } continue; }
+    if (f.t==='port'){ const dx=Math.abs(x-f.x), q=1-ss(f.O-70,f.O+10,dx+22*noise(z*.03,f.k)), o=d*f.s-f.D; if(q>0&&o>-12){ const c=1-ss(f.L,f.L+5,dx), sea=ty-8+Math.max(0,fbm(x*.011+f.k,z*.011)-.02)*f.isl*ss(170,260,o), beach=lerp(ty-.2+.5*noise(x*.05,z*.05),sea,ss(13,40,o+7*noise(x*.03,f.k))); h=lerp(h,lerp(lerp(h,beach,ss(-12,8,o)),o>7?(o<27.5?ty+.1:sea):h,c),q); } continue; }
+    if (f.t==='road'){ if(f.sea&&d*f.sea<-34) continue; const q=Math.abs(x-roadX(f,z)); if(q<f.w+3) h=lerp(Math.max(h,b.water+.8),h,ss(f.w+.6,f.w+3,q)); continue; }
+    const e = Math.abs(x-bed(f,z));
+    if (f.t==='river'){ if (e<f.w+12) h = lerp(ty-5.5,h,ss(f.w*.4,f.w+10,e)); }
+    else if (e<f.w+6){ const k=ss(f.w*.42,f.w+4,e+2.5*noise(x*.12,z*.12)), s=Math.floor(k*4)/4, q=lerp(k,s+ss(.35,1,(k-s)*4)*.25,.5); h = lerp(ty-f.deep+1.5*noise(x*.09,z*.09),h,q); } }
+  { const q=sideDist(x,z); if(Math.abs(q)<29){ const wd=2.7+Math.min(8,ad*.045); h=lerp(ty-.35,h,ss(wd,wd+12,Math.abs(q))); } }
+  if (x>END+6) h = Math.max(h, ty-.35 + ss(END+5,END+24,x)*34 + ss(END+20,END+85,x)*60 + (x>END+12?noise(x*.07,z*.07)*4:0));
+  return h;
+}
+export const ground = (x, z) => Math.abs(z-pathZ(x))<3 ? trackY(x)-.35 : height(x,z,true);
+export const lakeAt=(x,z,pad=0)=>near(x).find(f=>f.t==='lake'&&Math.hypot(x-f.x,(z-pathZ(f.x)-f.s*f.D)*1.15)<f.R+9+pad);
+// вода затопленной долины в этой точке
+export const valeAt=(x,z,pad=0)=>VALE.find(f=>Math.abs(x-f.x)<f.L+45+pad&&Math.abs(z-pathZ(x))<f.w+90+pad);
+export function waterAt(x, z, base){ const q=valeAt(x,z,60); if(q) return q.y; const m=siteAt('dam',x,75); if(m&&Math.abs(z-pathZ(x))<330) return trackY(x)-((z-pathZ(x))*m.s>4?2.4:34.8); const l=lakeAt(x,z,2); if(l) return l.y; const w=siteAt('fall',x); if(w&&Math.hypot(x-w.x,((z-pathZ(x))*w.s-w.D)*1.15)<w.R+14) return w.y; for (const f of near(x)) if (f.t==='gorge'&&Math.abs(x-bed(f,z))<f.w+24) return trackY(x)-f.deep+2.2; return base; }
+setSeed(1);
+
+// тонкие водопады в ущельях: с какой стороны русла и в скольких метрах от моста. В сухих краях их нет
+const WET=new Set(['Альпы','Альпийский перевал','Трансильвания','Тайга Предуралья','Екатеринбург','Предгорья Алматы','Тянь-Шань','Бамбуковый лес','Тибет','Гималаи']);
+export const gorgeFalls=f=>f.t!=='gorge'||!WET.has(BIOMES[clamp(Math.floor(f.x/W),0,BIOMES.length-1)].name)?[]:[[1,30+f.k*.2,1],[-1,-34-f.k*.24,.8],[-1,52+f.k*.3,.7]].slice(0,2+(f.k*10|0)%2).map(([side,o,q])=>({side:f.wood?side:-side,o,w:q*(3.6+f.k*.07)}));
