@@ -69,6 +69,7 @@ attribute vec3 cA,cB,cC,cR; attribute vec4 misc; attribute vec4 tY; varying floa
 void main(){ vA=cA;vB=cB;vC=cC;vR=cR;vM=misc;vN=normal;vT=tY.x;vS=tY.y;vCt=tY.zw;vW=position; gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*(position-cameraPosition),1.); }`;
 export const terrainF = COMMON+`
 varying vec3 vA,vB,vC,vR,vW,vN; varying vec4 vM; varying vec2 vCt; varying float vT,vS;
+uniform sampler2D tRefl; uniform mat4 uRMat; uniform float uPRefl;
 float relief(vec2 p){ vec2 v=texture2D(uNoise,p*.0085).rg; return abs(v.r-.5)*2.+(abs(v.g-.5)*2.)*.45; }
 void main(){ vec3 n=normalize(vN);
   // мелкий рельеф склонов: гребни и ложбины, которых нет в сетке земли, видны по свету и снегу
@@ -108,7 +109,10 @@ void main(){ vec3 n=normalize(vN);
   else if((vM.y>=-.01||9.*(1.+vM.y)>2.7)&&ad+ed*1.1<2.7&&abs(up+.35)<.9) c=mix(vec3(.44,.39,.40)*(.78+.42*h),c,max(.35*uSnow,smoothstep(.80,1.,vM.x)*(ad>1.45?.85:.25)*step(h,.8)));
   float wet=max(uWet,uPud*.6); c*=1.-.24*wet; vec3 o=shade(c,n,vW,vM.w);
   // мокрая земля: лужи с небом; низкое солнце золотит землю, снег искрится
-  float flat1=smoothstep(.965,.99,n.y), pud=flat1*step(1.06-uPud*.385,texture2D(uNoise,t*.034+.3).r+.25*texture2D(uNoise,t*.13).g+(h-.5)*.03); vec3 vv=normalize(uCam-vW); float fr=pow(1.-max(vv.y,0.),2.); o=mix(o,mix(uFog,uSky*1.2,.35)*(.62+.4*fr),pud*.62);
+  float flat1=smoothstep(.965,.99,n.y), pud=flat1*step(1.06-uPud*.385,texture2D(uNoise,t*.034+.3).r+.25*texture2D(uNoise,t*.13).g+(h-.5)*.03); vec3 vv=normalize(uCam-vW); float fr=pow(1.-max(vv.y,0.),2.); vec3 pc=mix(uFog,uSky*1.2,.35)*(.62+.4*fr); float pk=.62;
+  // отражение в луже: снимок сделан для одной высоты, поэтому точка берётся в 10 м вдоль отражённого луча, тогда лужи выше и ниже тоже верны
+  if(pud*uPRefl>.01){ float pd=distance(vW,uCam); vec3 rr=vec3(-vv.x,max(vv.y,.02),-vv.z); vec4 q=uRMat*vec4(vW+rr*10.,1.); vec2 rn=(texture2D(uNoise,vW.xz*.21+uTime*.03).rg-.5)*(.004+.010*uPour)*vec2(.6,1.), ruv=q.xy/max(q.w,.01)*.5+.5+rn; vec2 re=smoothstep(vec2(0.),vec2(.04),ruv)*smoothstep(vec2(0.),vec2(.04),1.-ruv); float rk=re.x*re.y*step(.01,q.w)*smoothstep(150.,80.,pd)*uPRefl; pc=mix(pc,texture2D(tRefl,clamp(ruv,.002,.998)).rgb*(.80+.2*fr),rk); pk=mix(pk,.70+.22*fr,rk); }
+  o=mix(o,pc,pud*pk);
   o=mix(o,uLumC*1.12,max(glint(vW,mix(n,vec3(0.,1.,0.),pud),mix(22.,90.,pud),mix(.10+.30*uLow+.35*wet,1.6,pud)),0.)*(.55+.4*pud));
   if(rice>.5){ float up1=max(vv.y,0.), sg=pow(max(dot(reflect(-vv,vec3(0.,1.,0.)),uLum),0.),40.)*uLumI, wv=texture2D(uNoise,t*.05+uTime*.004).r; vec3 sk=mix(mix(uFog,uSky*1.2,.25),uTop*1.05,smoothstep(.02,.65,up1+(wv-.5)*.12)); vec2 sp=fract(vW.xz/vec2(.9,.7))-.5; float gr=step(length(sp),.20)*step(.44,texture2D(uNoise,vW.xz*.006).r)*smoothstep(130.,50.,distance(vW,uCam)); o=mix(sk*(.86+.10*step(.5,wv)),shade(vec3(.42,.62,.24)*(.9+.2*hb),vec3(0.,1.,0.),vW,vM.w),gr*.85); o=mix(o,uLumC*1.12,step(bayer4(gl_FragCoord.xy),sg*(.6+wv))); } // залитая терраса: в воде небо, из неё торчат ростки
   { float wt=max(cover,smoothstep(.55,.68,min(c.r,min(c.g,c.b)))*step(c.r,c.b+.01)*step(.02,vM.x+uSnow))*(1.-pud)*step(-.5,vCt.x); o=mix(o,soft(o),wt); o+=glitter(vW,n,wt); } o+=(uSky*.5+.12)*splat(vW,n.y);
