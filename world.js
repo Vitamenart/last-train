@@ -276,7 +276,7 @@ export let DRIFTS=[]; const driftSeed=()=>{ DRIFTS=[]; const i=BIOMES.findIndex(
 export const driftsIn=(a,b)=>DRIFTS.filter(q=>q.x+q.L>a&&q.x-q.L<b);
 export const driftAt=x=>DRIFTS.find(q=>Math.abs(x-q.x)<q.L);
 // высота заноса над полотном: u вдоль путей, d поперёк
-export const driftH=(q,x,d)=>{ const u=(x-q.x+2.2*noise(d*.3,q.k))/q.L, a=Math.abs(d); if(Math.abs(u)>=1) return 0; return Math.pow(1-u*u,.8)*(q.H*(1+.34*noise(x*.16+q.k,d*.22))+.45*ss(1,6,a))*(1-.75*ss(5,9,a)); };
+export const driftH=(q,x,d)=>{ const u=(x-q.x+2.2*noise(d*.3,q.k))/q.L, a=Math.abs(d); if(Math.abs(u)>=1) return 0; return Math.pow(1-u*u,.8)*(q.H*(1+.34*noise(x*.16+q.k,d*.22))+.45*ss(1,6,a))*(1-ss(4.5,11.4,a)); };
 export function height(x, z, lid=false){
   const b = biomeAt(x,z,tmp), d = z-pathZ(x), ad = Math.abs(d), ty = trackY(x), F = near(x); let slot=false;
   let h = b.base + b.amp*fbm(x*.013,z*.013) + b.amp*.28*noise(x*.06,z*.06) + ty*.9;
