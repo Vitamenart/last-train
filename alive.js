@@ -45,7 +45,7 @@ const KINDS=[
   {len:12.6,build(b){ prof(b,[[4.1,.55],[4.1,2.7],[5.45,2.7],[5.72,2.58],[6.08,1.6],[6.16,1.4],[6.16,.55]],2.35,2.28,PAINT); prof(b,[[5.75,2.46],[6.05,1.64],[6.12,1.64],[5.82,2.46]],2.1,2.02,GL,3); prof(b,[[4.9,1.62],[4.9,2.32],[5.62,2.32],[5.86,1.62]],2.37,2.34,GL,3,.05); prof(b,[[4.12,2.68],[4.12,3.5],[4.5,3.42],[5.5,2.68]],2.2,2,PAINT);
     b.box(-1.1,.75,0,10.4,.25,2.2,'#4a4650').box(-1.1,1,0,10.2,2.75,2.45,'#dcd6ca'); for(const s of [-1,1]) b.box(-1.1,1.7,s*1.24,10.2,.5,.03,PAINT).box(5.75,1.75,s*1.3,.1,.5,.2,DKB); wheels(b,[-4.9,-3.7,-2.5,5.1],1.06,.5); lights(b,6.14,.82,.85,-6.24); }}];
 function wheels(b,xs,z,q){ for(const x of xs) for(const s of [-1,1]) b.add('cyl12',x,q,s*z,q,.24,q,TY,0,1.5708).add('cyl8',x,q,s*(z+.07),q*.5,.14,q*.5,'#9a9da4',0,1.5708); }
-function lights(b,x,y,z,back=-x){ for(const s of [-1,1]) b.box(x,y,s*z,.08,.2,.36,'#f2ead2',1).box(back,y+.04,s*(z+.04),.08,.2,.3,'#b3302a',2); }
+function lights(b,x,y,z,back=-x){ b.lamp=[x,y+.1,z,back]; for(const s of [-1,1]) b.box(x,y,s*z,.08,.2,.36,'#f2ead2',1).box(back,y+.04,s*(z+.04),.08,.2,.3,'#b3302a',2); }
 const COLORS=['#b8483c','#3f78a0','#e2ddd0','#d2a43c','#5f8a62','#8d919c','#33425a','#d07a46','#7d3f4c','#74a8a4'].map(c=>new THREE.Color(c));
 const N=340;
 const carV=`attribute vec3 color,ex; attribute vec4 iP,iQ; attribute vec2 iR; varying vec3 vW,vN,vC; varying float vE,vF,vB;
@@ -56,19 +56,19 @@ const carF=G.COMMON+`varying vec3 vW,vN,vC; varying float vE,vF,vB; void main(){
   else { o=mix(o,mix(uFog,uSky,.5),fr*.35+uWet*.08); o+=uLumC*glint(vW,n,30.,.55); }
   gl_FragColor=vec4(fogged(o,vW),.85*gMist); }`;
 const carD=`varying float vF; void main(){ if(vF<.5) discard; gl_FragColor=vec4(1.); }`;
-// пятно света от фар лежит на дороге и редеет точками
-const poolV=`attribute vec4 iP,iQ; attribute vec2 iR; varying vec2 vU; varying float vF; varying vec3 vW; void main(){ vU=vec2(position.x+.5,position.y*2.); vF=iQ.a; float C=cos(iP.w), S=sin(iP.w), x=2.+vU.x*11., z=vU.y*(1.1+vU.x*2.2); vW=iP.xyz+vec3(x*C-z*S,.10+x*sin(iR.x),x*S+z*C); vec4 q=vec4(mat3(viewMatrix)*(vW-cameraPosition),1.); gl_Position=projectionMatrix*q; gl_Position.z-=.0006*gl_Position.w; }`;
-const poolF=G.COMMON+`varying vec2 vU; varying float vF; varying vec3 vW; void main(){ if(vW.y<uClipY) discard; float a=(1.-vU.x)*smoothstep(0.,.12,vU.x)*(1.-vU.y*vU.y)*smoothstep(.10,.5,uNight)*vF; a=dots(a*.62,5.); if(a<=0.) discard; gl_FragColor=vec4(vec3(.95,.78,.46)*exp(-pow(distance(vW,uCam)*uFogK*.7,1.7)),a); }`;
+// пятно света от фар: от каждой фары свой луч, дальше они сливаются. Лежит на дороге и редеет точками
+const poolV=`attribute vec4 iP,iQ; attribute vec2 iR; varying vec2 vU; varying float vF,vZ,vL; varying vec3 vW; void main(){ vL=iQ.x; vU=vec2(position.x+.5,position.y*2.); vF=iQ.a; float C=cos(iP.w), S=sin(iP.w), x=2.+vU.x*11., z=vU.y*(1.4+vU.x*2.6); vZ=z; vW=iP.xyz+vec3(x*C-z*S,.10+x*sin(iR.x),x*S+z*C); vec4 q=vec4(mat3(viewMatrix)*(vW-cameraPosition),1.); gl_Position=projectionMatrix*q; gl_Position.z-=.0006*gl_Position.w; }`;
+const poolF=G.COMMON+`varying vec2 vU; varying float vF,vZ,vL; varying vec3 vW; void main(){ if(vW.y<uClipY) discard; float c=vL*(1.+vU.x*.9), s=.34+vU.x*1.5, p=(vZ-c)/s, q=(vZ+c)/s, a=(1.-vU.x)*smoothstep(0.,.12,vU.x)*min(1.1,max(0.,1.-p*p)+max(0.,1.-q*q))*smoothstep(.10,.5,uNight)*vF; a=dots(a*.62,5.); if(a<=0.) discard; gl_FragColor=vec4(vec3(.95,.78,.46)*exp(-pow(distance(vW,uCam)*uFogK*.7,1.7)),a); }`;
 // огоньки: издалека машина видна как тёплая или красная точка
-const dotV=`attribute vec4 l; attribute vec3 d; uniform float uPt,uNight,uFogK; uniform vec3 uCam; varying vec3 vC; varying float vA; void main(){ vec3 v=uCam-position; float D=length(v), f=max(0.,dot(v/D,d)); vC=l.rgb; vA=l.a*smoothstep(.10,.4,uNight)*smoothstep(.05,.6,f)*exp(-pow(D*uFogK*.6,1.7)); vec4 q=vec4(mat3(viewMatrix)*(position-cameraPosition),1.); gl_Position=projectionMatrix*q; gl_Position.z-=.0004*gl_Position.w; gl_PointSize=vA>.01?clamp(1500./D,7.,42.)*uPt:0.; }`;
+const dotV=`attribute vec4 l; attribute vec3 d; uniform float uPt,uNight,uFogK; uniform vec3 uCam; varying vec3 vC; varying float vA; void main(){ vec3 v=uCam-position; float D=length(v), f=max(0.,dot(v/D,d)); vC=l.rgb; vA=l.a*smoothstep(.10,.4,uNight)*smoothstep(.05,.6,f)*exp(-pow(D*uFogK*.6,1.7)); vec4 q=vec4(mat3(viewMatrix)*(position-cameraPosition),1.); gl_Position=projectionMatrix*q; gl_Position.z-=.0004*gl_Position.w; gl_PointSize=vA>.01?clamp(820./D,4.5,30.)*uPt:0.; }`;
 const dotF=`varying vec3 vC; varying float vA; void main(){ float r=length(gl_PointCoord-.5)*2.; gl_FragColor=vec4(vC,(pow(max(0.,1.-r),2.4)*.55+smoothstep(.34,.2,r)*.9)*vA); }`;
 
 export function createAlive({scene,U,st,wx,foc,cam,pan,mesh,caster,glowMix}){
   const DS=THREE.DoubleSide, mk=(v,f,o={})=>new THREE.ShaderMaterial({uniforms:U,vertexShader:v,fragmentShader:f,...o}), dyn=(n,k)=>{ const a=new THREE.InstancedBufferAttribute(new Float32Array(n*k),k); a.setUsage(THREE.DynamicDrawUsage); return a; };
   const mCar=mk(carV,carF,{side:DS}), dCar=mk(carV,carD,{side:DS}), inst=(src,n)=>{ const g=new THREE.InstancedBufferGeometry(); for(const k in src.attributes) g.setAttribute(k,src.attributes[k]); if(src.index) g.setIndex(src.index); g.setAttribute('iP',dyn(n,4)); g.setAttribute('iQ',dyn(n,4)); g.setAttribute('iR',dyn(n,2)); g.instanceCount=0; return g; };
-  const fleet=KINDS.map(k=>{ const b=new Builder(); k.build(b); const g=inst(b.geometry(),N); return {g,m:mesh(g,mCar),s:caster(g,dCar)}; });
+  const fleet=KINDS.map(k=>{ const b=new Builder(); k.build(b); const g=inst(b.geometry(),N); return {g,lamp:b.lamp,m:mesh(g,mCar),s:caster(g,dCar)}; });
   const pool=inst(plane,N), poolM=mesh(pool,mk(poolV,poolF,{...glowMix,side:DS}),3);
-  const dg=new THREE.BufferGeometry(); for(const [k,n] of [['position',3],['l',4],['d',3]]){ const a=new THREE.BufferAttribute(new Float32Array(N*2*n),n); a.setUsage(THREE.DynamicDrawUsage); dg.setAttribute(k,a); } const dots=new THREE.Points(dg,mk(dotV,dotF,glowMix)); dots.frustumCulled=false; dots.renderOrder=6; scene.add(dots);
+  const dg=new THREE.BufferGeometry(); for(const [k,n] of [['position',3],['l',4],['d',3]]){ const a=new THREE.BufferAttribute(new Float32Array(N*4*n),n); a.setUsage(THREE.DynamicDrawUsage); dg.setAttribute(k,a); } const dots=new THREE.Points(dg,mk(dotV,dotF,glowMix)); dots.frustumCulled=false; dots.renderOrder=6; scene.add(dots);
 
   // ---------- полосы ----------
   // высота дороги: земля, настил переезда, горбатые мосты и набережные Амстердама
@@ -107,12 +107,12 @@ export function createAlive({scene,U,st,wx,foc,cam,pan,mesh,caster,glowMix}){
   const cnt=KINDS.map(()=>0); let total=0;
   function put(l){ for(const c of l.cars){ const h=c.len*.34; l.at(c.s,pa); const dx=pa.x-foc.x, dz=pa.z-foc.z, D=Math.hypot(dx,dz); if(D>l.far||total>=N) continue; l.at(c.s-h,pb); l.at(c.s+h,pa); const tx=pa.x-pb.x, tz=pa.z-pb.z, yaw=Math.atan2(tz,tx), pit=Math.atan2(pa.y-pb.y,Math.hypot(tx,tz)||1), x=(pa.x+pb.x)/2, y=(pa.y+pb.y)/2, z=(pa.z+pb.z)/2, fade=Math.min(clamp(c.s/26),clamp((l.len-c.s)/26),clamp((l.far-D)/50));
       const g=fleet[c.k].g, i=cnt[c.k]++; g.attributes.iP.array.set([x,y,z,yaw],i*4); g.attributes.iQ.array.set([c.c.r,c.c.g,c.c.b,fade],i*4); g.attributes.iR.array.set([pit,c.b],i*2);
-      pool.attributes.iP.array.set([x+Math.cos(yaw)*c.len*.5-Math.cos(yaw)*2,y,z+Math.sin(yaw)*c.len*.5-Math.sin(yaw)*2,yaw],total*4); pool.attributes.iQ.array[total*4+3]=fade; pool.attributes.iR.array[total*2]=pit;
-      const C=Math.cos(yaw), Q=Math.sin(yaw), e=c.len*.5+.1, a=dg.attributes; a.position.array.set([x+C*e,y+.7+e*Math.sin(pit),z+Q*e,x-C*e,y+.75-e*Math.sin(pit),z-Q*e],total*6); a.l.array.set([1,.86,.55,fade,1,.16,.08,fade*(.55+.45*c.b)],total*8); a.d.array.set([C,0,Q,-C,0,-Q],total*6); total++; } }
+      pool.attributes.iP.array.set([x+Math.cos(yaw)*c.len*.5-Math.cos(yaw)*2,y,z+Math.sin(yaw)*c.len*.5-Math.sin(yaw)*2,yaw],total*4); const [lx,ly,lz,lb]=fleet[c.k].lamp; pool.attributes.iQ.array[total*4]=lz; pool.attributes.iQ.array[total*4+3]=fade; pool.attributes.iR.array[total*2]=pit;
+      const C=Math.cos(yaw), Q=Math.sin(yaw), a=dg.attributes; /* по огоньку на каждую фару и каждый задний фонарь */ for(let k=0;k<4;k++){ const F=k<2, e=F?lx+.08:lb-.08, w=k%2?lz:-lz, o=total*4+k; a.position.array.set([x+C*e-Q*w,y+ly+e*Math.sin(pit),z+Q*e+C*w],o*3); a.l.array.set(F?[1,.86,.55,fade*.85]:[1,.16,.08,fade*(.45+.45*c.b)],o*4); a.d.array.set(F?[C,0,Q]:[-C,0,-Q],o*3); } total++; } }
   let scanT=0;
   function traffic(dt){ if((scanT-=dt)<0){ scanT=.4; scan(); } if(job){ const r=job.g.next(); if(r.done){ active.set(job.c,{x0:job.c.x-job.c.L,x1:job.c.x+job.c.L,l:r.value}); job=null; } }
     cnt.fill(0); total=0; for(const q of active.values()) for(const l of q.l){ drive(l,dt); put(l); }
-    fleet.forEach((f,i)=>{ f.g.instanceCount=cnt[i]; f.m.visible=f.s.visible=cnt[i]>0; for(const k of ['iP','iQ','iR']) f.g.attributes[k].needsUpdate=true; }); const night=U.uNight.value>.1&&total>0; poolM.visible=dots.visible=night; pool.instanceCount=total; dg.setDrawRange(0,total*2); if(night){ for(const k of ['iP','iQ','iR']) pool.attributes[k].needsUpdate=true; for(const k of ['position','l','d']) dg.attributes[k].needsUpdate=true; } }
+    fleet.forEach((f,i)=>{ f.g.instanceCount=cnt[i]; f.m.visible=f.s.visible=cnt[i]>0; for(const k of ['iP','iQ','iR']) f.g.attributes[k].needsUpdate=true; }); const night=U.uNight.value>.1&&total>0; poolM.visible=dots.visible=night; pool.instanceCount=total; dg.setDrawRange(0,total*4); if(night){ for(const k of ['iP','iQ','iR']) pool.attributes[k].needsUpdate=true; for(const k of ['position','l','d']) dg.attributes[k].needsUpdate=true; } }
 
   // ---------- самолёт высоко в небе ----------
   const jet=(()=>{ const b=new Builder(), W='#eef0f2', D='#b9bec8', T='#c8553f'; b.add('cyl16',0,0,0,1.95,30,1.95,W,0,0,0,1.5708).add('ball',15,0,0,4,1.95,1.95,W).add('cone',-17.6,.45,0,1.6,6,1.6,W,0,0,0,1.5708).box(2,-.1,0,27,.34,3.98,'#4a6f94');
