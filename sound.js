@@ -47,6 +47,7 @@ export const PLACES = {
  'Казань и Волга':P(['robin','lark'],[['frog',30,'e',.6],['crow',55,'d',.5],['creak',50,'a',.5]],'curlew',{hop:.4,frogs:.5}),
  'Тайга Предуралья':P(['tit','cuckoo','finch'],[['knock',34,'d',.9],['wolf',110,'n',1],['owl',34,'n',.9],['creak',46,'a',.5]],'curlew'),
  'Екатеринбург':P(['tit'],[['metal',24,'a',.9],['crow',34,'d',.8],['glass',50,'a',.5]],'swift'),
+ 'Снежный край':P([],[['ice',40,'a',.7],['wolf',100,'n',1],['raven',60,'d',.6],['glass',60,'a',.4]],'swift'),
  'Западная Сибирь':P(['tit'],[['ice',34,'a',.8],['wolf',110,'n',1],['knock',50,'d',.6],['raven',48,'d',.7]],'swift'),
  'Озёрный край':P(['cuckoo','robin'],[['loon',30,'e',.9],['loon',42,'n',.9],['frog',30,'e',.6],['wolf',130,'n',1]],'curlew',{frogs:.7}),
  'Астана':P(['lark'],[['glass',28,'a',.7],['metal',38,'a',.6]],'swift',{hop:.5}),
@@ -90,6 +91,7 @@ const BANK={
   chuff:()=>{ const b1=biquad('bp',rnd(300,380),.8), b2=biquad('bp',rnd(900,1200),.7), lo=biquad('lp',130); return peak(map(.42,t=>{ const e=Math.min(1,t/.018)*Math.exp(-t*10.5), w=white(); return (b1(w)*1.3+b2(w)*.45+lo(w)*2)*e; })); },
   whistle:(d=1.5)=>{ const F=[349.2,440,523.3,659.3], ph=F.map(()=>0), n=biquad('bp',1500,.6); return peak(map(d+.5,t=>{ const e=Math.min(1,t/.09)*(t>d?Math.max(0,1-(t-d)/.5)**2:1), bend=1-.05*Math.exp(-t*9)-(t>d?(t-d)*.09:0), vib=1+.0035*Math.sin(TAU*5.3*t); let y=n(white())*.5; F.forEach((f,i)=>{ ph[i]+=TAU*f*bend*vib/SR; y+=(Math.sin(ph[i])+.28*Math.sin(2*ph[i])+.1*Math.sin(3*ph[i]))*[.8,.7,.8,.5][i]; }); return y*e; })); },
   // стая срывается с места: много быстрых взмахов вразнобой
+  snowhit:()=>{ const l=biquad('lp',900,.6), h=biquad('lp',2600,.5); return peak(map(1.5,t=>l(white())*Math.exp(-t*7)*Math.min(1,t/.012)*2.2+h(white())*Math.exp(-t*2.6)*Math.min(1,t/.08)*.5)); }, // поезд пробивает занос: глухой удар и шорох снега
   flutter:()=>{ const D=3.2, B=Array.from({length:14},()=>[rnd(0,.7),rnd(10,15),rnd(0,1),rnd(.5,1)]), h=biquad('bp',1100,.5), l=biquad('lp',3200); return peak(map(D,t=>{ let e=0; for(const [t0,f,p,a] of B){ const q=t-t0; if(q<0) continue; const k=(q*f+p)%1; e+=a*(k<.3?Math.sin(k/.3*Math.PI):0)*Math.exp(-q*1.5)*Math.min(1,q/.03); } return l(h(white()))*e; })); },
   moan:()=>{ let p=0; const A=rnd(260,360), D=4.2, bp=biquad('bp',A*2,2.2); return peak(map(D,t=>{ const q=t/D, f=A*(1+.22*Math.sin(Math.PI*q)-.18*q)*(1+.018*Math.sin(TAU*5*t)); p+=TAU*f/SR; return (Math.sin(p)*.6+bp(white())*.7)*Math.sin(Math.PI*q)**1.4; })); },
   hiss:()=>{ const h=biquad('hp',1800), l=biquad('lp',6500); return peak(map(3.2,t=>l(h(white()))*Math.min(1,t/.08)*Math.exp(-t*1.3))); },
@@ -256,7 +258,10 @@ export function createSound(opt={}){
     const x=s.crossing;
     if(s.bell&&now>bellT-.1){ if(bellT<now-1) bellT=now; const g=clamp(1-Math.abs(x??60)/150); play(buf('bell'),{bus:BUS.air,t:bellT,g:MIX.bell*(.25+g),p:clamp((x??0)/90,-.8,.8),r:x>0?1.02:.98,rev:.15}); bellT+=.46; }
   }
+  const snowhit=(g=1)=>{ if(ready) play(buf('snowhit','',3),{bus:BUS.air,g:.42*g,p:rnd(-.1,.1),r:rnd(.8,1.1),rev:.1}); };
   const flutter=(g=1)=>{ if(ready) play(buf('flutter','',3),{bus:BUS.air,g:.13*g,p:rnd(-.3,.3),lp:2600,rev:.12}); }, moan=(g=1)=>{ if(ready) play(buf('moan','',3),{bus:BUS.air,g:.10*g,p:rnd(-.8,.8),r:rnd(.85,1.15),rev:.8}); };
+  // кабина: щелчки рычагов, лязг дверцы топки, выпуск пара
+  const clank=k=>{ if(!ready) return; const [r,g]={lever:[1.7,.22],brake:[1.15,.34],door:[.8,.5],switch:[2.6,.13]}[k], t=ctx.currentTime+.01; play(buf('click','',5),{bus:BUS.train,t,g,r:r*rnd(.95,1.05),rev:.08}); if(k!=='switch') play(buf('click','',5),{bus:BUS.train,t:t+(k==='door'?.42:.11),g:g*.6,r:r*1.25,rev:.08}); }, steam=()=>{ if(ready) play(buf('hiss'),{bus:BUS.train,g:.34,p:.2,rev:.15}); };
   function honk(kind='go'){ if(!ready) return; const now=ctx.currentTime; if(now-honkT<2.4&&honkT) return; honkT=now; let t=now+.05; for(const d of kind==='road'?[.9,.35]:[.45,1.4]){ play(buf('whistle',d),{bus:BUS.train,t,g:MIX.whistle,p:.35,lp:3400,rev:.5}); t+=d+.42; } }
 
   // ---------- природа ----------
@@ -316,7 +321,7 @@ const place=PLACES[s.place]||PLACES[GROUP[b]], h=s.hour??(night>.5?0:7), haunt=c
   const api={ BUS, tracks:TRACKS.map(t=>t.name), get ready(){ return ready; }, get track(){ return M.on&&M.track>=0&&!M.gap?TRACKS[M.track].name:''; }, get analyser(){ return BUS.an; }, get muted(){ return muted; }, get context(){ return ctx; }, get helper(){ return !!helper; },
     start(){ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'playback'}); if(!opt.ctx&&ctx.state!=='running') ctx.resume(); if(!opt.ctx) hire(); return booting??=build(); },
     update(s,dt){ if(!ready) return; const now=ctx.currentTime; if(now-tick<.045&&now>=tick) return; tick=now; s={v:0,biome:0,...s}; trainTick(s,now); worldTick(s,now); musicTick(s,now); },
-    test, lightning, honk, moan, flutter, voice, beast, flock:p=>PLACES[p]?.fly??'swift', playTrack(i){ M.want=i; M.on=true; if(ready) set(BUS.music.gain,vol.music,.1); },
+    test, lightning, clank, steam, honk, moan, snowhit, flutter, voice, beast, flock:p=>PLACES[p]?.fly??'swift', playTrack(i){ M.want=i; M.on=true; if(ready) set(BUS.music.gain,vol.music,.1); },
     setMusic(v){ if(typeof v==='boolean'){ M.on=v; if(ready) set(BUS.music.gain,v?vol.music:0,.25); if(!v){ M.track=-1; M.gap=0; } } else api.setVolume('music',v); },
     setMuted(v){ muted=!!v; if(ready) set(BUS.out.gain,muted?0:vol.master,.08); },
     setVolume(k,v){ if(typeof k==='number'){ v=k; k='master'; } vol[k]=clamp(+v||0)*(BASE[k]?BASE[k]*2:1); /* у слоёв .5 это обычная громкость, 1 вдвое громче */ if(!ready) return; if(k==='master') set(BUS.out.gain,muted?0:vol.master,.05); else if(k==='music') set(BUS.music.gain,M.on?vol.music:0,.05); else set(BUS[k].gain,vol[k],.05); } };
