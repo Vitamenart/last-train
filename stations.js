@@ -5,7 +5,7 @@ import * as THREE from './three.module.js';
 import { rng, pathZ, pathD, trackY } from './world.js';
 import { wall } from './homes.js';
 // окно вокзала: светлая плита и две тёмные створки. Все части крупные, поэтому видны с любого расстояния и не выскакивают при подъезде. Досок нет
-function win(b,ax,s,u,y,off,w,h,o={}){ const q=wall(b,ax,s,u,y,off), g=b.dead?'#23212b':'#ffdf9a', em=b.dead&&!b.lit?0:.9; q(0,-.13,w+.26,h+.26,.07,o.f||'#d8cdb8'); q(0,0,w,h*.62-.05,.13,g,em); q(0,h*.62+.05,w,h*.38-.05,.13,b.dead?'#2c2a36':g,em); }
+function win(b,ax,s,u,y,off,w,h,o={}){ const q=wall(b,ax,s,u,y,off), g=b.dead?'#23212b':'#46505f', em=b.dead&&!b.lit?0:.9; q(0,-.13,w+.26,h+.26,.07,o.f||'#d8cdb8'); q(0,0,w,h*.62-.05,.13,g,em); q(0,h*.62+.05,w,h*.38-.05,.13,b.dead?'#2c2a36':g,em); }
 // окно жилого дома: только стекло, без рамы
 const pane2=(b,s,x,y,off,w,h)=>{ const q=wall(b,'z',s,x,y,off); const on=(!b.dead||b.lit)&&Math.abs(Math.sin(x*12.9+y*7.3+s*3.1))>.3?1:0; q(0,0,w,h*.6,.08,'#23222c',on); q(0,h*.6,w,h*.4,.08,'#2e2d3a',on); };
 const PI2=Math.PI/2, PLANK=1, SHINGLE=2, BRICK=3, BLOCK=4, STONE=6, IRON='#3f4650', DK='#26262e';
