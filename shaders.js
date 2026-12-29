@@ -90,7 +90,8 @@ void main(){ vec3 n=normalize(vN);
   // дорога у переезда
   if(vM.y<-.01){ float rd=9.*(1.+vM.y)+ed*.7; vec3 as=mix(vec3(.43,.42,.47),vec3(.60,.50,.40),step(.5,vR.r))*(.86+.2*hb+.08*h); if(rd<2.5) c=mix(rd<.24&&fract(vW.z/4.2)<.55?vec3(.92,.90,.82):as,vec3(.84,.88,.97),step(h*.9+.2,uSnow)*.8); else if(rd<3.4) c=mix(c,as*.86,step(.45,h)); }
   // поля полосами: x отрицательный это сила, y вид (1 тюльпаны, 2 подсолнухи)
-  float rice=0.; if(vCt.x<-.02&&vCt.y>4.4){ float a=abs(vM.z)+ed*.35, on=step(.5+ed*.12,-vCt.x)*step(14.6,a)*step(a,112.6), cut=step(43.6,a)*step(a,64.4), q1=hash3(vec3(floor(vW.xz/.3),3.)), big=texture2D(uNoise,vW.xz*.007).r; if(on>.5&&n.y>.8){
+  float rice=0.; if(vCt.x<-.02&&vCt.y>6.5){ float a=abs(vM.z)+ed*.4+1.2*(texture2D(uNoise,vec2(vW.x*.004,.3)).r-.5), on=step(.5+ed*.6,-vCt.x)*step(11.,a), q1=hash3(vec3(floor(vW.xz/.3),3.)); if(on>.5&&n.y>.8){ float row=step(.40,fract(a/(vCt.y<7.5?1.6:2.4))); vec3 fl=vCt.y<7.5?mix(vec3(.50,.36,.76),vec3(.64,.48,.86),step(.5,q1)):mix(vec3(.30,.50,.26),vec3(.88,.42,.58),step(.52,q1)); c=mix((vCt.y<7.5?vec3(.62,.54,.38):vec3(.52,.44,.32))*(.86+.24*hb),fl*(.90+.14*hb),step(.40-.32*row,q1)); } } /* лаванда и розы рядами */
+  else if(vCt.x<-.02&&vCt.y>4.4){ float a=abs(vM.z)+ed*.35, on=step(.5+ed*.12,-vCt.x)*step(14.6,a)*step(a,112.6), cut=step(43.6,a)*step(a,64.4), q1=hash3(vec3(floor(vW.xz/.3),3.)), big=texture2D(uNoise,vW.xz*.007).r; if(on>.5&&n.y>.8){
     if(cut>.5){ float row=step(.45,fract(a/1.1)); c=mix(vec3(.62,.50,.30),vec3(.86,.72,.42),step(.42-.14*row,q1))*(.92+.14*hb); c=mix(c,vec3(.50,.40,.26),step(.9,q1)*.7); float tr=abs(fract((a-44.)/6.8)-.5)*6.8; c=mix(c,vec3(.52,.42,.29),step(abs(tr-1.1),.22)*step(.25,q1)); }
     else if(vCt.y<5.5){ float row=step(.35,fract(a/1.35)); c=mix(vec3(.70,.50,.20),mix(vec3(.90,.70,.28),vec3(.97,.82,.42),step(.5,q1)),step(.30-.12*row,q1))*(.90+.12*hb+.14*step(.52,big)); }
     else { float row=step(.40,fract(a/1.5)); c=mix(mix(vec3(.38,.30,.20),vec3(.24,.36,.18),step(.5,q1)),mix(vec3(.30,.48,.20),vec3(.45,.60,.26),step(.55,q1)),step(.45-.30*row,q1))*(.90+.12*hb+.10*step(.52,big)); c=mix(c,vec3(.88,.76,.40),step(.94,q1)*row); } } }
@@ -191,7 +192,7 @@ void main(){ vLod=smoothstep(uImpD-16.,uImpD,distance(iP.xz,uCam.xz)); float s=i
   vec3 v=normalize(cameraPosition-o);
 #endif
   vec3 R=normalize(cross(vec3(0.,1.,0.),v)), Y=cross(v,R); float r=iS.y*1.5708+iS.w; vA=(atan(v.z,v.x)+r)/6.2831853*6.; vE=asin(clamp(v.y,-1.,1.)); vR=vec2(cos(r),sin(r)); vU=position.xy*.5+.5; vT=iT; vC=iC.rgb; vGl=iC.a; vH=s*.35; vW=o+(R*position.x+Y*position.y)*s*.5; gl_Position=vLod>0.?projectionMatrix*vec4(mat3(viewMatrix)*(vW-cameraPosition),1.):vec4(2.,2.,2.,1.); }`;
-const IMPUV=`uniform sampler2D tImpC,tImpN; varying vec3 vT; varying vec2 vU; varying float vA,vE; vec2 impUv(float by){ float a=mod(floor(vA+.5+(by-.5)*.4)+12.,6.), e=step(.26+(by-.5)*.12,vE), n=vT.x+a+e*6.; return (vec2(mod(n,23.),floor(n/23.))+clamp(vU,.004,.996))/23.; }`;
+const IMPUV=`uniform sampler2D tImpC,tImpN; varying vec3 vT; varying vec2 vU; varying float vA,vE; vec2 impUv(float by){ float a=mod(floor(vA+.5+(by-.5)*.4)+12.,6.), e=step(.26+(by-.5)*.12,vE), n=vT.x+a+e*6.; return (vec2(mod(n,28.),floor(n/28.))+clamp(vU,.004,.996))/28.; }`;
 export const impF = COMMON+IMPUV+`
 varying vec3 vW,vC; varying vec2 vR; varying float vGl,vLod,vH;
 void main(){ float by=bayer4(gl_FragCoord.xy); if(vLod<=by) discard; vec2 q=impUv(bayer4(gl_FragCoord.xy+vec2(1.,2.))); vec4 A=texture2D(tImpC,q); if(A.a<.5) discard; dotFade(vW); vec4 N=texture2D(tImpN,q); vec3 m=N.xyz*2.-1., n=normalize(vec3(m.x*vR.x+m.z*vR.y,m.y,m.z*vR.x-m.x*vR.y)), c=A.rgb/.75*vC;
