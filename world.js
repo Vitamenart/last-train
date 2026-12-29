@@ -1,6 +1,6 @@
 // МИР: маршрут, биомы, рельеф. Числа здесь можно менять, чтобы настраивать биомы.
-export const W = 9000;              // длина одного биома
-export const T = { spruce:0, spruceSnow:1, oak:2, birch:3, pine:4, bare:5, bush:6, dry:7, grass:8, tulip:9, rock:10, rockSnow:11, poplar:12, reed:13, dead:14, shrubSnow:15, poppy:17, fire:18, apple:19, larch:20, willow:21, salt:22, bamboo:23, sun:24, birchG:25, birchSnow:26 };
+export const W = 27000;             // длина одного биома (втрое длиннее, чем было сначала)
+export const T = { spruce:0, spruceSnow:1, oak:2, birch:3, pine:4, bare:5, bush:6, dry:7, grass:8, tulip:9, rock:10, rockSnow:11, poplar:12, reed:13, dead:14, shrubSnow:15, poppy:17, fire:18, apple:19, larch:20, willow:21, salt:22, bamboo:23, sun:24, birchG:25, birchSnow:26, wheat:27, corn:28 };
 
 // trees / small: [рисунок, вес, мин. высота, макс. высота]
 // hill: горы на горизонте (0 ровная линия), mounts и mA: сколько гор у путей и их рост, far: город на горизонте,
@@ -213,17 +213,48 @@ export function setSeed(s){ SEED=s|0; const r=rng(77); PH=[r()*6.28,r()*6.28,r()
   // кладбище локомотивов (yard), плотина (dam: s сторона водохранилища), каменный акведук (aqua), Китайская стена вдалеке (wall)
   SITES=[['yard','Рур',.88,150],['yard','Казахстан',.5,210],['dam','Казань и Волга',.76,120],['dam','Тянь-Шань',.4,95],['aqua','Альпы',.16,4],['aqua','Альпийский перевал',.36,4],['wall','Китай, пустыня',.55,1000],['fall','Альпы',.46,100],['fall','Альпийский перевал',.8,100],['fall','Предгорья Алматы',.3,100],['fall','Тянь-Шань',.56,100],['fall','Бамбуковый лес',.45,100],['fall','Тибет',.35,100],['span','Озёрный край',.2,560],['hiway','Германия',.7,30],['hiway','Москва',.13,30],['hall','Польша',.2,78],['avenue','Германия',.93,190],['avenue','Предгорья Алматы',.82,170],['field','Нидерланды',.24,420],['field','Нидерланды',.93,260],['field','Русская равнина',.45,330],['field','Поля Беларуси',.75,280],['flags','Тибет',.68,130],['flags','Гималаи',.3,110],['mirror','Солёные озёра Цинхая',.5,620],['viad','Альпийский перевал',.6,130],['gall','Альпы',.83,95],['cause','Озеро Балхаш',.86,400],['swan','Озёрный край',.82,230],['glow','Поля Беларуси',.3,200],['rice','Бамбуковый лес',.76,240],['candy','Дюны Дуньхуана',.8,430],['sea','Тянь-Шань',.82,330],['high','Альпийский перевал',.505,430]].map(([t,n,u,L])=>({t,x:W*(BIOMES.findIndex(b=>b.name===n)+u),L,w:t==='dam'?L:4,s:r()<.5?-1:1,k:r()*50,r:t==='aqua'?40:L+130})); for(const f of SITES) if(f.t==='fall') Object.assign(f,{D:47,R:19,H:32+(f.k*7.3%1)*12,ww:7+(f.k*3.1%1)*4,y:trackY(f.x)-2}); /* водопад (fall): чаша у пути, за ней обрыв высотой H */ for(const f of SITES){ if(f.t==='span') Object.assign(f,{x:Math.round(f.x/4)*4,w:f.L,W:230,y:trackY(f.x)-7.5,isl:[[-.56,84,30],[-.2,-118,44],[.12,66,22],[.42,-74,27],[.66,120,46]]}); /* span: мост через озеро, W половина ширины воды, isl: острова [место, сдвиг, радиус] */ if(f.t==='hiway') Object.assign(f,{w:32,H:9.4}); if(f.t==='field') f.kind=f.x>W*3?1:0; if(f.t==='mirror') Object.assign(f,{W:260,y:trackY(f.x)-.62}); if(f.t==='viad') Object.assign(f,{deep:44,y:trackY(f.x)-42.2}); if(f.t==='gall') f.y=trackY(f.x)-14; if(f.t==='cause') Object.assign(f,{W:280,y:trackY(f.x)-.95}); if(f.t==='swan') f.y=trackY(f.x)-1.7; if(f.t==='sea') f.y=trackY(f.x)-17; if(f.t==='hall'||f.t==='viad'||f.t==='gall') f.w=f.L+6; else if(OPEN.has(f.t)) f.w=0; } const DAV=SITES.find(f=>f.t==='high'); Object.assign(DAV,{s:1,w:DAV.L+6,y:trackY(DAV.x)-79.4}); SITES.push(...GARES); SITES.forEach(place); for(const e of [-1,1]) place({t:'tunnel',x:DAV.x+e*(DAV.L+20),L:46,A:24,r:88,k:7+e,wood:false}); /* высоко над Давосом: с двух сторон тоннели, между ними узкий уступ над долиной */
 
-  for(const [i,{mounts:n,mA}] of BIOMES.entries()) for(let q=0,m=n*2;q<m;q++) place({t:'mount',x:W*(i+(q+.2+r()*.6)/m),s:r()<.5?-1:1,L:330+r()*230,r:600,A:(70+r()*60)*mA,k:r()*50});
+  for(const [i,{mounts:n,mA}] of BIOMES.entries()) for(let q=0,m=Math.round(n*2*W/9000);q<m;q++) place({t:'mount',x:W*(i+(q+.2+r()*.6)/m),s:r()<.5?-1:1,L:330+r()*230,r:600,A:(70+r()*60)*mA,k:r()*50});
   for(const c of CITIES) for(let n=-Math.floor(c.L/STREET.X);n*STREET.X<=c.L;n++) if(n%3===0&&Math.abs(n*STREET.X)<c.L-4) place({t:'road',str:1,x:c.x+n*STREET.X,w:STREET.H,r:26,k:r()*50}); // переезды в городах
   let bag=[], bi=-1; for(let x=START+210;x<END-200;){ { const c=CITIES.find(c=>x+760>c.x-c.L-30&&x<c.x+c.L+30); if(c&&(x>c.x-c.L-30||x+60>c.x-c.L-30)){ x=c.x+c.L+40; continue; } } const i=clamp(Math.floor(x/W),0,BIOMES.length-1); if(i!==bi||!bag.length){ bi=i; bag=Object.entries(BIOMES[i].bag).flatMap(([t,n])=>Array(n).fill(t)); for(let k=bag.length-1;k>0;k--){ const q=r()*(k+1)|0; [bag[k],bag[q]]=[bag[q],bag[k]]; } }
     const t=bag.pop(), f={t,k:r()*50,wood:r()<.5}; let a=30, b=30;
     if(t==='river'){ f.w=11+r()*8; f.r=f.w+18; a=b=f.r; } else if(t==='gorge'){ f.w=20+r()*20; f.deep=22+r()*14; f.r=f.w+34; a=b=f.r; } else if(t==='tunnel'){ f.L=34+r()*34; f.A=19+r()*12; f.r=f.L*1.9; a=b=f.r; }
     else if(t==='road'){ f.w=2.7; f.r=26; } else { f.t='fork'; f.loop=t==='loop'; f.dir=f.loop||r()<.6?1:-1; f.len=f.loop?230:330; f.s=r()<.5?-1:1; f.r=f.len+20; if(f.dir>0) b=f.len+20; else a=f.len+20; }
-    if(BIOMES[i].haunt&&t!=='road'&&t!=='loop'){ const u=(x+a)/W-i, d=b/W+.03; if((u+d>.19&&u-a/W<.35)||(u+d>.53&&u-a/W<.72)) { x+=60; continue; } } // у города-призрака и замка путь открыт: без тоннелей и ущелий
+    if(BIOMES[i].haunt&&t!=='road'&&t!=='loop'){ const u=x+a-CASTLE, d=b+270; if((u+d>-3870&&u-a<-2430)||(u+d>-810&&u-a<900)) { x+=60; continue; } } // у города-призрака и замка путь открыт: без тоннелей и ущелий
     f.x=x+a; const end=f.x+b; if(CITIES.some(c=>end>c.x-c.L-30&&f.x-a<c.x+c.L+30)){ x+=60; continue; } const  sea=PORT.find(p=>end>p.x-p.O-40&&f.x-a<p.x+p.O+40), lake=LAKE.find(p=>end>p.x-p.r+35&&f.x-a<p.x+p.r-35)||VALE.find(p=>end>p.x-p.L-130&&f.x-a<p.x+p.L+130)||SITES.find(p=>p.t!=='wall'&&end>p.x-p.L-90&&f.x-a<p.x+p.L+90), ok=t==='road'||f.loop; if(f.loop) f.lost=f.k%10<3.6; if(!lake&&end<END-150&&(end<STATION-260||f.x-a>STATION+200)&&(!sea||(ok&&(t!=='road'||Math.abs(f.x-sea.x)>sea.L+60)))){ if(sea&&t==='road') f.sea=-sea.s; if(sea&&f.loop) f.s=-sea.s; place(f); }
-    x=end+140+r()*200; } driftSeed(); }
+    x=end+140+r()*200; } driftSeed(); brookSeed(); cropSeed(); }
 
 const NONE=[];
+// подвижные точки и числа с местом в мире: перед рисованием из их x вычитается начало координат картинки (ORG в game.js)
+export const LOOSE={a:[],u:[]};
+// РУЧЬИ: у каждого водопада наверху видно, откуда течёт вода. u это расстояние от обрыва вверх по ручью, v поперёк.
+// Русло прокопано в земле, уровень воды вверх по течению только растёт, в конце ручей сужается и уходит в камни
+const WET=new Set(['Альпы','Альпийский перевал','Трансильвания','Тайга Предуралья','Екатеринбург','Предгорья Алматы','Тянь-Шань','Бамбуковый лес','Тибет','Гималаи']);
+export const gorgeFalls=f=>f.t!=='gorge'||!WET.has(BIOMES[clamp(Math.floor(f.x/W),0,BIOMES.length-1)].name)?[]:[[1,30+f.k*.2,1],[-1,-34-f.k*.24,.8],[-1,52+f.k*.3,.7]].slice(0,2+(f.k*10|0)%2).map(([side,o,q])=>({side:f.wood?side:-side,o,w:q*(3.6+f.k*.07)}));
+let BRK=[], bare=false;
+// ПОЛЯ пшеницы и кукурузы у путей. kind 0 пшеница, 1 кукуруза. Полосы по расстоянию от пути: растения, посередине убранная полоса с техникой, снова растения
+export const CROP={A:15,C0:44,C1:64,D:112}; let CRP=[]; export let CROPS=[];
+const CROPS_IN={'Рур':[0,1],'Германия':[0,1],'Польша':[0,1],'Поля Беларуси':[0,0,1],'Москва':[0],'Русская равнина':[0,0,1],'Казань и Волга':[0,1],'Озёрный край':[0],'Астана':[0],'Казахстан':[0,0,1],'Предгорья Алматы':[1,0]};
+function cropSeed(){ CRP=[]; CROPS=[]; const r=rng(4141); for(let x=START+1100;x<END-900;){ const i=Math.floor(x/W), kinds=CROPS_IN[BIOMES[i].name]; if(!kinds){ x=(i+1)*W+300; continue; } const L=75+r()*125, c=x+L; let s=r()<.5?-1:1; const F=new Set(); for(let q=c-L-150;q<=c+L+210;q+=60) for(const f of near(q)) if(Math.abs(f.x-c)<L+(f.t==='gorge'?f.w+135:f.t==='river'?f.w+30:f.t==='road'?16:f.t==='mount'?f.L-40:f.r)) F.add(f);
+    const M=[...F].filter(f=>f.t==='mount'); if([...F].some(f=>f.t!=='mount')||cityAt(c,L+70)||GARES.some(g=>Math.abs(g.x-c)<g.L+L+90)||Math.abs(c-STATION)<L+400||M.some(f=>f.s>0)&&M.some(f=>f.s<0)){ x+=35; continue; } if(M.length) s=-M[0].s;
+    const f={x:c,L,s,kind:kinds[r()*kinds.length|0],k:r()*50}; CROPS.push(f); for(let b=Math.floor((c-L-60)/60);b<=Math.floor((c+L+60)/60);b++) (CRP[b]??=[]).push(f); x=c+L+(r()<.35?90:220+r()*620); } }
+export const cropAt=(x,pad=0)=>CRP[Math.floor(x/60)]?.find(f=>Math.abs(x-f.x)<f.L+pad);
+export const inCrop=(x,z,pad=0)=>{ const f=cropAt(x,pad); if(!f) return null; const o=(z-pathZ(x))*f.s; return o>CROP.A-pad&&o<CROP.D+pad?f:null; };
+// ЛЭП вдали: опоры через каждые 90 м, участок линии кончается у воды, города и крутых гор
+export const HV={X:90}; const hvM=new Map(); export const hvO=x=>{ const g=Math.floor(x/7200), q=rng(g*17+9091), a=q()*1800, l=2600+q()*2600, s=q()<.5?-1:1, o=104+q()*46, u=x-g*7200; return u>a&&u<a+l?s*o:0; };
+export const pylonAt=k=>{ let p=hvM.get(k); if(p!==undefined) return p; const x=k*HV.X+20, o=hvO(x); p=null; if(o&&x>START+500&&x<END-600&&Math.abs(x-CASTLE)>5200&&!cityAt(x,90)&&!GARES.some(g=>Math.abs(g.x-x)<g.L+120)&&!SITES.some(f=>Math.abs(f.x-x)<f.L+70)&&!near(x).some(f=>(f.t==='port'&&Math.abs(f.x-x)<f.O+60&&f.s*o>0)||(f.t==='lake'&&Math.abs(f.x-x)<f.R+30))){ const z=pathZ(x)+o, y=height(x,z,true), e=Math.max(Math.abs(height(x+5,z,true)-y),Math.abs(height(x,z+5,true)-y)); if(y>waterAt(x,z,biomeAt(x,z,{}).water)+.6&&y<trackY(x)+34&&e<4) p={x,y,z,a:-Math.atan(pathD(x))}; } if(hvM.size>4000) hvM.clear(); hvM.set(k,p); return p; };
+// просека под линией
+export const underHv=(x,z,pad)=>{ const o=hvO(x); return o!==0&&Math.abs(z-pathZ(x)-o)<pad&&!!(pylonAt(Math.floor((x-20)/HV.X))||pylonAt(Math.floor((x-20)/HV.X)+1)); };
+function brookSeed(){ hvM.clear(); BRK=[]; const add=b=>{ for(let i=Math.floor((b.x0-20)/60);i<=Math.floor((b.x1+20)/60);i++) (BRK[i]??=[]).push(b); return b; };
+  for(const f of FEATURES){ for(const g of gorgeFalls(f)){ const z=pathZ(f.x)+g.o, X=bed(f,z)+g.side*(f.w+3), L=92; add({f,X,sg:g.side,o:z-pathZ(X),w:g.w,L,k:f.k+g.o,x0:g.side>0?X:X-L-6,x1:g.side>0?X+L+6:X}); }
+    if(f.t==='fall'){ const o0=80, main=add({f,O:o0,w:f.ww,L:150,k:f.k,x0:f.x-24,x1:f.x+24}); for(const [a,w,k] of [[f.ww*.5+6+f.k*.1,1.7,31],[-f.ww*.5-8-f.k*.12,1.2,57]]) add({f,O:o0-4,w,L:40,a,main,k,x0:f.x-34,x1:f.x+34}); } } }
+const brookMid=(b,u)=>{ const m=q=>(5*Math.sin(q*.055+b.k)-5*Math.sin(b.k)+2*Math.sin(q*.13+b.k*2)-2*Math.sin(b.k*2))*ss(2,30,q); return b.main?lerp(b.a,brookMid(b.main,Math.max(0,u-4)),ss(3,38,u)):b.O?m(u):b.o+m(u)+Math.sign(b.o)*u*.22; };
+export const brookPos=(b,u,v)=>{ if(b.O) return [b.f.x+brookMid(b,u)+v,pathZ(b.f.x)+b.f.s*(b.O+u)]; const x=b.X+b.sg*u; return [x,pathZ(x)+brookMid(b,u)+v]; };
+export const brookY=(b,u)=>{ const P=b.P??=(()=>{ const n=Math.ceil(b.L/3)+2, H=[]; bare=true; for(let i=0;i<n;i++) H.push(height(...brookPos(b,i*3,0),true)); bare=false; const Q=H.map((h,i)=>{ let q=0,m=0; for(let j=-2;j<=2;j++) if(H[i+j]!==undefined){ q+=H[i+j]; m++; } return q/m; }); for(let i=1;i<n;i++){ if(Q[i]<Q[i-1]-2.2&&i>7){ b.L=Math.min(b.L,(i-1)*3); } Q[i]=Math.max(Q[i],Q[i-1]+.03); } if(b.main) for(let i=0;i<n;i++) Q[i]=lerp(Q[i],brookY(b.main,Math.max(0,i*3-4))+.6,ss(18,38,i*3)); return Q.map(q=>q-.6); })(); const t=clamp(u/3,0,P.length-1.001), i=Math.floor(t); return lerp(P[i],P[i+1],t-i); };
+export const brookW=(b,u)=>b.w*(b.main?1:.35+.65*(1-ss(b.L*.55,b.L,u)))*(b.main?1:1+.25*Math.sin(u*.16+b.k)*ss(6,20,u));
+export const brooksIn=(x0,x1)=>{ const S=new Set(); for(let i=Math.floor(x0/60);i<=Math.floor(x1/60);i++) for(const b of BRK[i]||[]) S.add(b); return [...S]; };
+const brookUV=(b,x,z)=>b.O?[(z-pathZ(b.f.x))*b.f.s-b.O,x-b.f.x]:[(x-b.X)*b.sg,z-pathZ(x)];
+// ближе ли точка к ручью, чем pad метров от берега
+export const brookAt=(x,z,pad=0)=>{ for(const b of BRK[Math.floor(x/60)]||NONE){ const [u,v]=brookUV(b,x,z); if(u>-4-pad&&u<b.L+pad&&Math.abs(v-brookMid(b,clamp(u,0,b.L)))<b.w*.5+pad) return b; } return null; };
 export const atSide=(f,x,z)=>(z-pathZ(x))*f.s; export const near = x => BUCKET[Math.floor(x/60)]||NONE;
 // ось русла: река и ущелье слегка извиваются
 export const bed = (f,z) => { const o=z-pathZ(f.x); return f.x+(12*Math.sin(o*.025+f.k)-12*Math.sin(f.k))+(f.t==='gorge'?6*Math.sin(o*.06+f.k):0)*Math.min(1,Math.abs(o)/20); };
@@ -277,7 +308,8 @@ export const driftsIn=(a,b)=>DRIFTS.filter(q=>q.x+q.L>a&&q.x-q.L<b);
 export const driftAt=x=>DRIFTS.find(q=>Math.abs(x-q.x)<q.L);
 // высота заноса над полотном: u вдоль путей, d поперёк
 export const driftH=(q,x,d)=>{ const u=(x-q.x+2.2*noise(d*.3,q.k))/q.L, a=Math.abs(d); if(Math.abs(u)>=1) return 0; return Math.pow(1-u*u,.8)*(q.H*(1+.34*noise(x*.16+q.k,d*.22))+.45*ss(1,6,a))*(1-ss(4.5,11.4,a)); };
-export function height(x, z, lid=false){
+export function height(x, z, lid=false){ let h=height0(x,z,lid); if(bare) return h; { const f=cropAt(x,59); if(f){ const o=(z-pathZ(x))*f.s, q=(1-ss(f.L+4,f.L+58,Math.abs(x-f.x)))*ss(5,13,o)*(1-ss(CROP.D+4,CROP.D+62,o))*.93; if(q>0) h=lerp(h,Math.max(biomeAt(x,z,{}).water+1,trackY(x)-.5+.5*noise(x*.012,z*.012)),q); } } const B=BRK[Math.floor(x/60)]; if(B) for(const b of B){ const [u,v]=brookUV(b,x,z); if(u<-9||u>b.L+6) continue; const c=clamp(u,0,b.L), e=Math.abs(v-brookMid(b,c)), w=brookW(b,c)*.5; if(e>w+7) continue; const y=brookY(b,c), q=(1-ss(w+.8,w+6.5,e))*ss(-9,1,u)*(1-ss(b.L-4,b.L+6,u)); h=lerp(h,u<0?Math.min(h,y-.55):y-.55,q); } return h; }
+function height0(x, z, lid=false){
   const b = biomeAt(x,z,tmp), d = z-pathZ(x), ad = Math.abs(d), ty = trackY(x), F = near(x); let slot=false;
   let h = b.base + b.amp*fbm(x*.013,z*.013) + b.amp*.28*noise(x*.06,z*.06) + ty*.9;
   if (b.ridge>.1)h += crag(x,z,9,ad,b.ridge)*ss(32,150,ad);
@@ -343,5 +375,3 @@ export function waterAt(x, z, base){ if(x<W&&Math.abs(x-CITIES[0].x)<CANAL.E+30&
 setSeed(1);
 
 // тонкие водопады в ущельях: с какой стороны русла и в скольких метрах от моста. В сухих краях их нет
-const WET=new Set(['Альпы','Альпийский перевал','Трансильвания','Тайга Предуралья','Екатеринбург','Предгорья Алматы','Тянь-Шань','Бамбуковый лес','Тибет','Гималаи']);
-export const gorgeFalls=f=>f.t!=='gorge'||!WET.has(BIOMES[clamp(Math.floor(f.x/W),0,BIOMES.length-1)].name)?[]:[[1,30+f.k*.2,1],[-1,-34-f.k*.24,.8],[-1,52+f.k*.3,.7]].slice(0,2+(f.k*10|0)%2).map(([side,o,q])=>({side:f.wood?side:-side,o,w:q*(3.6+f.k*.07)}));
