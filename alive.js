@@ -12,11 +12,16 @@ const chimV=`attribute vec4 iP; attribute vec2 iK; uniform float uTime,uGust; va
 void main(){ vK=step(4.,iK.x); float big=step(2.,iK.x), a=fract(uTime/mix(9.,21.,big)+iP.w); vS=fract(iK.y*7.31+iP.w*3.7); vA=.10+.90*a; vU=position.xy*2.; vec3 c=iP.xyz;
   c.y+=mix(6.5,30.,big)*pow(a,.82); c.xz+=vec2(-1.,.55)*a*a*mix(3.2,17.,big)*(1.+uGust*.6)+vec2(sin(vS*40.),cos(vS*57.))*a*.45*iK.x; float R=iK.x*mix(.26,1.25,pow(a,.7))*(.85+.3*vS);
   vR=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]); vUp=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]); vF=vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2]); vW=c+(vR*vU.x+vUp*vU.y)*R; gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*(vW-cameraPosition),1.); }`;
-/* vK: густой тёмный дым заводов Челябинска */ const chimF=G.steamF.replace('varying float vA,vS;','varying float vA,vS,vK;').replace('o=fogged(o,vW);','o*=1.-vK*vec3(.46,.52,.56); o=mix(o,fogged(o,vW),1.-.22*vK);');
+/* vK: густой тёмный дым заводов Челябинска */ const chimF=G.steamF.replace('varying float vA,vS;','varying float vA,vS,vK;').replace('o=fogged(o,vW);','o*=1.-vK*vec3(.50,.52,.54); o=fogged(o,vW); o=mix(o,fogged(o,vW),vK*.3);');
 export const chimneyMat=U=>new THREE.ShaderMaterial({uniforms:U,vertexShader:chimV,fragmentShader:chimF,transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneMinusSrcAlphaFactor});
 const plane=new THREE.PlaneGeometry(1,1);
 // vents: [x,y,z,сила]. Из одной трубы идёт ровная цепочка клубов
-export function chimneys(vents){ const P=[], Q=[]; for(const [x,y,z,k] of vents){ const n=k>1?18:10, o=Math.abs(Math.sin(x*3.1+z*1.7)); for(let i=0;i<n;i++){ P.push(x,y,z,(i/n+o)%1); Q.push(k,o*9+i*.37); } } const g=new THREE.InstancedBufferGeometry(); g.index=plane.index; g.setAttribute('position',plane.attributes.position); g.setAttribute('iP',new THREE.InstancedBufferAttribute(new Float32Array(P),4)); g.setAttribute('iK',new THREE.InstancedBufferAttribute(new Float32Array(Q),2)); g.instanceCount=Q.length/2; return g; }
+// Весь дым одна сетка: трубы идут от дальней к ближней, поэтому ближний дым всегда поверх дальнего
+export function chimneySmoke(){ let cap=0, P, Q, was='', org=null; const g=new THREE.InstancedBufferGeometry(); g.index=plane.index; g.setAttribute('position',plane.attributes.position); g.instanceCount=0;
+  const room=n=>{ if(n<=cap) return; cap=Math.max(1024,n*2); g.dispose(); delete g._maxInstanceCount; const a=(k,s)=>{ const q=new THREE.InstancedBufferAttribute(new Float32Array(cap*s),s); q.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k,q); return q; }; P=a('iP',4); Q=a('iK',2); };
+  // chunks: участки мира с полем vents, cx и cz камера в мире, shift сдвиг начала координат
+  room(1); return {g,sort(chunks,cx,cz,shift){ const L=[]; for(const c of chunks) if(c.vents) for(const v of c.vents) L.push([(v[0]-cx)**2+(v[2]-cz)**2,v]); L.sort((a,b)=>b[0]-a[0]); g.userData.at=[cx,cz,shift]; let key=''; for(const [,v] of L) key+=(v[0]*4|0)+','+(v[2]*4|0)+','+(v[1]*4|0)+';'; if(key===was&&shift===org) return; was=key; org=shift;
+    let n=0; for(const [,v] of L) n+=v[3]>1?18:10; room(n); let i=0; for(const [,[x,y,z,k]] of L){ const m=k>1?18:10, o=Math.abs(Math.sin(x*3.1+z*1.7)); for(let j=0;j<m;j++,i++){ P.array[i*4]=x-shift; P.array[i*4+1]=y; P.array[i*4+2]=z; P.array[i*4+3]=(j/m+o)%1; Q.array[i*2]=k; Q.array[i*2+1]=o*9+j*.37; } } g.instanceCount=n; if(n){ P.needsUpdate=true; Q.needsUpdate=true; } }}; }
 
 // ---------- модели машин ----------
 // белый цвет кузова заменяется краской; свечение: 1 фары, 2 задние огни, 3 стекло

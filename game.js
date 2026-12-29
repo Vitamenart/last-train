@@ -11,7 +11,7 @@ import { createEvents, haunt } from './events.js';
 import { readVox, fromList, quads } from './voxel.js';
 import { createSwans } from './swans.js';
 import { createLeaves } from './leaves.js';
-import { createAlive, chimneys, chimneyMat } from './alive.js';
+import { createAlive, chimneySmoke, chimneyMat } from './alive.js';
 import { homesFor, forget, solids, Builder, sails, rotor, gateArm, trainParts, wheel, rods, LOCO, FAUNA, animal, whale, dolphin, glassGeo , falls } from './build.js';
 
 THREE.ColorManagement.enabled = false;
@@ -69,7 +69,7 @@ const mSky=mat(G.skyV,G.skyF,{side:THREE.BackSide,depthWrite:false}); mesh(new T
 
 // ---------- участки мира ----------
 const CH=60, BACK=7, FRONT=9, chunks=new Map();
-const mChim=chimneyMat(U);
+const chimS=chimneySmoke(); mesh(chimS.g,chimneyMat(U),4); let chimN=0, chimO=null, chimX=1e9; if(TEST) globalThis.CHIM=chimS;
 const gGlow=mat(`attribute float sz; varying float vF; uniform float uCamD; uniform vec3 uCam; void main(){ vec4 p=vec4(mat3(viewMatrix)*(position-cameraPosition),1.); gl_Position=projectionMatrix*p; float d=max(0.,distance(position,uCam)-uCamD*.75); vF=exp(-d*.009); gl_PointSize=min(sz*900./-p.z*uPt,500.); }`.replace('attribute','uniform float uPt; attribute'),
   `uniform float uNight; varying float vF; void main(){ float r=length(gl_PointCoord-.5)*2.; float a=pow(max(0.,1.-r),2.4)*.5+smoothstep(.13,.05,r)*.6; gl_FragColor=vec4(vec3(1.,.66,.3)*a*uNight*vF,1.); }`,glowMix); U.uPt=u(1);
 // модели растений: одна геометрия на вид и вариант
@@ -138,7 +138,6 @@ function* buildChunk(ci){
   if(S.lamps.length){ const pg=new THREE.BufferGeometry(); pg.setAttribute('position',new THREE.Float32BufferAttribute(S.lamps.flatMap(l=>[l[0],l[1],l[2]]),3)); pg.setAttribute('sz',new THREE.Float32BufferAttribute(S.lamps.map(l=>l[3]*1.1),1)); const p=new THREE.Points(pg,gGlow); p.frustumCulled=false; p.renderOrder=5; grp.add(p); }
   const sp=S.spin.map(s=>{ const h=new THREE.Group(), h2=new THREE.Group(); for(const q of [h,h2]){ q.position.set(s.x,s.y,s.z); q.rotation.y=s.ry; } const G2=s.k?rotG:sailG, m=mesh(G2,mSolF,0,h), m2=caster(G2,dSol,h2); grp.add(h); cast.add(h2); return [m,m2,s.k?.75:.4]; });
   { let w=null; try{ w=falls(ci,CH); }catch(e){ console.error(e); } const P=[], k=[], s=[]; if(w){ w.g.computeBoundingSphere(); mesh(w.g,mFall,0,grp); geos.push(w.g); for(const m of w.mist){ P.push(m[0],m[1],m[2]); k.push(m[3],m[4],m[5],0); s.push(m[6]); } }
-    if(S.vents.length){ const e=chimneys(S.vents); mesh(e,mChim,4,grp); geos.push(e); } // дым из печных и заводских труб
     if(P.length){ const pg=new THREE.BufferGeometry(); pg.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); pg.setAttribute('pk',new THREE.Float32BufferAttribute(k,4)); pg.setAttribute('ps',new THREE.Float32BufferAttribute(s,1)); const p=new THREE.Points(pg,mPlume); p.frustumCulled=false; p.renderOrder=1; grp.add(p); } } yield;
   { const Fa=(a,n)=>new THREE.Float32BufferAttribute(a,n), add=(at,ix,m,o,pts)=>{ const e=new THREE.BufferGeometry(); for(const k in at) e.setAttribute(k,at[k]); if(ix) e.setIndex(new THREE.BufferAttribute(quads(ix),1)); const q=pts?new THREE.Points(e,m):new THREE.Mesh(e,m); q.frustumCulled=false; q.renderOrder=o; grp.add(q); geos.push(e); }; const P=[],N=[],Q=[];
     if(S.panes.length){ for(let i=0;i<S.panes.length;i+=3){ const [q,n,s]=S.panes.slice(i,i+3); q.forEach((v,j)=>{ P.push(...v); N.push(...n); Q.push(j===1||j===2?2.4:0,j>1?2.6:0,s); }); } add({position:Fa(P,3),pn:Fa(N,3),pu:Fa(Q,3)},P.length/12,mPane,4); }
@@ -149,7 +148,7 @@ function* buildChunk(ci){
   const beams=S.beams.map(q=>{ const h=new THREE.Group(); h.position.set(...q); mesh(beamG,mBeam,3,h); grp.add(h); return {h,q}; });
   const gates=S.gates.map(q=>{ const h=new THREE.Group(), h2=new THREE.Group(); for(const o of [h,h2]){ o.position.set(q.x,q.y,q.z); o.rotation.order='YXZ'; o.rotation.y=q.ry; o.rotation.z=1.35; } mesh(gateG,mSol,0,h); caster(gateG,dSol,h2); grp.add(h); cast.add(h2); const L=[-1,1].map(k=>{ const p=mesh(redG,mSol,0,grp); p.position.set(q.lx+k*.42*Math.cos(q.ry),q.ly,q.lz-k*.42*Math.sin(q.ry)); return p; }); return {h,h2,L,fx:q.fx,a:1.35}; });
   for(const q of homesFor(ci,CH)) if(q.kind!=='farsky') block(q.x,q.z,Math.min(q.rad*.8,13));
-  scene.add(grp,cast); return settle({wires:S.wires,obs,small,trees,imp,x0,zm:pathZ(x0+30),beams,gates,grp,cast,g,w,geos,sg:S.geometry,sp,smoke:S.smoke,ci,box:new THREE.Sphere(g.boundingSphere.center,g.boundingSphere.radius)});
+  scene.add(grp,cast); return settle({wires:S.wires,obs,small,trees,imp,x0,zm:pathZ(x0+30),beams,gates,grp,cast,g,w,geos,sg:S.geometry,sp,smoke:S.smoke,vents:S.vents,ci,box:new THREE.Sphere(g.boundingSphere.center,g.boundingSphere.radius)});
 }
 const mDrift=mat(G.driftV,G.driftF,DS), dDrift=mat(G.driftV,G.depthF,DS); const mFall=mat(G.fallV,G.fallF,DS), mPlume=mat(G.plumeV,G.plumeF); const mPane=mat(G.paneV,G.paneF,{...overMix,side:THREE.DoubleSide}), mShaft=mat(G.shaftV,G.shaftF,{...glowMix,side:THREE.DoubleSide}), mMote=mat(G.moteV,G.moteF,overMix), mFlag=mat(G.flagV,G.flagF,DS); const mWire=mat(G.wireV,G.wireF), mBeam=mat(G.beamV,G.beamF,{...glowMix,side:THREE.DoubleSide}), beamG=(()=>{ const L=150, a=new THREE.CylinderGeometry(.5,9,L,14,1,true); a.translate(0,-L/2,0); a.rotateZ(1.5708-.03); return a; })(), gateG=gateArm(), redG=(()=>{ const b=new Builder(); b.add('ball',0,0,0,.2,.2,.2,'#ff5a3c',3); return b.geometry(); })(), sailG=sails(), rotG=rotor(), run=it=>{ let q; do q=it.next(); while(!q.done); return q.value; };
 function drop(c){ scene.remove(c.grp,c.cast); c.g.dispose(); c.w?.dispose(); for(const g of c.geos) g.dispose(); c.sg.dispose(); c.grp.traverse(o=>{ if(o.isPoints) o.geometry.dispose(); }); }
@@ -583,7 +582,7 @@ function lens(){ /* блик и лучи только у солнца, у лун
 function detail(D,mirrored){ U.uImpD.value=D; const cx=cam.position.x, cz=cam.position.z, L=LEVELS[level]; for(const c of chunks.values()){ const dx=Math.max(c.x0-cx,cx-c.x0-CH,0); for(const t of c.trees){ const dz=Math.max(c.zm+t.a-8-cz,cz-c.zm-t.b-8,0); t.m.visible=t.cs.visible=Math.hypot(dx,dz)<D; } for(const m of c.small) m.visible=m.near&&!mirrored;
     const lod=c.sg.userData.lod, f=dx>L.far*2||mirrored?0:dx>L.far?1:2; c.sg.setDrawRange(0,lod[f]); const ix=dx>L.far*1.3?gridFar:gridIndex; if(c.g.index!==ix){ c.g.setIndex(ix); c.w?.setIndex(ix); } } }
 let frameN=0; renderer.info.autoReset=false;
-function draw(){ if(!ORG) return draw0(); movingBy(-ORG); try{ draw0(); } finally{ movingBy(ORG); } }
+function draw(){ if(chimN--<=0||chimO!==ORG||Math.abs(cam.position.x-chimX)>30){ chimN=9; chimO=ORG; chimX=cam.position.x; chimS.sort(chunks.values(),cam.position.x,cam.position.z,ORG); } if(!ORG) return draw0(); movingBy(-ORG); try{ draw0(); } finally{ movingBy(ORG); } }
 function draw0(){ cam.updateMatrixWorld(); /* иначе блик солнца считается по прошлому кадру и отстаёт */ renderer.info.reset(); const L=LEVELS[level], first=!frameN, sh=eco?L.sh<3?3:4:L.sh, mir=eco?1:TOUCH?Math.min(2,L.mir):U.uRefl.value>0?L.mir:Math.max(2,L.mir); /* в режиме для телефона кадров 30 в секунду, поэтому отражение рисуется в каждом: реже оно дёргается за поездом */ lens(); edge(); detail(L.tree); if(first||frameN%sh===0) shadows(); trainShadow(first||!eco||frameN%2===1); if(first||frameN%mir===mir-1){ detail(Math.min(46,L.tree),true); mirror(); detail(L.tree); } frameN++; sortSmoke(cam);
   fm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse); fr.setFromProjectionMatrix(fm); for(const a of herd){ bs.center.copy(a.h.position); const v=fr.intersectsSphere(bs), l=v&&Math.abs(a.x-st.x)<200; a.h.visible=v; for(const q of a.legs) q.visible=l; } for(const c of chunks.values()) c.grp.visible=fr.intersectsSphere(c.box); renderer.setRenderTarget(rt); renderer.clear(); view(cam); glow.quality(L.ao); glow.render(); renderer.setRenderTarget(null); renderer.render(post,ortho); }
 // счётчик: видеопамять складываем сами из картинок и геометрии
