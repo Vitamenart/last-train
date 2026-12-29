@@ -137,6 +137,8 @@ const BANK={
   // поезд
   click:()=>{ const k=rnd(.94,1.06); return peak(modes(.3,[[74*k,1.1,24],[212*k,.5,34],[405*k,.34,46],[930*k,.13,70],[1610*k,.06,90]],.45,1700)); },
   chuff:()=>{ const b1=biquad('bp',rnd(300,380),.8), b2=biquad('bp',rnd(900,1200),.7), lo=biquad('lp',130); return peak(map(.42,t=>{ const e=Math.min(1,t/.018)*Math.exp(-t*10.5), w=white(); return (b1(w)*1.3+b2(w)*.45+lo(w)*2)*e; })); },
+  // ровная середина гудка по кругу: все частоты и дрожь укладываются в 2 с целое число раз, шум сшит внахлёст, поэтому стыка не слышно
+  whistleHold:()=>{ const D=2, F=[349,440,523.5,659.5], n=biquad('bp',1500,.6), N=D*SR, x=SR>>2, ns=new Float32Array(N+x), a=arr(D), ph=F.map(()=>0); for(let i=0;i<N+x;i++) ns[i]=n(white()); for(let i=0;i<N;i++){ const t=i/SR, k=Math.min(1,i/x); let y=(ns[i]*Math.sqrt(k)+(i<x?ns[N+i]*Math.sqrt(1-k):0))*.5; F.forEach((f,j)=>{ const p=TAU*f*t-.0035*f/5.5*Math.cos(TAU*5.5*t); y+=(Math.sin(p)+.28*Math.sin(2*p)+.1*Math.sin(3*p))*[.8,.7,.8,.5][j]; }); a[i]=y; } return peak(a); },
   whistle:(d=1.5)=>{ const F=[349.2,440,523.3,659.3], ph=F.map(()=>0), n=biquad('bp',1500,.6); return peak(map(d+.5,t=>{ const e=Math.min(1,t/.09)*(t>d?Math.max(0,1-(t-d)/.5)**2:1), bend=1-.05*Math.exp(-t*9)-(t>d?(t-d)*.09:0), vib=1+.0035*Math.sin(TAU*5.3*t); let y=n(white())*.5; F.forEach((f,i)=>{ ph[i]+=TAU*f*bend*vib/SR; y+=(Math.sin(ph[i])+.28*Math.sin(2*ph[i])+.1*Math.sin(3*ph[i]))*[.8,.7,.8,.5][i]; }); return y*e; })); },
   // стая срывается с места: много быстрых взмахов вразнобой
   snowhit:()=>{ const l=biquad('lp',900,.6), h=biquad('lp',2600,.5); return peak(map(1.5,t=>l(white())*Math.exp(-t*7)*Math.min(1,t/.012)*2.2+h(white())*Math.exp(-t*2.6)*Math.min(1,t/.08)*.5)); }, // поезд пробивает занос: глухой удар и шорох снега
@@ -309,7 +311,7 @@ export function createSound(opt={}){
     const url=URL.createObjectURL(new Blob([v],{type:'audio/wav'})), a=new Audio(url), both=[a.play(),route()]; try{ await Promise.all(both); await wait(1.7); return `проигрыватель, ${a.currentTime.toFixed(1)} с, громкость ${a.volume}${a.muted?', заглушен':''}`; } finally{ URL.revokeObjectURL(url); } }
 
   // ---------- поезд ----------
-  let beat=0, dist=0, ahead=0, bellT=0, stood=true, wasTun=false, warned=0, honkT=0;
+  let beat=0, dist=0, ahead=0, bellT=0, stood=true, wasTun=false, warned=0, blow=null;
   function trainTick(s,now){ const v=s.v, k=clamp(v/14), fast=clamp((v-14)/46), near=clamp(1.25-(s.cam??70)/210,.45,1.1);
     set(L.rumble.g,MIX.rumble*near*(.55*k+.5*fast)*(s.tunnel?1.5:1)); set(L.rumble.f,110+90*k+130*fast); set(L.roll.g,MIX.roll*near*(.45*k**1.5+.6*fast)); set(L.roll.f,300+260*k+520*fast); set(L.hollow.g,s.bridge?1.1*k*near:0,.12); set(L.steam.g,MIX.steam*near*(v<1?.42:.12)); set(BUS.tun.gain,s.tunnel?.8:.05,.2);
     // стук по стыкам: чух-чух, чух-чух, пауза около секунды, и снова. beat считает круги, BEAT это место каждого удара в круге.
@@ -328,7 +330,10 @@ export function createSound(opt={}){
   const flutter=(g=1)=>{ if(ready) play(buf('flutter','',3),{bus:BUS.air,g:.13*g,p:rnd(-.3,.3),lp:2600,rev:.12}); }, moan=(g=1)=>{ if(ready) play(buf('moan','',3),{bus:BUS.air,g:.10*g,p:rnd(-.8,.8),r:rnd(.85,1.15),rev:.8}); };
   // кабина: щелчки рычагов, лязг дверцы топки, выпуск пара
   const clank=k=>{ if(!ready) return; const [r,g]={lever:[1.7,.22],brake:[1.15,.34],door:[.8,.5],switch:[2.6,.13]}[k], t=ctx.currentTime+.01; play(buf('click','',5),{bus:BUS.train,t,g,r:r*rnd(.95,1.05),rev:.08}); if(k!=='switch') play(buf('click','',5),{bus:BUS.train,t:t+(k==='door'?.42:.11),g:g*.6,r:r*1.25,rev:.08}); }, steam=()=>{ if(ready) play(buf('hiss'),{bus:BUS.train,g:.34,p:.2,rev:.15}); };
-  function honk(kind='go'){ if(!ready) return; const now=ctx.currentTime; if(now-honkT<2.4&&honkT) return; honkT=now; let t=now+.05; for(const d of kind==='road'?[.9,.35]:[.45,1.4]){ play(buf('whistle',d),{bus:BUS.train,t,g:MIX.whistle,p:.35,lp:3400,rev:.5}); t+=d+.42; } }
+  // гудок звучит, пока его держат: on да/нет. Начало чуть ниже тоном, как у настоящего свистка, в конце пар спадает. Короче .16 с не бывает
+  function honk(on){ if(!ready) return; const now=ctx.currentTime; if(on&&!blow){ const s=ctx.createBufferSource(), v=gain(0), f=filt('lowpass',3400,.5), p=pan(.35,BUS.train), e=gain(.5,BUS.echo); s.buffer=buf('whistleHold'); s.loop=true; s.connect(f); f.connect(v); v.connect(p); v.connect(e);
+      s.playbackRate.setValueAtTime(.95,now); s.playbackRate.setTargetAtTime(1,now,.11); v.gain.setValueAtTime(0,now); v.gain.linearRampToValueAtTime(MIX.whistle,now+.09); s.start(now); s.onended=()=>{ for(const n of [s,f,v,e]) n.disconnect(); if(p!==BUS.train) p.disconnect(); }; blow={s,v,t:now}; }
+    else if(!on&&blow){ const {s,v,t}=blow, e=Math.max(now,t+.16); blow=null; v.gain.setTargetAtTime(0,e,.10); s.playbackRate.setTargetAtTime(.95,e,.2); s.stop(e+.9); } }
 
   // ---------- природа ----------
   const next={}; let gust=0, gustTo=.5, gt=0, st0=null;
