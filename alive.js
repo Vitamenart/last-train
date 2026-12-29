@@ -1,0 +1,117 @@
+// ЖИВОЙ МИР: машины на дорогах, самолёты высоко в небе, дым из труб.
+// Машины ездят по полосам. Полоса это ломаная с шагом 3 м, у неё есть места, где надо остановиться: переезд и светофор.
+import * as THREE from './three.module.js';
+import * as K from './world.js';
+import * as G from './shaders.js';
+import { Builder, homesFor } from './build.js';
+import { phase } from './street.js';
+const { pathZ, pathD, trackY, height, near, tunnelAt, clamp, ss, STREET, CITIES, CANAL } = K, rnd=(a,b)=>a+Math.random()*(b-a);
+
+// ---------- дым из труб ----------
+const chimV=`attribute vec4 iP; attribute vec2 iK; uniform float uTime,uGust; varying vec3 vW,vR,vUp,vF; varying vec2 vU; varying float vA,vS;
+void main(){ float big=step(2.,iK.x), a=fract(uTime/mix(9.,21.,big)+iP.w); vS=fract(iK.y*7.31+iP.w*3.7); vA=.10+.90*a; vU=position.xy*2.; vec3 c=iP.xyz;
+  c.y+=mix(6.5,30.,big)*pow(a,.82); c.xz+=vec2(-1.,.55)*a*a*mix(3.2,17.,big)*(1.+uGust*.6)+vec2(sin(vS*40.),cos(vS*57.))*a*.45*iK.x; float R=iK.x*mix(.26,1.25,pow(a,.7))*(.85+.3*vS);
+  vR=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]); vUp=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]); vF=vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2]); vW=c+(vR*vU.x+vUp*vU.y)*R; gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*(vW-cameraPosition),1.); }`;
+export const chimneyMat=U=>new THREE.ShaderMaterial({uniforms:U,vertexShader:chimV,fragmentShader:G.steamF,transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneMinusSrcAlphaFactor});
+const plane=new THREE.PlaneGeometry(1,1);
+// vents: [x,y,z,сила]. Из одной трубы идёт ровная цепочка клубов
+export function chimneys(vents){ const P=[], Q=[]; for(const [x,y,z,k] of vents){ const n=k>1?18:10, o=Math.abs(Math.sin(x*3.1+z*1.7)); for(let i=0;i<n;i++){ P.push(x,y,z,(i/n+o)%1); Q.push(k,o*9+i*.37); } } const g=new THREE.InstancedBufferGeometry(); g.index=plane.index; g.setAttribute('position',plane.attributes.position); g.setAttribute('iP',new THREE.InstancedBufferAttribute(new Float32Array(P),4)); g.setAttribute('iK',new THREE.InstancedBufferAttribute(new Float32Array(Q),2)); g.instanceCount=Q.length/2; return g; }
+
+// ---------- модели машин ----------
+// белый цвет кузова заменяется краской; свечение: 1 фары, 2 задние огни, 3 стекло
+const PAINT='#ffffff', GL='#26303a', TY='#1d1b22', CH='#c9ccd0';
+const KINDS=[
+  {len:4.3,build(b){ b.box(0,.32,0,4.3,.6,1.8,PAINT).box(-.25,.92,0,2.35,.56,1.5,GL,3).box(-.25,1.46,0,2.05,.1,1.54,PAINT); for(const s of [-1,1]){ for(const x of [-1.35,-.2,.86]) b.box(x,.9,s*.735,.12,.58,.08,PAINT); b.box(0,.62,s*.91,2.6,.05,.03,CH).box(.72,.94,s*.98,.16,.14,.2,PAINT); } wheels(b,[-1.3,1.32],.84,.34); lights(b,2.15,.6,.62); b.box(0,.26,0,4.36,.14,1.6,'#3a3a42'); }},
+  {len:4.4,build(b){ b.box(0,.38,0,4.2,.72,1.86,PAINT).box(-.45,1.1,0,2.9,.62,1.58,GL,3).box(-.45,1.7,0,2.8,.1,1.62,PAINT); for(const s of [-1,1]){ for(const x of [-1.8,-.85,.15,.92]) b.box(x,1.08,s*.775,.13,.64,.08,PAINT); b.box(-.45,1.82,s*.62,2.3,.06,.06,CH); } b.box(-.5,1.88,0,1.3,.34,1.05,'#7a5a40').box(-.5,2.2,0,.12,.05,1.1,'#d8c49c'); wheels(b,[-1.3,1.3],.88,.39); lights(b,2.1,.72,.64); }},
+  {len:5.2,build(b){ b.box(-.35,.42,0,4.4,1.72,1.94,PAINT).box(2.05,.42,0,.95,.8,1.9,PAINT).add('box',1.92,1.55,0,.1,.95,1.72,GL,3,0,0,.42).box(1.2,1.3,0,1,.6,1.98,GL,3).box(-.35,2.12,0,4.3,.1,1.86,PAINT); wheels(b,[-1.55,1.6],.92,.4); lights(b,2.53,.72,.7,-2.56); }},
+  {len:10.6,build(b){ b.box(0,.45,0,10.4,2.4,2.45,PAINT).box(0,2.85,0,10.1,.16,2.3,'#e6e0d4').box(0,1.5,0,9.7,.88,2.5,GL,3).box(5.19,1.25,0,.06,1.35,2.15,GL,3).box(0,1.1,0,10.44,.14,2.49,'#e6e0d4'); for(let i=0;i<8;i++) for(const s of [-1,1]) b.box(-4.2+i*1.2,1.48,s*1.265,.14,.92,.03,PAINT); wheels(b,[-3.2,3.4],1.14,.48); lights(b,5.2,.75,.85); }},
+  {len:12.6,build(b){ b.box(5.1,.55,0,2,2.25,2.35,PAINT).box(6.12,1.6,0,.06,.85,2.05,GL,3).box(5.2,1.65,0,1,.7,2.4,GL,3).box(4.8,2.8,0,1.4,.45,2,PAINT).box(-1.1,.75,0,10.4,.25,2.2,'#4a4650').box(-1.1,1,0,10.2,2.75,2.45,'#dcd6ca'); for(const s of [-1,1]) b.box(-1.1,1.7,s*1.24,10.2,.5,.03,PAINT); wheels(b,[-4.9,-3.7,-2.5,5.1],1.06,.5); lights(b,6.12,.85,.85,-6.24); }}];
+function wheels(b,xs,z,q){ for(const x of xs) for(const s of [-1,1]) b.add('cyl12',x,q,s*z,q,.24,q,TY,0,1.5708).add('cyl8',x,q,s*(z+.07),q*.5,.14,q*.5,'#9a9da4',0,1.5708); }
+function lights(b,x,y,z,back=-x){ for(const s of [-1,1]) b.box(x,y,s*z,.08,.2,.36,'#f2ead2',1).box(back,y+.04,s*(z+.04),.08,.2,.3,'#b3302a',2); }
+const COLORS=['#b8483c','#3f78a0','#e2ddd0','#d2a43c','#5f8a62','#8d919c','#33425a','#d07a46','#7d3f4c','#74a8a4'].map(c=>new THREE.Color(c));
+const N=340;
+const carV=`attribute vec3 color,ex; attribute vec4 iP,iQ; attribute vec2 iR; varying vec3 vW,vN,vC; varying float vE,vF,vB;
+void main(){ vC=color.r>.99&&color.b>.99?iQ.rgb:color; vE=ex.x; vF=iQ.a; vB=iR.y; float c=cos(iR.x), s=sin(iR.x), C=cos(iP.w), S=sin(iP.w); vec3 p=vec3(position.x*c-position.y*s,position.x*s+position.y*c,position.z), n=vec3(normal.x*c-normal.y*s,normal.x*s+normal.y*c,normal.z);
+  vN=vec3(n.x*C-n.z*S,n.y,n.x*S+n.z*C); vW=iP.xyz+vec3(p.x*C-p.z*S,p.y,p.x*S+p.z*C); gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*(vW-cameraPosition),1.); }`;
+const carF=G.COMMON+`varying vec3 vW,vN,vC; varying float vE,vF,vB; void main(){ if(vF<bayer4(gl_FragCoord.xy)) discard; vec3 n=normalize(vN), v=normalize(uCam-vW); vec3 o=shade(vC,n,vW,0.); float on=smoothstep(.10,.28,uNight), fr=pow(1.-max(dot(n,v),0.),3.);
+  if(vE>2.5){ vec3 r=reflect(-v,n); o=mix(o,mix(uFog,uSky,.5)*(.5+.5*smoothstep(-.1,.5,r.y)),.22+.5*fr); } else if(vE>1.5) o=mix(o,vec3(1.15,.17,.10),max(on*.8,vB)); else if(vE>.5) o=mix(o,vec3(1.35,1.18,.82),on);
+  else { o=mix(o,mix(uFog,uSky,.5),fr*.35+uWet*.08); o+=uLumC*glint(vW,n,30.,.55); }
+  gl_FragColor=vec4(fogged(o,vW),.85*gMist); }`;
+const carD=`varying float vF; void main(){ if(vF<.5) discard; gl_FragColor=vec4(1.); }`;
+// пятно света от фар лежит на дороге и редеет точками
+const poolV=`attribute vec4 iP,iQ; attribute vec2 iR; varying vec2 vU; varying float vF; varying vec3 vW; void main(){ vU=vec2(position.x+.5,position.y*2.); vF=iQ.a; float C=cos(iP.w), S=sin(iP.w), x=2.+vU.x*11., z=vU.y*(1.1+vU.x*2.2); vW=iP.xyz+vec3(x*C-z*S,.10+x*sin(iR.x),x*S+z*C); vec4 q=vec4(mat3(viewMatrix)*(vW-cameraPosition),1.); gl_Position=projectionMatrix*q; gl_Position.z-=.0006*gl_Position.w; }`;
+const poolF=G.COMMON+`varying vec2 vU; varying float vF; varying vec3 vW; void main(){ if(vW.y<uClipY) discard; float a=(1.-vU.x)*smoothstep(0.,.12,vU.x)*(1.-vU.y*vU.y)*smoothstep(.10,.5,uNight)*vF; a=dots(a*.62,5.); if(a<=0.) discard; gl_FragColor=vec4(vec3(.95,.78,.46)*exp(-pow(distance(vW,uCam)*uFogK*.7,1.7)),a); }`;
+// огоньки: издалека машина видна как тёплая или красная точка
+const dotV=`attribute vec4 l; attribute vec3 d; uniform float uPt,uNight,uFogK; uniform vec3 uCam; varying vec3 vC; varying float vA; void main(){ vec3 v=uCam-position; float D=length(v), f=max(0.,dot(v/D,d)); vC=l.rgb; vA=l.a*smoothstep(.10,.4,uNight)*smoothstep(.05,.6,f)*exp(-pow(D*uFogK*.6,1.7)); vec4 q=vec4(mat3(viewMatrix)*(position-cameraPosition),1.); gl_Position=projectionMatrix*q; gl_Position.z-=.0004*gl_Position.w; gl_PointSize=vA>.01?clamp(1500./D,7.,42.)*uPt:0.; }`;
+const dotF=`varying vec3 vC; varying float vA; void main(){ float r=length(gl_PointCoord-.5)*2.; gl_FragColor=vec4(vC,(pow(max(0.,1.-r),2.4)*.55+smoothstep(.34,.2,r)*.9)*vA); }`;
+
+export function createAlive({scene,U,st,wx,foc,cam,pan,mesh,caster,glowMix}){
+  const DS=THREE.DoubleSide, mk=(v,f,o={})=>new THREE.ShaderMaterial({uniforms:U,vertexShader:v,fragmentShader:f,...o}), dyn=(n,k)=>{ const a=new THREE.InstancedBufferAttribute(new Float32Array(n*k),k); a.setUsage(THREE.DynamicDrawUsage); return a; };
+  const mCar=mk(carV,carF,{side:DS}), dCar=mk(carV,carD,{side:DS}), inst=(src,n)=>{ const g=new THREE.InstancedBufferGeometry(); for(const k in src.attributes) g.setAttribute(k,src.attributes[k]); if(src.index) g.setIndex(src.index); g.setAttribute('iP',dyn(n,4)); g.setAttribute('iQ',dyn(n,4)); g.setAttribute('iR',dyn(n,2)); g.instanceCount=0; return g; };
+  const fleet=KINDS.map(k=>{ const b=new Builder(); k.build(b); const g=inst(b.geometry(),N); return {g,m:mesh(g,mCar),s:caster(g,dCar)}; });
+  const pool=inst(plane,N), poolM=mesh(pool,mk(poolV,poolF,{...glowMix,side:DS}),3);
+  const dg=new THREE.BufferGeometry(); for(const [k,n] of [['position',3],['l',4],['d',3]]){ const a=new THREE.BufferAttribute(new Float32Array(N*2*n),n); a.setUsage(THREE.DynamicDrawUsage); dg.setAttribute(k,a); } const dots=new THREE.Points(dg,mk(dotV,dotF,glowMix)); dots.frustumCulled=false; dots.renderOrder=6; scene.add(dots);
+
+  // ---------- полосы ----------
+  // высота дороги: земля, настил переезда, горбатые мосты и набережные Амстердама
+  const roadY=(x,z)=>{ const a=z-pathZ(x), ad=Math.abs(a); let y=height(x,z)+.03; if(ad<6) y=Math.max(y,trackY(x)-.03-.32*ss(2.2,5,ad)); const c=CITIES[0], u=x-c.x; if(Math.abs(u)<CANAL.E+30){ if(K.canalD(x,z)<10) y=Math.max(y,.60); const hump=(d,H)=>{ const R=H+3.6; if(d<R) y=Math.max(y,.56+1.55*(1-(d/R)**2)+.10); }, n=Math.round(u/STREET.X); if(CANAL.N.includes(n)) hump(Math.abs(u-n*STREET.X),CANAL.C); else if(Math.abs(u-n*STREET.X)<5) for(const A of K.canalA(a)) hump(Math.abs(ad-A),CANAL.W); } return y; };
+  // линия по оси дороги, off метров вправо по ходу
+  function lane(pts,off,o){ const L=[]; for(let i=0;i<pts.length;i++){ const a=pts[Math.max(0,i-1)], b=pts[Math.min(pts.length-1,i+1)], tx=b[0]-a[0], tz=b[1]-a[1], l=Math.hypot(tx,tz)||1; L.push([pts[i][0]-tz/l*off,pts[i][1]+tx/l*off]); }
+    const X=[], Z=[], S=3; let left=0; for(let i=0;i<L.length-1;i++){ const [x,z]=L[i], [p,q]=L[i+1], l=Math.hypot(p-x,q-z); let s=left; for(;s<l;s+=S){ X.push(x+(p-x)*s/l); Z.push(z+(q-z)*s/l); } left=s-l; }
+    const Y=new Float32Array(X.length).fill(NaN), n=X.length, q={X,Z,Y,len:(n-1)*S-.01,cars:[],stops:[],v:12,gap:[60,160],kinds:[0,0,1,2],far:400,...o, y:i=>Number.isNaN(Y[i])?(Y[i]=o.Y?o.Y(X[i],Z[i]):roadY(X[i],Z[i])):Y[i], at(s,out){ s=clamp(s,0,q.len)/S; const i=Math.min(n-2,s|0), f=s-i; out.x=X[i]+(X[i+1]-X[i])*f; out.z=Z[i]+(Z[i+1]-Z[i])*f; out.y=q.y(i)+(q.y(i+1)-q.y(i))*f; return out; }, find(t){ for(let i=1;i<n;i++) if(t(X[i],Z[i])) return i*S; return null; } }; return q; }
+  const newCar=(l,s)=>{ const k=l.kinds[Math.random()*l.kinds.length|0]; return {s,v:l.v,k,len:KINDS[k].len,q:rnd(.86,1.12),c:COLORS[Math.random()*COLORS.length|0],b:0,yaw:null}; };
+  const fill=l=>{ let s=l.len-rnd(0,l.gap[0]); while(s>4){ l.cars.push(newCar(l,s)); s-=14+rnd(...l.gap); } return l; };
+  const gate=f=>()=>{ const d=f.x-st.x; return d<160&&d>-56; }, light=(n,long)=>()=>{ const q=(U.uTime.value+phase(n)/.98*24)%24; return long?q>10.6:q<13.4||q>21.6; };
+  const pathsAt=(f,x,D)=>{ const Z=pathZ(f.x), p=[]; for(let o=-D;o<=D;o+=3) p.push([x(Z+o),Z+o]); return p; };
+  // остановка перед местом: t(s) проверяет, доехали ли мы до черты
+  const stop=(l,t,shut,clear=0)=>{ const s=l.find(t); if(s!==null) l.stops.push({s,shut,clear}); };
+  function crossing(f){ const D=f.str?198:235, w=f.str?1.8:1.3, base=pathsAt(f,f.str?()=>f.x:z=>K.roadX(f,z),D), out=[], c=f.str&&K.cityAt(f.x), n=c&&Math.round((f.x-c.x)/STREET.X); for(const dir of [1,-1]){ const l=lane(dir>0?base:[...base].reverse(),w,{v:f.str?9.5:12.5,gap:f.str?[22,80]:[60,230],kinds:f.str?[0,0,1,1,2,3]:[0,0,0,1,1,2,2,4]}); const o=(x,z)=>(z-pathZ(x))*dir;
+      stop(l,(x,z)=>o(x,z)>-9.6,gate(f),19); if(c) for(const a of [-STREET.A0,STREET.A0]) stop(l,(x,z)=>o(x,z)>a-8.5,light(n,false),17); out.push(fill(l)); } return out; }
+  function highway(f){ const Z=pathZ(f.x), y=trackY(f.x)+f.H+.03, out=[]; for(const s of [-1,1]) for(const [w,v] of [[3.75,27],[7.4,24],[11,21],[15.4,17.5]]){ const p=[]; for(let z=-516;z<=516;z+=6) p.push([K.hiX(f,Z+z)+s*w,Z+z]); if(s>0) p.reverse(); out.push(fill(lane(p,0,{v,gap:w<8?[45,150]:[25,110],kinds:w<8?[0,0,1,1,2]:w<12?[0,1,2,3]:[4,4,2,3],far:560,Y:()=>y}))); } return out; }
+  // Улица вдоль путей: машины выезжают из одного квартала и сворачивают в другой, поэтому у вокзала и на краю города никто не пропадает на глазах
+  function* street(c){ const S=STREET, marks=[], ci0=Math.floor((c.x-c.L)/60), ci1=Math.floor((c.x+c.L)/60); for(let i=ci0;i<=ci1;i++){ for(const h of homesFor(i,60)) if(h.mark) marks.push(h); yield; }
+    const out=[], water=c===CITIES[0], M=Math.floor((c.L-14)/S.X), bad=(x,a,m)=>marks.some(h=>{ const A=h.z-pathZ(h.x); return Math.abs(h.x-x)<h.rad*.8+m&&Math.abs(A-a)<h.rad*.8+m; });
+    for(const s of water?[-1]:[-1,1]){ const okX=n=>{ for(let u=-S.X;u<=0;u+=7){ const x=c.x+n*S.X+u; if(K.gareAt(x,9)||bad(x,s*S.A0,5)) return false; } return true; }, okN=n=>{ if(n%3===0||water&&CANAL.N.includes(n)||K.gareAt(c.x+n*S.X,9)) return false; for(let a=S.A0;a<200;a+=8) if(bad(c.x+n*S.X,s*a,5)) return false; return true; };
+      let a=-M; while(a<M){ let b=a; while(b<M&&okX(b+1)) b++; let n1=a, n2=b; while(n1<n2&&!okN(n1)) n1++; while(n2>n1&&!okN(n2)) n2--; if(n2-n1>=2){ const x1=c.x+n1*S.X, x2=c.x+n2*S.X, P=(x,q)=>[x,pathZ(x)+s*q], pts=[], turn=(p0,p1,p2)=>{ for(let i=0;i<=8;i++){ const t=i/8; pts.push([(1-t)**2*p0[0]+2*t*(1-t)*p1[0]+t*t*p2[0],(1-t)**2*p0[1]+2*t*(1-t)*p1[1]+t*t*p2[1]]); } }, R=7;
+          for(let q=196;q>S.A0+R;q-=4) pts.push(P(x1,q)); turn(P(x1,S.A0+R),P(x1,S.A0),P(x1+R,S.A0)); for(let x=x1+R+3;x<x2-R-1;x+=4) pts.push(P(x,S.A0)); turn(P(x2-R,S.A0),P(x2,S.A0),P(x2,S.A0+R)); for(let q=S.A0+R+3;q<=196;q+=4) pts.push(P(x2,q));
+          for(const dir of [1,-1]){ const l=lane(dir>0?pts:[...pts].reverse(),1.8,{v:9.5,gap:[20,85],kinds:[0,0,0,1,1,2,3]}); for(let n=n1+1;n<n2;n++) stop(l,(x,z)=>Math.abs(z-pathZ(x))<S.A0+5&&(x-c.x-n*S.X)*dir>-8.5,light(n,true)); out.push(fill(l)); } } a=Math.max(b,a+1); } } yield; return out; }
+  const active=new Map(); let job=null, seen=-1;
+  function open(key,x0,x1,make){ if(active.has(key)) return; active.set(key,{x0,x1,l:make()}); }
+  function scan(){ const x=st.x; for(const [k,q] of active) if(x<q.x0-520||x>q.x1+320) active.delete(k); let n=0;
+    for(const f of K.FEATURES) if(f.t==='road'&&!f.sea&&f.x>x-250&&f.x<x+470&&!active.has(f)){ if(!f.str&&K.CASTLE&&Math.abs(f.x-K.CASTLE+1575)<420) continue; /* в городе призраков никого */ open(f,f.x,f.x,()=>crossing(f)); if(++n>1) return; }
+    for(const f of K.SITES) if(f.t==='hiway'&&f.x>x-300&&f.x<x+500) open(f,f.x,f.x,()=>highway(f));
+    if(!job) for(const c of CITIES) if(x>c.x-c.L-500&&x<c.x+c.L+300&&!active.has(c)) { job={c,g:street(c)}; break; } }
+  const pa={x:0,y:0,z:0}, pb={x:0,y:0,z:0};
+  function drive(l,dt){ const cs=l.cars; for(let i=0;i<cs.length;i++){ const c=cs[i], lead=cs[i-1]; let gap=lead?lead.s-lead.len/2-c.s-c.len/2-2.2:1e3;
+      for(const q of l.stops){ const g=q.s-c.s-c.len/2; if(g<-.6||g>70) continue; if((q.shut()&&c.v*c.v/11<g+1.2)||(q.clear&&lead&&lead.s-lead.len/2<q.s+q.clear+c.len+1.5&&lead.s>q.s)) gap=Math.min(gap,g); }
+      const want=Math.min(l.v*c.q,gap>0?Math.sqrt(2*3.2*Math.max(0,gap)):0), dv=clamp(want-c.v,-7*dt,2*dt); c.b+=((dv<-.9*dt?1:c.v<.3?.8:0)-c.b)*Math.min(1,dt*7); c.v=Math.max(0,c.v+dv); c.s+=c.v*dt; }
+    if(cs.length&&cs[0].s>l.len){ const last=cs[cs.length-1]; if(last===cs[0]||last.s>12+(l.rest??=rnd(...l.gap))){ cs.shift(); cs.push(newCar(l,.1)); l.rest=null; } else { cs[0].s=l.len+.01; } } }
+  const cnt=KINDS.map(()=>0); let total=0;
+  function put(l){ for(const c of l.cars){ const h=c.len*.34; l.at(c.s,pa); const dx=pa.x-foc.x, dz=pa.z-foc.z, D=Math.hypot(dx,dz); if(D>l.far||total>=N) continue; l.at(c.s-h,pb); l.at(c.s+h,pa); const tx=pa.x-pb.x, tz=pa.z-pb.z, yaw=Math.atan2(tz,tx), pit=Math.atan2(pa.y-pb.y,Math.hypot(tx,tz)||1), x=(pa.x+pb.x)/2, y=(pa.y+pb.y)/2, z=(pa.z+pb.z)/2, fade=Math.min(clamp(c.s/26),clamp((l.len-c.s)/26),clamp((l.far-D)/50));
+      const g=fleet[c.k].g, i=cnt[c.k]++; g.attributes.iP.array.set([x,y,z,yaw],i*4); g.attributes.iQ.array.set([c.c.r,c.c.g,c.c.b,fade],i*4); g.attributes.iR.array.set([pit,c.b],i*2);
+      pool.attributes.iP.array.set([x+Math.cos(yaw)*c.len*.5-Math.cos(yaw)*2,y,z+Math.sin(yaw)*c.len*.5-Math.sin(yaw)*2,yaw],total*4); pool.attributes.iQ.array[total*4+3]=fade; pool.attributes.iR.array[total*2]=pit;
+      const C=Math.cos(yaw), Q=Math.sin(yaw), e=c.len*.5+.1, a=dg.attributes; a.position.array.set([x+C*e,y+.7+e*Math.sin(pit),z+Q*e,x-C*e,y+.75-e*Math.sin(pit),z-Q*e],total*6); a.l.array.set([1,.86,.55,fade,1,.16,.08,fade*(.55+.45*c.b)],total*8); a.d.array.set([C,0,Q,-C,0,-Q],total*6); total++; } }
+  let scanT=0;
+  function traffic(dt){ if((scanT-=dt)<0){ scanT=.4; scan(); } if(job){ const r=job.g.next(); if(r.done){ active.set(job.c,{x0:job.c.x-job.c.L,x1:job.c.x+job.c.L,l:r.value}); job=null; } }
+    cnt.fill(0); total=0; for(const q of active.values()) for(const l of q.l){ drive(l,dt); put(l); }
+    fleet.forEach((f,i)=>{ f.g.instanceCount=cnt[i]; f.m.visible=f.s.visible=cnt[i]>0; for(const k of ['iP','iQ','iR']) f.g.attributes[k].needsUpdate=true; }); const night=U.uNight.value>.1&&total>0; poolM.visible=dots.visible=night; pool.instanceCount=total; dg.setDrawRange(0,total*2); if(night){ for(const k of ['iP','iQ','iR']) pool.attributes[k].needsUpdate=true; for(const k of ['position','l','d']) dg.attributes[k].needsUpdate=true; } }
+
+  // ---------- самолёт высоко в небе ----------
+  const jet=(()=>{ const b=new Builder(), W='#eef0f2', D='#b9bec8', T='#c8553f'; b.add('cyl16',0,0,0,1.95,30,1.95,W,0,0,0,1.5708).add('ball',15,0,0,4,1.95,1.95,W).add('cone',-17.6,.45,0,1.6,6,1.6,W,0,0,0,1.5708).box(2,-.1,0,27,.34,3.98,'#4a6f94');
+    for(const s of [-1,1]){ b.add('box',-1.2,-.9,s*9.2,4.6,.42,17,D,0,s*-.07,s*.46).add('box',-6.2,.35,s*18.2,2,1.6,.2,T,0,0,s*.4).add('cyl12',2.6,-2.1,s*6.2,1.1,4.4,1.1,D,0,0,0,1.5708).add('box',-18.4,.9,s*3.6,2.6,.26,7,D,0,0,s*.5); } b.add('box',-17.4,4.6,0,4,7.6,.42,T,0,0,0,.52); return b.geometry(); })();
+  const uA={value:0}, uDir={value:new THREE.Vector3(1,0,0)}, uPos={value:new THREE.Vector3()}, uni={...U,uA,uDir,uPos}, jm=(v,f,o={})=>new THREE.ShaderMaterial({uniforms:uni,vertexShader:v,fragmentShader:f,...o});
+  const HAZE=`vec3 airy(vec3 c,vec3 w){ float k=clamp(.30+uFogK*22.,0.,.72); vec3 d=normalize(w-uCam); return mix(c,mix(uFog,uTop,smoothstep(0.,.35,d.y)),k); }`;
+  const jetM=mesh(jet,jm(G.solidV,G.COMMON+HAZE+`uniform float uA; varying vec3 vW,vN,vC,vL,vM; varying float vE,vX,vS; void main(){ if(uA<bayer4(gl_FragCoord.xy)||vW.y<uClipY) discard; vec3 n=normalize(vN); vec3 o=vC*(mix(uGnd,uSky,n.y*.5+.5)+uSunCol*smoothstep(-.1,.7,dot(n,uSun))); gl_FragColor=vec4(airy(o,vW),.25); }`,{side:DS}));
+  // инверсионный след: лента всегда повёрнута к камере, от хвоста расширяется и тает
+  const tg=new THREE.BufferGeometry(), TN=60; { const p=[], ix=[]; for(const s of [-1,1]) for(let i=0;i<=TN;i++) for(const e of [-1,1]) p.push(i/TN,e,s); for(let k=0;k<2;k++) for(let i=0;i<TN;i++){ const a=k*(TN+1)*2+i*2; ix.push(a,a+1,a+2,a+1,a+3,a+2); } tg.setAttribute('position',new THREE.Float32BufferAttribute(p,3)); tg.setIndex(ix); }
+  const trailM=mesh(tg,jm(`uniform vec3 uDir,uPos,uCam; varying vec2 vU; varying vec3 vW; varying float vS; void main(){ float u=position.x*position.x*.35+position.x*.65; vec3 r=normalize(vec3(-uDir.z,0.,uDir.x)), c=uPos-uDir*(9.+u*820.)+r*position.z*(6.-u*3.)-vec3(0.,1.5+u*5.,0.), s=normalize(cross(uDir,uCam-c)); vW=c+s*position.y*(1.1+7.5*pow(u,.7)); vU=vec2(u,position.y); vS=position.z; gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*(vW-cameraPosition),1.); }`,
+    G.COMMON+HAZE+`uniform float uA; uniform vec3 uDir; varying vec2 vU; varying vec3 vW; varying float vS; void main(){ if(vW.y<uClipY) discard; float along=dot(vW,uDir), n=texture2D(uNoise,vec2(along*.011,vU.y*.10+vS*.3)).r*.65+texture2D(uNoise,vec2(along*.031,vU.y*.21+vS*.7)).g*.35; float a=smoothstep(1.,.25,abs(vU.y)+(n-.5)*1.3*vU.x)*smoothstep(0.,.02,vU.x)*pow(1.-vU.x,1.2)*uA*mix(.72,.22,uNight)*(1.-uOver); a=dots(a,10.); if(a<=0.) discard; vec3 c=(uSky*.55+uSunCol*.62+.14)*mix(1.,.75,uNight); gl_FragColor=vec4(mix(c,uFog,clamp(uFogK*14.,0.,.5)),a); }`,{transparent:true,depthWrite:false,side:DS,blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor}),1);
+  const ng=new THREE.BufferGeometry(); ng.setAttribute('position',new THREE.Float32BufferAttribute([-6,.4,-18.2,-6,.4,18.2,-19,1,0,0,-2.2,0],3)); ng.setAttribute('l',new THREE.Float32BufferAttribute([1,.2,.12,0, .25,1,.4,0, 1,.97,.9,1, 1,.25,.15,2],4));
+  const navM=new THREE.Points(ng,jm(`attribute vec4 l; uniform float uPt,uTime,uNight,uA; varying vec4 vL; void main(){ float t=fract(uTime/1.3), k=l.a<.5?.8:l.a<1.5?step(t,.07)+step(.15,t)*step(t,.22):step(.5,t)*step(t,.62); vL=vec4(l.rgb,k*uA*smoothstep(.15,.6,uNight)); vec4 w=modelMatrix*vec4(position,1.); gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*(w.xyz-cameraPosition),1.); gl_PointSize=(l.a>.5?26.:15.)*uPt; }`,`varying vec4 vL; void main(){ float r=length(gl_PointCoord-.5)*2.; gl_FragColor=vec4(vL.rgb,(pow(max(0.,1.-r),2.6)*.6+smoothstep(.4,.2,r))*vL.a); }`,glowMix)); navM.frustumCulled=false; navM.renderOrder=6; scene.add(navM);
+  let sky=null, skyT=rnd(12,26); const show=v=>{ jetM.visible=trailM.visible=navM.visible=v; }; show(false);
+  // u: сколько метров пути уже позади. Самолёт проходит там, куда смотрит камера
+  function fly(at=0){ const D=rnd(760,900), y=cam.position.y+D*rnd(.13,.19), s=Math.random()<.5?-1:1, a=-pan.yaw+s*(1.5708+rnd(-.35,.35)); sky={D,y,yaw:pan.yaw,a,u:at-800,v:rnd(30,38)}; }
+  function planes(dt){ if(!sky){ show(false); if((skyT-=dt)<0){ skyT=6; if(wx.o<.5&&wx.f<.45&&wx.x<.2&&!tunnelAt(foc.x,30)){ fly(); skyT=rnd(45,120); } } return; }
+    const q=sky; q.u+=q.v*dt; const cx=foc.x+Math.cos(q.yaw)*q.D, cz=foc.z-Math.sin(q.yaw)*q.D; uDir.value.set(Math.cos(q.a),0,Math.sin(q.a)); jetM.position.set(cx+uDir.value.x*q.u,q.y,cz+uDir.value.z*q.u); jetM.rotation.y=-q.a; jetM.updateMatrixWorld(); navM.position.copy(jetM.position); navM.rotation.y=-q.a; navM.updateMatrixWorld(); uPos.value.copy(jetM.position); uA.value=Math.min(clamp((q.u+800)/120),clamp((1500-q.u)/260))*(1-ss(.45,.75,wx.o))*(1-ss(.4,.7,wx.f)); show(uA.value>.01); if(q.u>800&&q.u>1500) sky=null; }
+  return { jet:jetM, uA, step(dt){ traffic(dt); planes(dt); }, reset(){ active.clear(); job=null; scanT=0; sky=null; skyT=rnd(12,26); }, fly, active, get total(){ return total; }, settle(){ while(job||scanT>=0){ const j=job; scanT=0; traffic(.02); if(!job&&j) break; if(!job) break; } } };
+}

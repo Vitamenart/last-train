@@ -5,9 +5,9 @@ import * as THREE from './three.module.js';
 import { rng, pathZ, pathD, trackY } from './world.js';
 import { wall } from './homes.js';
 // окно вокзала: светлая плита и две тёмные створки. Все части крупные, поэтому видны с любого расстояния и не выскакивают при подъезде. Досок нет
-function win(b,ax,s,u,y,off,w,h,o={}){ const q=wall(b,ax,s,u,y,off), g=b.dead?'#23212b':'#ffdf9a', em=b.dead?0:.9; q(0,-.13,w+.26,h+.26,.07,o.f||'#d8cdb8'); q(0,0,w,h*.62-.05,.13,g,em); q(0,h*.62+.05,w,h*.38-.05,.13,b.dead?'#2c2a36':g,em); }
+function win(b,ax,s,u,y,off,w,h,o={}){ const q=wall(b,ax,s,u,y,off), g=b.dead?'#23212b':'#ffdf9a', em=b.dead&&!b.lit?0:.9; q(0,-.13,w+.26,h+.26,.07,o.f||'#d8cdb8'); q(0,0,w,h*.62-.05,.13,g,em); q(0,h*.62+.05,w,h*.38-.05,.13,b.dead?'#2c2a36':g,em); }
 // окно жилого дома: только стекло, без рамы
-const pane2=(b,s,x,y,off,w,h)=>{ const q=wall(b,'z',s,x,y,off); q(0,0,w,h*.6,.08,'#23222c'); q(0,h*.6,w,h*.4,.08,'#2e2d3a'); };
+const pane2=(b,s,x,y,off,w,h)=>{ const q=wall(b,'z',s,x,y,off); const on=(!b.dead||b.lit)&&Math.abs(Math.sin(x*12.9+y*7.3+s*3.1))>.3?1:0; q(0,0,w,h*.6,.08,'#23222c',on); q(0,h*.6,w,h*.4,.08,'#2e2d3a',on); };
 const PI2=Math.PI/2, PLANK=1, SHINGLE=2, BRICK=3, BLOCK=4, STONE=6, IRON='#3f4650', DK='#26262e';
 export function stationShapes(THREE,geo,flat){
   const p=(t,b)=>{ const g=new THREE.CylinderGeometry(t*Math.SQRT1_2,b*Math.SQRT1_2,1,4); g.rotateY(Math.PI/4); return flat(g); }; geo.pyr=p(.02,1); geo.mans=p(.55,1); // шатёр и крыша со срезанным верхом
@@ -17,8 +17,8 @@ const F={A:'01110100011000111111100011000110001',M:'1000111011101011010110001100
 const NAME={ams:'AMSTERDAM',koln:'KÖLN',berlin:'BERLIN',warsaw:'WARSZAWA',moscow:'МОСКВА',kazan:'КАЗАНЬ',ekb:'ЕКАТЕРИНБУРГ',astana:'АСТАНА'};
 
 export function gare(b,f,x0,CH,lamps){
-  const a=-Math.atan(pathD(f.x)), cs=Math.cos(a), sn=Math.sin(a), H0=trackY(f.x), Z0=pathZ(f.x), r=rng(f.x|0), mine=(x,z)=>{ const X=f.x+x*cs+z*sn; return X>=x0&&X<x0+CH; }; b.at(f.x,H0,Z0,a); b.keep=1; b.dead=f.kind==='ekb'?0:1;
-  const o={ get dead(){ return b.dead; }, add(k,x,y,z,...q){ if(mine(x,z)) b.add(k,x,y,z,...q); return o; }, box(x,y,z,...q){ if(mine(x,z)) b.box(x,y,z,...q); return o; }, mat(t){ b.mat(t); return o; } };
+  const a=-Math.atan(pathD(f.x)), cs=Math.cos(a), sn=Math.sin(a), H0=trackY(f.x), Z0=pathZ(f.x), r=rng(f.x|0), mine=(x,z)=>{ const X=f.x+x*cs+z*sn; return X>=x0&&X<x0+CH; }; b.at(f.x,H0,Z0,a); b.keep=1; b.dead=f.kind==='ekb'?0:1; b.lit=1; /* вокзалы старые, но работают: вечером горят окна */
+  const o={ get dead(){ return b.dead; }, get lit(){ return b.lit; }, add(k,x,y,z,...q){ if(mine(x,z)) b.add(k,x,y,z,...q); return o; }, box(x,y,z,...q){ if(mine(x,z)) b.box(x,y,z,...q); return o; }, mat(t){ b.mat(t); return o; } };
   const W=(x,y,z)=>[f.x+x*cs+z*sn,H0+y,Z0-x*sn+z*cs], pane=(q,n)=>{ const u=r(), x=(q[0][0]+q[2][0])/2, z=(q[0][2]+q[2][2])/2; if(mine(x,z)) b.panes.push(q.map(p=>W(...p)),[n[0]*cs+n[2]*sn,n[1],-n[0]*sn+n[2]*cs],u); };
   const fade=g=>{ b.keep=0; g(); b.keep=1; }; // то, что заслоняет поезд, растворяется точками
   const beam=(x,z,y,z2,y2,t,c,d=t)=>o.add('box',x,(y+y2)/2,(z+z2)/2,d,Math.hypot(z2-z,y2-y)+t*.6,t,c,0,Math.atan2(z2-z,y2-y));
@@ -118,7 +118,7 @@ export function gare(b,f,x0,CH,lamps){
     for(const s of [-1,1]) for(let x=-L+4.2;x<L-4;x+=D){ const y=Y(s<0?0:2,x)-.6, y2=Y(s<0?0:2,x+D)-.6; o.add('box',x,y/2,s*26.4,.2,y+1.4,.2,WH2).box(x+D/2,5,s*26.4,D,.16,.2,WH2).box(x+D/2,9.6,s*26.4,D,.16,.2,WH2); for(const [h,e] of [[.4,4.9],[5.2,9.5],[9.8,Math.min(y,y2)]]) if(e>h+.8&&r()<.86) pane([[x+.12,h,s*26.4],[x+D-.12,h,s*26.4],[x+D-.12,e,s*26.4],[x+.12,e,s*26.4]],[0,0,s]); if(((x+L)/D|0)%4===1) for(const q of [-1,1]) o.add('cyl12',x+q*1.6,y/2-.4,s*29.4,.34,y+1.6,.34,WH,0,0,0,q*.2); }
     for(const s of [-1,1]) fade(()=>o.mat(BLOCK).box(0,-1.6,s*26.4,L*2-6,2,1.4,'#aab2b6').mat(0)); for(const e of [-1,1]) for(let z=-24;z<=24;z+=4){ const y=Y(z<-10?0:z<10?1:2,e*(L-6))-.7, y0=Math.abs(z)<13?7.6:.2; o.box(e*(L-6),y0,z,.2,Math.max(.4,y-y0),.2,WH2); if(z<24&&r()<.85&&y>y0+2) pane([[e*(L-6),y0+.2,z+.1],[e*(L-6),y0+.2,z+3.9],[e*(L-6),y-.6,z+3.9],[e*(L-6),y-.6,z+.1]],[e,0,0]); }
     fade(()=>{ for(const s of [-1,1]){ o.box(0,6.2,s*27.2,34,3,.4,'#2f6f92'); text(s,'АСТАНА',0,6.6,s*27.5,.32,'#f4f6f4'); } for(let i=0;i<2;i++) for(const s of [-1,1]) o.box(0,-.2-i*.3,s*(28.4+i*1.2),60+i*4,.4,2.6,'#b4babc'); }); };
-  T[f.kind](); b.dead=0; b.keep=1; }
+  T[f.kind](); b.dead=0; b.lit=0; b.keep=1; }
 
 // КЁЛЬНСКИЙ СОБОР: две одинаковые башни с ажурными шпилями, высокий неф, контрфорсы. Лицом к +z
 export function addStations(HOMES){ Object.assign(HOMES,{
