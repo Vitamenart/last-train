@@ -74,7 +74,7 @@ void main(){ float by=bayer4(gl_FragCoord.xy), N=36.; vec2 q=(floor(vU*vec2(N*uS
   function flushed(dt){ const B=fl.B; fl.o.visible=!!B; if(!B) return; let left=0; for(let i=0;i<NF;i++){ const q=B[i]; if(!q||(q.wait-=dt)>0){ fl.D.setXYZW(i,0,0,0,0); if(q) left++; continue; } q.t+=dt; q.v+=(rnd(11,15)-q.v)*Math.min(1,dt*.9); q.up+=((q.t<3?2.4:.6)-q.up)*Math.min(1,dt*.8); q.h+=(q.w+Math.sin(q.t*1.9+i)*.18)*dt; q.x+=Math.cos(q.h)*q.v*dt; q.z-=Math.sin(q.h)*q.v*dt; q.y+=q.up*dt; q.ph+=dt*(q.t<1.5?31:22); const a=Math.min(1,q.t/.25,(12-q.t)/3.5); if(a>0) left++; fl.P.setXYZ(i,q.x,q.y,q.z); fl.D.setXYZW(i,q.h,q.ph,1,Math.max(0,a)); } fl.P.needsUpdate=fl.D.needsUpdate=true; if(!left) fl.B=null; }
 
   // ---------- метеорит ----------
-  const met={t:9,on:false,boom:false}; let metAt=0;
+  const METEOR=false, met={t:9,on:false,boom:false}; let metAt=0;
   const clear=()=>wx.o<.42&&wx.f<.45&&wx.z<.3;
   // падает в кадр: направление и высоту берём у камеры в момент старта, полёт целиком помещается на экран
   const view=()=>{ const e=cam.matrixWorld.elements, v=Math.tan(cam.fov*Math.PI/360); return {yaw:Math.atan2(e[10],-e[8]),top:Math.asin(Math.max(-1,Math.min(1,-e[9])))+Math.atan(v),half:Math.atan(v*cam.aspect)}; };
@@ -85,21 +85,49 @@ void main(){ float by=bayer4(gl_FragCoord.xy), N=36.; vec2 q=(floor(vU*vec2(N*uS
   U.uMet=u(new THREE.Vector4(0,1,0,0)); U.uMetV=u(V3(0,-1,0)); U.uMetF=u(V3(1,0,0)); U.uMetA=u(V3(0,0,0)); for(const k of ['uMet','uMetV','uMetF','uMetA']) X.sky.uniforms[k]=U[k];
   const dir=(a,e)=>V3(Math.cos(a)*Math.cos(e),Math.sin(e),-Math.sin(a)*Math.cos(e));
   function wonders(dt){ 
-    if(metAt&&st.x>metAt&&clear()&&U.uNight.value>.85&&!K.tunnelAt(st.x)&&spot().room>.13){ metAt=0; meteor(); } met.t+=dt; const D=3.3, t=met.t/D, p=U.uMet.value, A=U.uMetA.value, fl=met.on?(met.t<D*.97?0:Math.exp(-(met.t-D*.97)*.8)):0;
+    /* МЕТЕОРИТ ОТКЛЮЧЁН по просьбе Виталия 29.12.2026: похоже на ракету. Чтобы вернуть, поставить METEOR=true */
+    if(METEOR&&metAt&&st.x>metAt&&clear()&&U.uNight.value>.85&&!K.tunnelAt(st.x)&&spot().room>.13){ metAt=0; meteor(); } met.t+=dt; const D=3.3, t=met.t/D, p=U.uMet.value, A=U.uMetA.value, fl=met.on?(met.t<D*.97?0:Math.exp(-(met.t-D*.97)*.8)):0;
     if(met.on){ const k=Math.min(1.02,t*(.72+.28*t)), a=lerp(met.a,met.b,k), el=lerp(met.e,-.04,k), d=dir(a,el), d2=dir(lerp(met.a,met.b,k+.02),lerp(met.e,-.04,k+.02)), s=dir(met.a,met.e); p.set(d.x,d.y,d.z,t<1.02?Math.min(1,t*6)*(.93+.07*Math.sin(met.t*31)):0); U.uMetV.value.copy(d2).sub(d).normalize(); A.set(Math.min(1,t*4)*Math.max(0,1-Math.max(0,met.t-D)/5.5),d.distanceTo(s),met.t); } else { p.w=0; A.x=0; }
     const b=dir(met.b??0,0); U.uMetF.value.set(b.x,b.z,fl); if(met.on&&met.t>5&&!met.boom){ met.boom=true; snd.lightning(.9); } if(met.t>9) met.on=false; if(met.on) U.uFlash.value=Math.max(U.uFlash.value,p.w*(.08+.10*Math.min(1,met.t/3.3)),fl*.34); }
+
+  // ---------- падающие звёзды: одна или две за ночь, тонкая короткая черта там, куда смотрит камера ----------
+  // uFall: направление начала полёта (угол, высота), сколько пролетела 0..1, яркость; uFallD: куда летит и длина пути
+  U.uFall=u(new THREE.Vector4()); U.uFallD=u(V3(0,-1,.2)); for(const k of ['uFall','uFallD']) X.sky.uniforms[k]=U[k];
+  const fs={t:9,left:-1,wait:0}; const shoot=()=>{ const q=view(), a=q.yaw+rnd(-.6,.6)*q.half, lo=skyline(a), e=lerp(lo,Math.min(q.top,1.1),rnd(.62,.86)), s=Math.random()<.5?-1:1, l=Math.min(rnd(.10,.17),(e-lo)*.8), w=rnd(.5,1.0); U.uFall.value.set(a,e,0,0); U.uFallD.value.set(s*Math.cos(w),-Math.sin(w),l); fs.t=0; };
+  function falling(dt){ const N=U.uNight.value, F=U.uFall.value; fs.t+=dt; const k=fs.t/.75; F.z=k; F.w=k<1?Math.min(1,k*7)*(1-k*k):0;
+    if(N<.3){ fs.left=-1; return; } if(N<.85||U.uHaunt.value>.3) return; if(fs.left<0){ fs.left=Math.random()<.5?1:2; fs.wait=rnd(15,70); } if(fs.left>0&&(fs.wait-=dt)<0){ const q=view(); if(clear()&&!K.tunnelAt(cam.position.x)&&q.top-skyline(q.yaw)>.06){ shoot(); fs.left--; fs.wait=rnd(60,110); } else fs.wait=2; } }
+
+  // ---------- летучие мыши у замка Дракулы: кружат у башен, часть долетает до поезда; от гудка разлетаются ----------
+  const NM=46, bt=(()=>{ const P=[], C=[], B=[], tri=(...q)=>{ for(const [x,y,z,c] of q){ P.push(x,y,z); const k=c||0; C.push(k); } };
+    const ring=[[-.30,.02],[-.14,.10],[.06,.12],[.20,.09],[.30,.10],[.40,.03]]; for(let i=0;i<ring.length-1;i++) for(let k=0;k<5;k++){ const pt=(r,q)=>[r[0],Math.sin(q*1.2566)*r[1],Math.cos(q*1.2566)*r[1],.6], a=pt(ring[i],k), b=pt(ring[i],k+1), c=pt(ring[i+1],k+1), d=pt(ring[i+1],k); tri(a,b,c); tri(a,c,d); }
+    for(const s of [-1,1]){ tri([.24,.07,s*.10,.6],[.33,.07,s*.03,.6],[.30,.24,s*.09,.6]); /* ухо */
+      // крыло: передний край с пальцем, задний край вырезан фестонами
+      const L=[[.16,.08],[.27,.42],[.16,.78],[.02,1.14],[-.13,1.42]], T=[[-.22,.08],[-.10,.26],[-.32,.46],[-.12,.66],[-.34,.88],[-.14,1.04],[-.13,1.42]], n=L.length; const at=z=>{ for(let i=0;i<n-1;i++) if(z<=L[i+1][1]) return lerp(L[i][0],L[i+1][0],(z-L[i][1])/(L[i+1][1]-L[i][1])); return L[n-1][0]; };
+      for(let i=0;i<T.length-1;i++){ const a=T[i], b=T[i+1], A=[at(a[1]),0,s*a[1],.1], B2=[at(b[1]),0,s*b[1],.1], c=[a[0],0,s*a[1],.25], d=[b[0],0,s*b[1],.25]; tri(A,B2,d); tri(A,d,c); } }
+    const g=new THREE.InstancedBufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); g.setAttribute('k',new THREE.Float32BufferAttribute(C,1)); for(let i=0;i<NM;i++) B.push(Math.random(),Math.random(),Math.random(),i/NM); g.setAttribute('i',new THREE.InstancedBufferAttribute(new Float32Array(B),4)); g.instanceCount=NM;
+    const m=new THREE.ShaderMaterial({uniforms:{...U,uC:u(V3()),uTo:u(V3()),uT:u(0),uN:u(0),uS:u(0)},side:THREE.DoubleSide,vertexShader:`attribute vec4 i; attribute float k; uniform vec3 uC,uTo; uniform float uT,uN,uS; varying vec3 vW; varying float vK,vA;
+vec3 path(float t){ float far=step(.80,i.w), w=(i.x<.5?-1.:1.)*mix(.42,.80,i.y)*mix(1.,.62,far), a=t*w+i.z*6.2832; float R=mix(15.+15.*i.x,34.+14.*i.x,far)+4.*sin(t*.7+i.y*40.)+uS*(18.+26.*i.y); vec3 c=mix(uC,uTo,far*.55);
+ return c+vec3(cos(a)*R,mix(34.+34.*i.z,20.+12.*i.z,far)+3.2*sin(t*1.1+i.x*50.)+1.1*sin(t*3.7+i.y*60.)+uS*9.*i.z,sin(a)*R*.82)+vec3(sin(t*2.3+i.y*30.),0.,cos(t*1.9+i.z*30.))*1.6; }
+void main(){ float t=uT+i.w*13., on=step(i.w*(i.w<.8?1.:1.)*.999,uN); vec3 o=path(t), v=path(t+.12)-o; vec3 f=normalize(vec3(v.x,v.y*.45,v.z)), sd=normalize(vec3(-f.z,0.,f.x)), up=cross(sd,f); vec3 v2=path(t+.4)-path(t+.28); float turn=clamp(dot(v2-v,sd)*2.2,-.7,.7);
+ float ph=t*mix(15.,20.,i.y)+i.x*6., gl=smoothstep(.55,.9,sin(t*1.3+i.z*20.)), A=mix(1.,.18,gl), s=abs(position.z), g=sign(position.z), a=.12+.95*A*sin(ph), b=a-.10+.85*A*sin(ph-1.0)-.25*gl, u1=min(s,.5), u2=max(s-.5,0.), dn=.5+.5*cos(ph); vec3 p=position; p.y+=sin(a)*u1+sin(b)*u2; p.z=g*(cos(a)*u1+cos(b)*u2*mix(.72,1.,dn)); p.x-=u2*.30*(1.-dn)*A; p.y-=.10*A*sin(ph);
+ float c=cos(turn), q=sin(turn); p.yz=vec2(p.y*c-p.z*q,p.y*q+p.z*c); p*=1.35+.5*i.y; vW=o+f*p.x+up*p.y+sd*p.z; vK=k; vA=on; gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*(vW-cameraPosition),1.); if(on<.5) gl_Position=vec4(2.,2.,2.,1.); }`,
+      fragmentShader:G.COMMON+`uniform float uA; varying vec3 vW; varying float vK,vA; void main(){ if(uA<bayer4(gl_FragCoord.xy)) discard; vec3 c=mix(vec3(.055,.045,.085),vec3(.15,.11,.17),vK); gl_FragColor=vec4(mix(c,fogged(c,vW),.45),0.); }`}); m.uniforms.uA=u(0); const o=new THREE.Mesh(g,m); o.frustumCulled=false; o.visible=false; scene.add(o); return {o,m,at:null,a:0,s:0,cry:4}; })();
+  function bats(dt){ const X0=K.CASTLE, d=Math.abs(st.x-X0), on=d<520&&haunt(st.x)>.05; bt.a+=((on?1:0)-bt.a)*Math.min(1,dt*.9); bt.o.visible=bt.a>.02; if(!on&&!bt.o.visible){ bt.at=null; return; } if(!on&&!bt.at) return;
+    if(!bt.at){ const h=[-1,0,1].flatMap(q=>homesFor(Math.floor(X0/60)+q,60)).find(h=>h.kind==='dracula'); if(!h) return; bt.at=h; const M=bt.m.uniforms; M.uC.value.set(h.x,h.y,h.z); M.uTo.value.set(h.x,Math.max(h.y-6,trackY(h.x)-8),pathZ(h.x)); }
+    const M=bt.m.uniforms, N=U.uNight.value; M.uT.value+=dt*(1+.7*bt.s); if(M.uT.value>4000) M.uT.value-=4000; M.uN.value=N>.6?1:.45; /* днём их меньше */ M.uA.value=Math.min(1,bt.a*1.05); bt.s=Math.max(0,bt.s-dt*.16); M.uS.value=ss(0,1,Math.min(1,bt.s))*1.;
+    if((bt.cry-=dt)<0){ bt.cry=rnd(2.5,7); if(d<230&&N>.3) snd.voice?.('bat',.9*(1-d/260),undefined,.7); } }
 
   // ---------- расписание ----------
   let tBal=150, tPer=300;
   function step(dt){ const calmSky=wx.g<1.7&&wx.r<.35&&wx.f<.5&&wx.s<.6;
     if((tBal-=dt)<0){ tBal=20; if(!bal.on&&calmSky&&U.uNight.value<.6&&!haunt(st.x+300)&&Math.abs(st.x-STATION)>500){ flyBalloon(); tBal=rnd(300,620); } }
     if((tPer-=dt)<0) tPer=!pr.B&&wx.r<.3&&wx.g<2.2&&U.uNight.value<.7&&perch(330,440)?rnd(600,1200):5; // очень редко
-    lamps(dt); balloon(dt); ghosts(dt); perched(dt); flushed(dt); wonders(dt); }
+    lamps(dt); balloon(dt); ghosts(dt); perched(dt); flushed(dt); wonders(dt); falling(dt); bats(dt); }
   // гудок: звери врассыпную, призраки тают
-  function honk(){ for(const a of herd){ const d=a.z-pathZ(a.x); if(Math.abs(a.x-st.x+10)<150&&Math.abs(d)<85&&a.st!=='cross'){ a.st='flee'; a.t=3.5+Math.random()*2.5; a.dir=Math.atan2(-Math.sign(d||1),(Math.random()-.5)*1.5); } } scare=7; if(pr.B&&pr.B[0]&&Math.abs(pr.B[0].x-st.x)<170) startle(); flush(); if(bal.on) bal.on.burn=2.4; }
-  function reset(all){ lights.fill(null); bal.on=null; pr.B=null; pr.o.visible=false; fl.B=null; fl.o.visible=false; for(const f of gh){ f.on=null; f.a=0; f.h.visible=false; } bal.g.visible=false; met.on=false; if(all){ metAt=rnd(5000,END*.6); tBal=rnd(90,200); tPer=rnd(240,600); } }
+  function honk(){ for(const a of herd){ const d=a.z-pathZ(a.x); if(Math.abs(a.x-st.x+10)<150&&Math.abs(d)<85&&a.st!=='cross'){ a.st='flee'; a.t=3.5+Math.random()*2.5; a.dir=Math.atan2(-Math.sign(d||1),(Math.random()-.5)*1.5); } } scare=7; if(bt.at&&Math.abs(st.x-K.CASTLE)<260) bt.s=1.6; if(pr.B&&pr.B[0]&&Math.abs(pr.B[0].x-st.x)<170) startle(); flush(); if(bal.on) bal.on.burn=2.4; }
+  function reset(all){ lights.fill(null); bal.on=null; pr.B=null; pr.o.visible=false; fl.B=null; fl.o.visible=false; for(const f of gh){ f.on=null; f.a=0; f.h.visible=false; } bal.g.visible=false; met.on=false; fs.t=9; U.uFall.value.w=0; bt.at=null; bt.a=0; bt.o.visible=false; if(all){ metAt=rnd(5000,END*.6); tBal=rnd(90,200); tPer=rnd(240,600); } }
   // показать сразу, из настроек
-  const SHOW={ perch(){ for(let i=0;i<30&&!perch(55+i*8,110+i*10);i++); }, balloon:flyBalloon, meteor(){ night(); st.pitch=Math.min(st.pitch,.12); setTimeout(meteor,X.TEST?0:2500); } }, night=()=>{ if(U.uNight.value<.85) X.toHour(22.5); };
+  const SHOW={ perch(){ for(let i=0;i<30&&!perch(55+i*8,110+i*10);i++); }, balloon:flyBalloon, star(){ night(); shoot(); }, meteor(){ if(!METEOR) return; night(); st.pitch=Math.min(st.pitch,.12); setTimeout(meteor,X.TEST?0:2500); } }, night=()=>{ if(U.uNight.value<.85) X.toHour(22.5); };
   const HARD=/meteor|balloon/; function show(k){ if(!SHOW[k]) return; if(HARD.test(k)&&(wx.f>.4||wx.o>.4)) X.weather('broken'); SHOW[k](); }
   reset(true);
-  return { pts:scene.children.find(o=>o.geometry===lg), step, honk, reset, show, flush, fl, bal, pr, gh, lights, haunt }; }
+  return { pts:scene.children.find(o=>o.geometry===lg), step, honk, reset, show, flush, fl, bal, pr, gh, bt, fs, shoot, view, skyline, lights, haunt }; }

@@ -27,7 +27,55 @@ export const TRACKS = [
    A:['A2|C4 E4 G4 B4','F2|A3 C4 E4 G4','C2|B3 D4 E4 G4','G2|B3 D4 E4 A4'],
    B:['D2|F3 C4 E4 A4','E2|G3 B3 D4 G4','F2|A3 C4 E4 G4','G2|A3 B3 D4 G4'],
    a:['0 E5,2 G5,4 A5,12 G5','0 E5,6 D5,8 C5','0 D5,2 E5,4 G5,12 E5','0 D5,8 A4', '0 A4,2 C5,4 D5,6 E5,12 G5','0 A5,8 G5','0 E5,4 D5,8 C5','0 A4'],
-   b:['4 A4,8 C5,12 D5','0 E5,8 G5','0 A5,6 G5,8 E5','0 D5'] } ];
+   b:['4 A4,8 C5,12 D5','0 E5,8 G5','0 A5,6 G5,8 E5','0 D5'] },
+ // --- вторая десятка (29.12.2026). steps: шагов в такте (12 это три четверти), comp: как играет сопровождение, swing8: джазовая раскачка восьмых,
+ // drums: {инструмент:[рисунок по шагам, громкость]}, form: свои части вместо FORM
+ { name:'Вальс на вокзале', bpm:122, steps:12, lead:'reed', mood:'day', comp:'waltz', swing:0,
+   drums:{rim:['....x...x...',.07],brush:['x...........',.05]},
+   A:['D2|F3 A3 D4','G2|G3 Bb3 D4','C2|G3 Bb3 E4','F2|F3 A3 C4','Bb2|F3 Bb3 D4','G2|G3 Bb3 D4','A2|G3 A3 C#4','D2|F3 A3 D4'],
+   B:['F2|A3 C4 F4','C2|G3 Bb3 E4','D2|F3 A3 D4','A2|G3 C#4 E4','Bb2|F3 Bb3 D4','F2|F3 A3 C4','A2|G3 C#4 E4','D2|F3 A3 D4'],
+   a:['0 A4,4 D5,8 F5','0 G5,6 F5,8 D5','0 E5,4 C5,8 Bb4','0 A4,4 C5,8 F5','0 F5,4 D5,8 Bb4','0 D5,6 C5,8 Bb4','0 A4,4 C#5,8 E5','0 D5'],
+   b:['0 A5,6 G5,8 F5','0 G5,6 F5,8 E5','0 F5,4 E5,8 D5','0 E5,8 C#5','0 D5,4 F5,8 Bb5','0 A5,4 F5,8 C5','0 E5,4 G5,8 C#5','0 D5'] },
+ { name:'Дорога на восток', bpm:94, lead:'lute', mood:'east', comp:'drone', swing:.05,
+   drums:{doum:['x.....x.x.......',.34],tek:['..x.x.......x.x.',.15],shaker:['x.x.x.x.x.x.x.x.',.03]},
+   A:['A2|E3 A3 E4','A2|E3 A3 E4','G2|D3 G3 D4','A2|E3 A3 E4'], B:['F2|F3 A3 C4','G2|G3 B3 D4','E2|E3 B3 E4','A2|E3 A3 E4'],
+   a:['0 A4,2 C5,3 D5,4 E5,8 E5,10 D5,12 C5,14 D5','0 E5,4 G5,6 E5,8 D5,10 C5,12 A4','0 G4,2 A4,3 B4,4 D5,8 D5,10 B4,12 A4,14 G4','0 A4,6 E4,8 A4','0 A4,2 C5,3 D5,4 E5,8 A5,12 G5','0 E5,3 D5,4 E5,6 G5,8 E5,12 C5','0 D5,2 B4,4 G4,8 B4,12 D5','0 A4,4 C5,6 B4,8 A4'],
+   b:['0 A5,4 G5,6 F5,8 C5,12 F5','0 D5,4 B4,6 D5,8 G5','0 E5,2 F5,4 E5,6 D5,8 B4','0 C5,2 B4,4 A4'] },
+ { name:'Сигнал из тумана', bpm:58, lead:'glow', mood:'night', comp:'arp', arp:'vibes', swing:0,
+   A:['F2|A3 C4 E4 G4','A2|G3 B3 C4 E4','D2|F3 A3 C4 E4','E2|G3 B3 D4 A4'], B:['C2|G3 B3 D4 E4','G2|F#3 B3 D4 A4','F2|A3 C4 E4 G4','E2|G3 B3 D4 E4'],
+   a:['0 E5','0 B4,8 E5','0 A4,8 C5','0 B4,8 D5','0 G5,8 E5','0 E5,8 G5','0 C5,6 D5,8 A4','0 E5'], b:['0 G5,12 E5','0 D5,8 B4','0 C5,8 A4','0 B4'] },
+ { name:'Босса у окна', bpm:66, lead:'flute', mood:'day', comp:'bossa', pluck:'guitar', swing:0,
+   drums:{rim:['x..x..x...x..x..',.10],shaker:['x.xxx.xxx.xxx.xx',.035],kick:['x..x....x..x....',.16]},
+   A:['D2|F3 A3 C4 E4','G2|F3 A3 B3 E4','C2|E3 G3 B3 D4','A2|G3 C#4 E4 A4'], B:['F2|A3 C4 E4 G4','F2|G#3 C4 D4 G4','E2|G3 B3 D4 E4','A2|G3 C#4 E4 A4'],
+   a:['0 E5,3 F5,6 E5,10 C5','0 B4,6 A4,10 B4','0 D5,3 E5,6 G5,10 E5','0 C#5,6 B4,10 G4','0 A4,3 C5,6 E5,10 G5','0 E5,6 D5,10 B4','0 G4,6 B4,10 D5','0 C#5,8 E5'],
+   b:['0 G5,6 E5,10 C5','0 D5,6 C5,10 G5','0 E5,6 D5,10 B4','0 C#5,6 E5,10 G5'] },
+ { name:'Полночный экспресс', bpm:98, lead:'glow', mood:'night', comp:'pulse', arp:'keys', swing:0, duck:1,
+   drums:{kick:['x...x...x...x...',.40],snare:['....x.......x...',.17],hat:['..x...x...x...x.',.07]},
+   A:['A2|A3 C4 E4','F2|F3 A3 C4','C2|G3 C4 E4','G2|G3 B3 D4'], B:['F2|A3 C4 F4','G2|B3 D4 G4','E2|G3 B3 E4','A2|A3 C4 E4'],
+   a:['0 E5,6 D5,8 C5,14 B4','0 A4,8 C5','0 G4,6 C5,8 E5','0 D5,6 B4,8 G4','0 E5,6 G5,8 A5','0 F5,8 C5','0 E5,8 D5,12 C5','0 D5'], b:['0 A5,8 G5,12 F5','0 G5,8 D5','0 E5,6 G5,8 B5','0 A5'] },
+ { name:'Джаз в тендере', bpm:112, lead:'vibes', mood:'day', comp:'walk', swing8:1, swing:0,
+   drums:{hat:['x...x.x.x...x.x.',.06],brush:['....x.......x...',.10],kick:['x...............',.12]},
+   A:['F2|G#3 C4 Eb4 G4','Bb2|G#3 C4 D4 G4','Eb2|G3 Bb3 D4 F4','C2|Bb3 E4 G4'], B:['G#2|G3 C4 Eb4 G4','D2|G#3 C4 F4','G2|F3 B3 D4','C2|Bb3 Eb4 G4'],
+   a:['0 C5,2 Eb5,4 G5,10 F5','0 D5,6 C5,8 Bb4','2 G4,4 Bb4,6 D5,8 F5,14 Eb5','0 E5,4 C#5,6 Bb4,8 G4','0 G#4,2 C5,4 Eb5,8 G5,12 Eb5','0 G5,6 F5,8 D5','0 Bb4,4 G4','4 C5,6 C#5,8 E5'],
+   b:['0 Eb5,6 C5,8 Bb4','0 C5,4 F5,6 G#5,8 F5','0 D5,6 B4,8 G4','0 Eb5,4 D5,6 C5,8 G4'] },
+ { name:'Снег за стеклом', bpm:84, steps:12, lead:'box', mood:'cold', comp:'arp', arp:'vibes', swing:0,
+   A:['G2|B3 D4 G4','F#2|A3 D4 F#4','E2|G3 B3 E4','C2|G3 C4 E4','G2|B3 D4 G4','D2|A3 D4 F#4','C2|G3 C4 E4','D2|A3 C4 F#4'], B:['E2|G3 B3 E4','B2|F#3 B3 D4','C2|G3 C4 E4','G2|B3 D4 G4','A2|E3 A3 C4','D2|F#3 A3 C4','G2|B3 D4 G4','D2|A3 C4 F#4'],
+   a:['0 D6,6 B5','0 A5,6 F#5','0 G5,4 A5,6 B5','0 G5,6 E5','0 D5,4 G5,6 B5','0 A5,8 D6','0 C6,4 B5,6 G5','0 A5'], b:['0 E6,6 D6,8 B5','0 D6,6 B5','0 C6,4 B5,6 G5','0 B5,6 D5','0 C6,6 A5','0 F#5,4 A5,6 C6','0 B5,6 G5','0 A5,6 F#5'] },
+ { name:'Блюз кочегара', bpm:96, lead:'guitar', mood:'day', comp:'boogie', swing8:1, swing:0, form:[['A',12,1,0],['A',12,1,1],['B',12,1,1],['A',12,1,1]],
+   drums:{kick:['x.......x.......',.34],snare:['....x.......x...',.15],hat:['x...x.x.x...x.x.',.05]},
+   A:['E2|G#3 D4 E4','A2|G3 C#4 E4','E2|G#3 D4 E4','E2|G#3 D4 E4','A2|G3 C#4 E4','A2|G3 C#4 E4','E2|G#3 D4 E4','E2|G#3 D4 E4','B2|A3 D#4 F#4','A2|G3 C#4 E4','E2|G#3 D4 E4','B2|A3 D#4 F#4'],
+   a:['0 E4,2 G4,4 G#4,6 B4,8 D5,10 B4','4 C#5,6 A4,8 G4','0 E5,6 D5,8 B4,10 G#4','','0 G4,2 A4,4 C#5,6 E5,8 G5,10 E5','0 C#5,6 A4','0 B4,2 D5,4 E5,8 D5,10 B4','0 G#4,2 E4','0 B4,4 D#5,6 F#5,8 A5','0 G5,4 E5,6 C#5,8 A4','0 G4,2 G#4,4 B4,6 E5','4 F#4,6 A4,8 B4'],
+   b:['0 B4,2 D5,4 E5,8 G5,10 E5','0 E5,6 C#5,8 A4','4 B4,6 D5,8 E5','','0 A4,4 C#5,6 E5,8 G5','4 E5,6 C#5,8 A4','0 G#4,4 B4,6 D5,8 E5','','0 F#5,6 D#5,8 B4','0 E5,6 C#5,8 G4','0 G#4,4 B4,8 E4','8 B4'] },
+ { name:'Выше облаков', bpm:56, lead:'flute', mood:'east', comp:'drone', soft:1, swing:0,
+   A:['D2|A3 D4 E4','B2|F#3 B3 D4','G2|G3 B3 D4','A2|E3 A3 D4'], B:['G2|G3 B3 D4','D2|F#3 A3 D4','E2|G3 B3 D4','A2|E3 A3 D4'],
+   a:['0 D5,4 E5,6 F#5,8 A5','0 B5,6 A5,8 F#5','0 E5,6 D5,8 B4','0 A4','0 F#5,6 A5,8 B5','0 D6,8 B5','0 A5,4 B5,6 A5,8 E5','0 E5'], b:['0 B5,6 D6,8 B5','0 A5,8 F#5','0 E5,4 F#5,6 E5,8 B4','0 D5,8 E5'] },
+ { name:'Танго на стрелке', bpm:112, lead:'reed', mood:'day', comp:'tango', swing:0,
+   drums:{rim:['x.....x.x...x...',.09],brush:['............x...',.10],kick:['x.......x.......',.16]},
+   A:['A2|E3 A3 C4','A2|E3 A3 C4','E2|E3 G#3 D4','E2|E3 G#3 D4','D2|F3 A3 D4','A2|E3 A3 C4','E2|E3 G#3 D4','A2|E3 A3 C4'],
+   B:['A2|E3 A3 C#4','F#2|E3 A3 C#4','B2|F#3 B3 D4','E2|E3 G#3 D4','A2|E3 A3 C#4','B2|F#3 B3 D4','E2|E3 G#3 D4','A2|E3 A3 C4'],
+   a:['0 E5,3 E5,4 E5,6 F5,8 E5,12 C5','0 A4,6 B4,8 C5','0 D5,3 D5,4 D5,6 E5,8 D5,12 B4','0 G#4,6 A4,8 B4','0 A4,4 D5,6 F5,8 A5','0 E5,6 C5,8 A4','0 B4,3 C5,4 D5,8 G#4','0 A4'],
+   b:['0 C#5,6 D5,8 E5','0 A5,8 E5','0 D5,6 E5,8 F#5','0 E5,6 D5,8 B4','0 C#5,4 E5,8 A5','0 F#5,6 E5,8 D5','0 B4,4 D5,8 G#4','0 A4'] } ];
+for(const T of TRACKS) T.B||=T.A; // у блюза обе части на одних аккордах
 // части пьесы: [аккорды, такты, барабаны, мелодия]
 // ГОЛОСА МЕСТ. song: утренние птицы; amb: [звук, раз в сколько секунд, когда, громкость], когда: d день, e вечер, n ночь, a всегда; fly: кто кричит в пролетающей стае
 // bed: постоянный фон места: frogs лягушки, hop кузнечики, dune гул песков
@@ -162,11 +210,29 @@ const BANK={
   keys:m=>{ const f=440*2**((m-69)/12), I=1.25*clamp(1.5-(m-48)/40,.35,1.4); return map(3.4,t=>{ const w=TAU*f*t, e=Math.min(1,t/.005)*Math.exp(-t*(.75+f/900))*Math.min(1,(3.4-t)/.3); return (Math.sin(w+I*Math.exp(-t*3.2)*Math.sin(w))*.8+Math.sin(w*1.0018)*.2+.035*Math.sin(w*7.01)*Math.exp(-t*16))*e*.5; }); },
   guitar:m=>{ const f=440*2**((m-69)/12), N=SR/f-.5, L=N|0, fr=N-L, buf=new Float32Array(L+1), lp=biquad('lp',2300); for(let i=0;i<=L;i++) buf[i]=lp(white()); for(let i=L;i>L*.2;i--) buf[i]-=buf[i-(L*.2|0)]*.8; const k=Math.exp(-1/(f*1.15)), body=biquad('bp',210,1.1); let p=0,z=0,ap=0,x1=0; const c=(1-fr)/(1+fr);
     return peak(map(2.6,t=>{ const x=buf[p], y=(x+z)*.5*k; z=x; ap=c*(y-ap)+x1; x1=y; buf[p]=ap; p=(p+1)%L; return (x+body(x)*.9)*Math.min(1,t/.002,(2.6-t)/.3); }),.55); },
+  // вибрафон: чистый звон и медленное покачивание громкости
+  vibes:m=>{ const f=440*2**((m-69)/12); return map(3,t=>(Math.sin(TAU*f*t)*Math.exp(-t*1.5)+.22*Math.sin(TAU*f*4*t)*Math.exp(-t*5)+.05*Math.sin(TAU*f*9.9*t)*Math.exp(-t*22))*(.82+.18*Math.sin(TAU*5.2*t))*Math.min(1,t/.003,(3-t)/.3)*.5); },
+  // флейта: почти чистый тон, дыхание, дрожь появляется не сразу
+  flute:m=>{ const f=440*2**((m-69)/12), n=biquad('bp',Math.min(f*2,5000),1.6), D=4.4; let p=0; return map(D,t=>{ p+=TAU*f*(1+.0045*clamp((t-.25)/.4)*Math.sin(TAU*5.1*t)-.012*Math.exp(-t*30))/SR; return (Math.sin(p)+.20*Math.sin(2*p)+.07*Math.sin(3*p)+n(white())*(.16+.5*Math.exp(-t*22)))*Math.min(1,t/.055,(D-t)/.3)*(.92+.08*Math.sin(TAU*5.1*t))*.42; }); },
+  // язычки аккордеона: два чуть расстроенных голоса
+  reed:m=>{ const f=440*2**((m-69)/12), l=biquad('lp',2600,.6), D=3.4, H=[1,.55,.62,.30,.26,.14,.10].filter((_,h)=>f*(h+1)<8000); return map(D,t=>{ let y=0; for(let h=0;h<H.length;h++){ const w=TAU*f*(h+1)*t; y+=H[h]*(Math.sin(w)+.8*Math.sin(w*1.0045+h)); } return l(y)*Math.min(1,t/.035,(D-t)/.3)*(1-.12*Math.min(1,t))*.17; }); },
+  // музыкальная шкатулка
+  box:m=>{ const f=440*2**((m-69)/12); return map(2.2,t=>(Math.sin(TAU*f*t)*Math.exp(-t*2.6)+.28*Math.sin(TAU*f*3.01*t)*Math.exp(-t*7)+.12*Math.sin(TAU*f*5.4*t)*Math.exp(-t*16))*Math.min(1,t/.002,(2.2-t)/.3)*.42); },
+  // дутар: сухая звонкая струна, щипок ближе к концу
+  lute:m=>{ const f=440*2**((m-69)/12), N=SR/f-.5, L=N|0, fr=N-L, buf=new Float32Array(L+1), lp=biquad('lp',4200); for(let i=0;i<=L;i++) buf[i]=lp(white()); for(let i=L;i>L*.11;i--) buf[i]-=buf[i-(L*.11|0)]*.9; const k=Math.exp(-1/(f*.42)), body=biquad('bp',480,1.4), c=(1-fr)/(1+fr); let p=0,z=0,ap=0,x1=0; return peak(map(1.5,t=>{ const x=buf[p], y=(x*.62+z*.38)*k; z=x; ap=c*(y-ap)+x1; x1=y; buf[p]=ap; p=(p+1)%L; return (x+body(x)*1.1)*Math.min(1,t/.0015,(1.5-t)/.2); }),.5); },
+  // мягкий синтезатор: приглушённая пила с медленной дрожью
+  glow:m=>{ const f=440*2**((m-69)/12), D=4.6, l=biquad('lp',Math.min(1500,f*3.2),.7); return map(D,t=>{ let y=0; for(let h=1;h<=8&&f*h<7000;h++) y+=(Math.sin(TAU*f*h*t)+Math.sin(TAU*f*1.004*h*t+h))/h; return l(y)*Math.min(1,t/.07,(D-t)/.4)*(.9+.1*Math.sin(TAU*4.6*t))*.19; }); },
   bass:m=>{ const f=440*2**((m-69)/12); return map(1.7,t=>{ const w=TAU*f*t; return Math.tanh((Math.sin(w)+.32*Math.sin(2*w)*Math.exp(-t*3)+.12*Math.sin(3*w)*Math.exp(-t*7))*1.3)*Math.min(1,t/.009,(1.7-t)/.25)*Math.exp(-t*1.1)*.7; }); },
   pad:m=>{ const f=440*2**((m-69)/12); return map(5.5,t=>[-.004,0,.0045].reduce((y,d,i)=>{ const w=TAU*f*(1+d)*t+i*2; return y+Math.sin(w)+.22*Math.sin(2*w)+.08*Math.sin(3*w); },0)*Math.min(1,t/1.3,(5.5-t)/1.8)*.16); },
   kick:()=>{ let p=0; const f=biquad('lp',900); return peak(map(.36,t=>{ p+=TAU*(47+75*Math.exp(-t*34))/SR; return f(Math.tanh(Math.sin(p)*1.7)*Math.exp(-t*11)+white()*.25*Math.exp(-t*220)); })); },
   snare:()=>{ const b=biquad('bp',1900,.5), l=biquad('lp',5200); return peak(map(.3,t=>l(b(white())*1.3*Math.exp(-t*19)+.5*Math.sin(TAU*186*t)*Math.exp(-t*27)))); },
   rim:()=>peak(modes(.12,[[480,.7,55],[1720,.6,75]],.2,3600)),
+  shaker:()=>{ const h=biquad('hp',4200), l=biquad('lp',8500); return peak(map(.11,t=>l(h(white()))*Math.min(1,t/.02)*Math.exp(-t*42))); },
+  brush:()=>{ const b=biquad('bp',3200,.4), l=biquad('lp',7000); return peak(map(.34,t=>l(b(white()))*Math.min(1,t/.012)*(Math.exp(-t*26)+.35*Math.exp(-t*8))*Math.min(1,(.34-t)/.05))); },
+  doum:()=>{ let p=0; const n=biquad('lp',600); return peak(map(.6,t=>{ p+=TAU*(82+34*Math.exp(-t*26))/SR; return (Math.sin(p)*Math.exp(-t*7)+n(white())*.5*Math.exp(-t*70))*Math.min(1,t/.003,(.6-t)/.08); })); },
+  tek:()=>{ const b=biquad('bp',2300,1.2); return peak(map(.16,t=>(b(white())*1.4*Math.exp(-t*48)+.5*Math.sin(TAU*390*t)*Math.exp(-t*40))*Math.min(1,t/.0015))); },
+  // радио: шорох и свист, пока ручка ищет станцию
+  tune:()=>{ const D=1.05, b=biquad('bp',1700,.7); let p=0; const f0=rnd(500,900), f1=rnd(1500,2600); return peak(map(D,t=>{ const q=t/D; p+=TAU*(f0+(f1-f0)*Math.abs(Math.sin(q*4.2+f0)))/SR; return (b(white())*(.7+.3*Math.sin(TAU*9*t))+.16*Math.sin(p)*Math.sin(Math.PI*q)**2)*Math.min(1,t/.03,(D-t)/.35); })); },
   hat:()=>{ const h=biquad('hp',6200), l=biquad('lp',9500); return peak(map(.09,t=>l(h(white()))*Math.exp(-t*62))); } };
 function thunder(near){ const d=near?8:9, a=arr(d), low=biquad('lp',near?120:80), mid=biquad('lp',near?520:210), hits=[]; let t=.02; while(t<d-3){ hits.push([t,rnd(.25,1)*Math.exp(-t*(near?.42:.25))*(hits.length?1:1.4)*(near?1:Math.min(1,.25+t*.6)),rnd(1.5,4)]); t+=rnd(.05,.55); }
   let b=0; for(let i=0;i<a.length;i++){ const s=i/SR; let e=0; for(const [h,v,k] of hits) if(s>h&&s-h<3) e+=v*Math.min(1,(s-h)/(near?.025:.12))*Math.exp(-(s-h)*k); const w=white(); b=(b+.06*w)/1.06; a[i]=(low(b)*3.2+mid(b)*1.1)*e; if(d-s<1) a[i]*=d-s; } const body=peak(Float32Array.from(a,v=>Math.tanh(v*1.6/ .5))); if(!near) return body;
@@ -179,8 +245,8 @@ function strike(){ const a=arr(2.2), pop=(t,T,v)=>{ const n=Math.max(3,T*SR|0), 
   const air=biquad('lp',8200,.6), snap=biquad('hp',1100,.6), lp=biquad('lp',170), dc=biquad('hp',28); let p=0; const e1=.019*SR|0, e2=.043*SR|0, b=Float32Array.from(a); for(let i=0;i<a.length;i++){ const s=i/SR-T0; let v=air(b[i]+(i>e1?b[i-e1]*.28:0)-(i>e2?b[i-e2]*.2:0)); v+=snap(v)*1.7; if(s>0){ p+=TAU*(34+46*Math.exp(-s*9))/SR; v+=(Math.sin(p)*.6+lp(white())*.9)*Math.min(1,s/.004)*Math.exp(-s*6.5); } a[i]=Math.tanh(dc(v)*1.25)*Math.min(1,(a.length-i)/(.2*SR)); } return peak(a,.95); }
 
 // звери, птицы и предметы считаются на низкой частоте: им хватает, а работы в 2-4 раза меньше
-const LOW=new Set(['cow','stag','yak','bear','camel','wolf','toll','organ','horn','metal','bittern','owl','glass','cuckoo','loon','boar']);
-function make(k){ const r=SR; SR=LOW.has(k)?11025:22050; try{ return [BANK[k](),SR]; } finally{ SR=r; } }
+const LOW=new Set(['cow','stag','yak','bear','camel','wolf','toll','organ','horn','metal','bittern','owl','glass','cuckoo','loon','boar']); const KEYED=/^(keys|guitar|bass|pad|vibes|flute|reed|box|lute|glow):(\d+)$/;
+function make(k){ const r=SR, n=k.match(KEYED); SR=LOW.has(k)?11025:n&&(n[1]==='keys'||n[1]==='guitar'||n[1]==='lute')?44100:22050; try{ return [n?BANK[n[1]](+n[2]):BANK[k](),SR]; } finally{ SR=r; } }
 // и считает их помощник в отдельном потоке, чтобы картинка не дёргалась; если браузер его не пускает, считаем здесь
 const HELP=typeof document==='undefined'&&typeof WorkerGlobalScope!=='undefined'; if(HELP) self.onmessage=e=>{ const [a,r]=make(e.data); self.postMessage([e.data,a,r],[a.buffer]); };
 let helper=null, asked=new Map(); function hire(){ if(helper!==null||HELP) return; helper=false; try{ const w=new Worker(new URL('./sound.js',import.meta.url),{type:'module'}); w.onmessage=e=>{ helper=w; const [k,a,r]=e.data, q=asked.get(k)?.shift(); q?.(a,r); }; w.onerror=()=>{ helper=false; w.terminate(); for(const l of asked.values()) for(const q of l.splice(0)) q(null); }; w.postMessage('bat'); }catch{} }
@@ -303,25 +369,45 @@ const place=PLACES[s.place]||PLACES[GROUP[b]], h=s.hour??(night>.5?0:7), haunt=c
   function lightning(far=Math.random()){ if(!ready) return; const t=ctx.currentTime+.06+far*2.2; play(buf(far<.45?'near':'far','',3),{bus:BUS.air,t,g:MIX.thunder*(far<.45?1.15:lerp(1.5,.8,far)),p:rnd(-.6,.6),r:far<.45?rnd(.94,1.05):rnd(.82,1.08),lp:lerp(12000,900,Math.min(1,far*1.25)),rev:.12}); }
 
   // ---------- музыка ----------
-  const M={ on:true, track:-1, t:0, bar:0, step:0, sec:0, inSec:0, gap:0, want:null, live:[] };
-  function choose(s){ const mood=(s.night||0)>.6?'night':s.biome>=4?'east':'day', pool=TRACKS.map((t,i)=>i).filter(i=>i!==M.track&&(TRACKS[i].mood===mood||(mood!=='night'&&TRACKS[i].mood==='day'))); return pick(pool.length?pool:TRACKS.map((t,i)=>i).filter(i=>i!==M.track)); }
-  function startTrack(i,now){ M.track=i; M.t=now+.25; M.step=M.sec=M.inSec=0; M.gap=0; M.live=[]; set(BUS.dust.gain,.32,1); }
-  const hit=(k,o)=>{ const n=play(buf(k,o.m??'',o.m===undefined?3:1),o); M.live.push(n); if(M.live.length>90) M.live.splice(0,40); };
+  const M={ on:true, track:-1, t:0, bar:0, step:0, sec:0, inSec:0, gap:0, want:null, live:[], past:[], dial:false };
+  const HELD=new Set(['flute','reed','glow']); // тянут звук, пока не придёт следующая нота
+  const LEADG={keys:.27,guitar:.34,vibes:.30,flute:.24,reed:.25,box:.27,lute:.48,glow:.20};
+  function choose(s){ if(M.dial&&M.track>=0) return (M.track+1)%TRACKS.length; /* станцию выбрал игрок: дальше по порядку */ const mood=(s.night||0)>.6?'night':(s.cold||0)>.5?'cold':s.biome>=4?'east':'day', fit=TRACKS.map((t,i)=>i).filter(i=>TRACKS[i].mood===mood||(mood!=='night'&&TRACKS[i].mood==='day')), pool=fit.filter(i=>!M.past.includes(i)); return pick(pool.length?pool:fit.filter(i=>i!==M.track)); }
+  const partOf=(T,p)=>[T[p],T[p.toLowerCase()]];
+  // все ноты пьесы считает заранее помощник в отдельном потоке, а ноты прошлой пьесы выбрасываются, чтобы не копились в памяти
+  function notesOf(T){ const N=new Set(), add=(k,m)=>N.add(k+':'+m); for(const p of ['A','B']) for(const bar of T[p]) for(const c of chordsOf(bar)){ for(const m of c.notes){ add('keys',m); if(T.pluck) add(T.pluck,m); if(T.arp){ add(T.arp,m); add(T.arp,m+12); } if(!T.drums) add('pad',m); if(T.comp==='drone') add('lute',m); if(T.comp==='waltz'||T.comp==='tango') add('reed',m); } for(const d of [0,7,12]) add('bass',c.bass+d); } for(const p of ['a','b']) for(const bar of T[p]) for(const [,m] of melody(bar)) add(T.lead,m); return N; }
+  const keep=(id,[a,r])=>{ const b=ctx.createBuffer(1,a.length,r); b.copyToChannel(a,0); cache.set(id,b); return b; };
+  function warmUp(T){ const N=notesOf(T); for(const id of cache.keys()){ const n=id.match(/^([a-z]+)(\d+)#0$/); if(n&&KEYED.test(n[1]+':'+n[2])&&!N.has(n[1]+':'+n[2])) cache.delete(id); } if(!helper||opt.ctx) return; for(const k of N){ const id=k.replace(':','')+'#0'; if(cache.has(id)||asked.get(k)?.length) continue; (asked.get(k)||asked.set(k,[]).get(k)).push((a,r)=>{ if(a&&!cache.has(id)) keep(id,[a,r]); }); helper.postMessage(k); } }
+  function startTrack(i,now){ M.track=i; M.past.push(i); if(M.past.length>5) M.past.shift(); warmUp(TRACKS[i]); M.t=now+(opt.ctx?.25:1.1); M.step=M.sec=M.inSec=0; M.gap=0; M.live=[]; set(BUS.dust.gain,.32,1); }
+  const hit=(k,o)=>{ const id=k+o.m+'#0', n=play(o.m===undefined?buf(k,'',3):cache.get(id)||keep(id,make(k+':'+o.m)),o); M.live.push(n); if(M.live.length>90) M.live.splice(0,40); };
   function musicTick(s,now){ if(M.want!==null){ for(const n of M.live) try{ n.stop(now+.05); }catch{} startTrack(M.want,now); M.want=null; } if(!M.on) return; if(M.track<0||(M.gap&&now>M.gap)) startTrack(choose(s),now); if(M.gap) return; if(M.t<now-.5) M.t=now+.05;
-    while(M.t<now+.35){ const T=TRACKS[M.track], six=60/T.bpm/4, [part,bars,dr,mel]=FORM[M.sec], q=M.step, t=M.t+(q%2?six*.17:0), hum=()=>rnd(.012), bar=M.inSec, last=M.sec===FORM.length-1&&bar===bars-1, chs=chordsOf(T[part][bar%4]), ch=chs[q>=8&&chs[1]?1:0], open=q===0||(q===8&&chs[1]);
-      const strum=(g,cut)=>ch.notes.forEach((m,i)=>hit('keys',{m,bus:BUS.duck,t:t+i*.014+hum(),g:g*rnd(.85,1),p:-.22+i*.12,off:cut}));
-      if(open){ strum(T.soft?.2:.23,chs[1]?six*7.6:six*15); hit('bass',{m:ch.bass,bus:BUS.duck,t:t+hum(),g:.42,off:six*5.5}); if(T.soft||!dr) for(const m of ch.notes.slice(0,3)) hit('pad',{m,bus:BUS.duck,t,g:.12}); }
-      else if(dr&&q===10&&!chs[1]){ strum(.12,six*4); hit('bass',{m:ch.bass+(bar%2?7:0),bus:BUS.duck,t:t+hum(),g:.32,off:six*3.4}); } else if(dr&&q===7&&bar%2) hit('bass',{m:ch.bass+12,bus:BUS.duck,t:t+hum(),g:.2,off:six*1.6});
-      if(mel) for(const [at,m] of melody(T[part.toLowerCase()][bar%T[part.toLowerCase()].length])) if(at===q&&(M.sec<2||q===0||Math.random()<.9)){ hit(T.lead,{m,bus:BUS.duck,t:t+hum(),g:(T.lead==='keys'?.27:.34)*rnd(.82,1),p:.14}); if(M.sec===6&&Math.random()<.35) hit(T.lead,{m:m+12,bus:BUS.duck,t:t+six*2,g:.08,p:-.35}); }
-      if(dr){ const D=BUS.drum, fill=bar===bars-1; if(T.kick[q]==='x'&&!(fill&&q>8)){ hit('kick',{bus:D,t:t+hum()*.4,g:.42}); BUS.duck.gain.setTargetAtTime(.74,Math.max(now,t),.012); BUS.duck.gain.setTargetAtTime(1,Math.max(now,t)+.09,.12); }
+    while(M.t<now+.35){ const T=TRACKS[M.track], form=T.form||FORM, len=T.steps||16, six=60/T.bpm/4, [part,bars,dr,mel]=form[M.sec], q=M.step, t=M.t+(T.swing8?(q%4===2?six*.62:0):q%2?six*(T.swing??.17):0), hum=()=>rnd(.012), bar=M.inSec, last=M.sec===form.length-1&&bar===bars-1, [ch0,ml]=partOf(T,part), chs=chordsOf(ch0[bar%ch0.length]), ch=chs[q>=8&&chs[1]?1:0], open=q===0||(q===8&&chs[1]);
+      const D2=BUS.duck, bass=(m,g,l)=>hit('bass',{m,bus:D2,t:t+hum(),g,off:six*l}), chord=(k,g,cut,gap=.014)=>ch.notes.forEach((m,i)=>hit(k,{m,bus:D2,t:t+i*gap+hum(),g:g*rnd(.85,1),p:-.22+i*.12,off:cut})), strum=(g,cut)=>chord('keys',g,cut);
+      if(!T.comp){
+        if(open){ strum(T.soft?.2:.23,chs[1]?six*7.6:six*15); bass(ch.bass,.42,5.5); if(T.soft||!dr) for(const m of ch.notes.slice(0,3)) hit('pad',{m,bus:D2,t,g:.12}); }
+        else if(dr&&q===10&&!chs[1]){ strum(.12,six*4); bass(ch.bass+(bar%2?7:0),.32,3.4); } else if(dr&&q===7&&bar%2) bass(ch.bass+12,.2,1.6);
+      } else if(T.comp==='waltz'){ if(q===0) bass(ch.bass+(bar%2?7:0),.40,3.4); else if(q===4||q===8){ strum(.12,six*2.2); chord('reed',.05,six*1.8,0); } }
+      else if(T.comp==='tango'){ if(q===0||q===8) bass(ch.bass,.42,2.2); else if(q===6||q===12) bass(ch.bass+7,.28,1.6); if(q%4===0){ strum(q?.12:.17,six*1.7); chord('reed',q?.045:.07,six*1.4,0); } }
+      else if(T.comp==='drone'){ if(q===0){ bass(ch.bass,.36,T.soft?14:7); if(T.soft){ strum(.13,six*15); for(const m of ch.notes) hit('pad',{m,bus:D2,t,g:.15}); } } else if(q===8&&!T.soft) bass(ch.bass,.24,4); if(T.soft?(q===6||q===10)&&bar%2:q===0||q===6||q===12) chord('lute',T.soft?.05:.10,six*6,.028); }
+      else if(T.comp==='arp'){ if(q===0){ bass(ch.bass,.30,len*.8); for(const m of ch.notes.slice(0,3)) hit('pad',{m,bus:D2,t,g:.13}); } if(q%2===0){ const n=ch.notes, L=n.length, o=[...n.keys(),...Array.from({length:L-2},(_,i)=>L-2-i)], i=(q/2)%o.length; hit(T.arp,{m:n[o[i]]+(dr&&q>=len/2&&i===L-1?12:0),bus:D2,t:t+hum(),g:.12*rnd(.75,1)*(q?1:1.25),p:-.35+.7*(o[i]/L)}); } }
+      else if(T.comp==='bossa'){ if(q===0||q===8) bass(ch.bass+(q?7:0),.38,5); else if(q===6||q===14) bass(ch.bass+(q===6?7:0),.24,1.8); if([0,3,6,10,13].includes(q)) chord('guitar',q?.13:.16,six*2.6,.008); }
+      else if(T.comp==='pulse'){ if(q%2===0) bass(ch.bass+(q%8===6?12:0),q%4?.22:.32,1.5); if(q===0) for(const m of ch.notes) hit('pad',{m,bus:D2,t,g:.13}); if(dr) hit('keys',{m:ch.notes[[0,1,2,1][q%4]]+(q%8>3?12:0),bus:D2,t:t+hum()*.4,g:.075*rnd(.7,1),p:q%2?.4:-.4,off:six*1.6}); }
+      else if(T.comp==='walk'){ if(q%4===0){ const nx=chordsOf(ch0[(bar+1)%ch0.length])[0].bass, up=m=>ch.bass+((m-ch.bass)%12+12)%12, k=q/4; bass(k===0?ch.bass:k===1?up(ch.notes[0]):k===2?ch.bass+(ch.notes.some(m=>(m-ch.bass-7)%12===0)?7:12):nx+(nx>ch.bass?-1:1),k?.34:.40,3.4); } if(q===(bar%2?2:6)||(q===12&&bar%4===3)) strum(.12,six*1.6); }
+      else if(T.comp==='boogie'){ if(q%4===0) bass(ch.bass+[0,4,7,9][q/4],q?.34:.42,3); else if(q%4===2) bass(ch.bass+[0,4,7,9][q>>2],.20,1.2); if(q===6||q===14) strum(.12,six*1.4); }
+      const ns=mel?melody(ml[bar%ml.length]):[]; ns.forEach(([at,m],i)=>{ if(at!==q||!(M.sec<2||q===0||T.comp||Math.random()<.9)) return; const l=(ns[i+1]?.[0]??len+(T.comp?0:2))-at; hit(T.lead,{m,bus:D2,t:t+hum(),g:LEADG[T.lead]*rnd(.82,1),p:.14,off:HELD.has(T.lead)?Math.min(4,six*l*.94):0}); if(M.sec===6&&Math.random()<.35&&!HELD.has(T.lead)&&T.lead!=='box') hit(T.lead,{m:m+12,bus:D2,t:t+six*2,g:.08,p:-.35}); });
+      const duck=()=>{ D2.gain.setTargetAtTime(.74,Math.max(now,t),.012); D2.gain.setTargetAtTime(1,Math.max(now,t)+.09,.12); };
+      if(dr&&T.drums){ for(const k in T.drums){ const [pat,g]=T.drums[k]; if(pat[q]!=='x'||(bar===bars-1&&q>len*.7&&k==='kick')) continue; hit(k,{bus:BUS.drum,t:t+hum()*.5,g:g*rnd(.8,1),p:k==='kick'||k==='doum'?0:k==='tek'?-.2:.2}); if(k==='kick'&&T.duck) duck(); } }
+      else if(dr&&T.kick){ const D=BUS.drum, fill=bar===bars-1; if(T.kick[q]==='x'&&!(fill&&q>8)){ hit('kick',{bus:D,t:t+hum()*.4,g:.42}); duck(); }
         if(T.snare[q]==='x') hit(T.soft?'rim':'snare',{bus:D,t:t+.012+hum(),g:(q===15?.07:T.soft?.13:.2),rev:0,p:.06}); if(q%2===0&&!(T.soft&&q%4===0)&&Math.random()<.93) hit('hat',{bus:D,t:t+hum(),g:(q%4===2?.075:.045)*rnd(.7,1),p:.25}); else if(q%2&&Math.random()<.09) hit('hat',{bus:D,t,g:.025,p:.25}); }
-      M.t+=six; if(++M.step>15){ M.step=0; if(last){ M.gap=now+rnd(12,22); set(BUS.dust.gain,0,2); return; } if(++M.inSec>=bars){ M.inSec=0; M.sec++; } } } }
+      M.t+=six; if(++M.step>=len){ M.step=0; if(last){ M.gap=now+(M.dial?3:rnd(12,22)); set(BUS.dust.gain,0,2); return; } if(++M.inSec>=bars){ M.inSec=0; M.sec++; } } } }
+  // РАДИО В КАБИНЕ: d=1 следующая станция, d=-1 прошлая, 'power' включить или выключить
+  function radio(d){ const last=M.want??(M.track>=0?M.track:M.last??-1); if(d==='power'&&M.on){ M.last=last; M.want=null; M.dial=false; api.setMusic(false); if(ready) play(buf('click','',5),{bus:BUS.train,g:.12,r:2.4}); return; } const n=TRACKS.length; M.want=d==='power'?Math.max(0,last):((last<0?(d>0?-1:0):last)+d+n)%n; M.dial=true; M.on=true; if(!ready) return; set(BUS.music.gain,vol.music,.1); play(buf('tune','',3),{bus:BUS.train,g:.085,lp:4200}); }
 
   // ---------- наружу ----------
   const api={ BUS, tracks:TRACKS.map(t=>t.name), get ready(){ return ready; }, get track(){ return M.on&&M.track>=0&&!M.gap?TRACKS[M.track].name:''; }, get analyser(){ return BUS.an; }, get muted(){ return muted; }, get context(){ return ctx; }, get helper(){ return !!helper; },
     start(){ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'playback'}); if(!opt.ctx&&ctx.state!=='running') ctx.resume(); if(!opt.ctx) hire(); return booting??=build(); },
     update(s,dt){ if(!ready) return; const now=ctx.currentTime; if(now-tick<.045&&now>=tick) return; tick=now; s={v:0,biome:0,...s}; trainTick(s,now); worldTick(s,now); musicTick(s,now); },
-    test, lightning, clank, steam, honk, moan, snowhit, flutter, voice, beast, flock:p=>PLACES[p]?.fly??'swift', playTrack(i){ M.want=i; M.on=true; if(ready) set(BUS.music.gain,vol.music,.1); },
+    test, lightning, clank, steam, honk, moan, snowhit, flutter, voice, beast, flock:p=>PLACES[p]?.fly??'swift', radio, get radioOn(){ return M.on; }, get station(){ return M.want??(M.track>=0?M.track:M.last??0); }, get beatNow(){ return M.on&&M.track>=0&&!M.gap?M.step:-1; }, playTrack(i){ M.want=i; M.on=true; if(ready) set(BUS.music.gain,vol.music,.1); },
     setMusic(v){ if(typeof v==='boolean'){ M.on=v; if(ready) set(BUS.music.gain,v?vol.music:0,.25); if(!v){ M.track=-1; M.gap=0; } } else api.setVolume('music',v); },
     setMuted(v){ muted=!!v; if(ready) set(BUS.out.gain,muted?0:vol.master,.08); },
     setVolume(k,v){ if(typeof k==='number'){ v=k; k='master'; } vol[k]=clamp(+v||0)*(BASE[k]?BASE[k]*2:1); /* у слоёв .5 это обычная громкость, 1 вдвое громче */ if(!ready) return; if(k==='master') set(BUS.out.gain,muted?0:vol.master,.05); else if(k==='music') set(BUS.music.gain,M.on?vol.music:0,.05); else set(BUS[k].gain,vol[k],.05); } };
