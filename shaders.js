@@ -18,8 +18,8 @@ void dotFade(vec3 w){ if(seeThrough(w)<bayer4(gl_FragCoord.xy)) discard; }
 float dots(float v,float n){ return floor(v*n+bayer4(gl_FragCoord.xy))/n; } // ступени яркости, между которыми рассыпаны точки
 float hash3(vec3 p){ p=fract(p*vec3(.1031,.1130,.1369)); p+=dot(p,p.yzx+33.33); return fract((p.x+p.y)*p.z); }
 vec3 gS=vec3(0.); // у листвы и хвои тень берётся одна на весь комок, иначе снег на ветках мигает
-// Край тени чёткий и ровный, без шума: четыре соседние точки карты сглаживают ступеньки. У поезда отдельная карта, она обновляется каждый кадр
-float smTap(sampler2D m,vec2 p,float z,float R){ vec2 q=p*R-.5, f=fract(q); q=(floor(q)+.5)/R; float o=1./R; vec4 s=step(vec4(z),vec4(texture2D(m,q).r,texture2D(m,q+vec2(o,0.)).r,texture2D(m,q+vec2(0.,o)).r,texture2D(m,q+vec2(o,o)).r)); return step(.5,mix(mix(s.x,s.y,f.x),mix(s.z,s.w,f.x),f.y)); }
+// Край тени без сглаживания, ступеньками: так задумано. У поезда отдельная карта, она обновляется каждый кадр
+float smTap(sampler2D m,vec2 p,float z,float R){ return step(z,texture2D(m,p).r); }
 float sunShadow(vec3 w,vec3 n){ vec3 W=w+n*.16; vec3 q=(uSMat*vec4(W,1.)).xyz*.5+.5; vec2 e=abs(q.xy-.5); if(max(e.x,e.y)>.495) return 1.;
   float far=smoothstep(.24,.485,max(length(e),max(e.x,e.y))+(texture2D(uNoise,w.xz*.012).g-.5)*.08); // вдали тени постепенно тают, без черты
   float s=smTap(uSM,q.xy,q.z-.0012,uSMR);
