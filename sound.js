@@ -318,9 +318,9 @@ export function createSound(opt={}){
     // стук по стыкам: чух-чух, чух-чух, пауза около секунды, и снова. beat считает круги, BEAT это место каждого удара в круге.
     // Быстрее поезд, чаще круги, но не в прямой пропорции: иначе на полном ходу удары слились бы в дробь
     const end=now+.13; if(ahead<now||ahead>end+.2) ahead=now; const dt=end-ahead; if(dt<=0) return; const rate=v/(RAIL*Math.max(1,v/24)**.6), b2=beat+rate*dt;
-    if(v>.4) for(const [i,p] of BEAT.entries()){ const n=Math.floor(b2-p); if(n>Math.floor(beat-p)){ const t=ahead+(n+p-beat)/rate, g=near*(.5+.5*k)*(1-.3*fast)*[1,.72,.88,.62][i]*rnd(.93,1.05), low=s.bridge?.86:1; play(buf('click','',5),{bus:BUS.train,t,g:MIX.click*.95*g*(s.bridge?1.15:1),r:rnd(.97,1.03)*(i%2?1.07:1)*low,p:.12-i*.08}); play(buf('chuff','',5),{bus:BUS.train,t,g:MIX.chuff*.8*g,p:.12-i*.08,r:rnd(.96,1.04)*(i%2?1.14:1)*low}); } }
+    if(v>.4) for(const [i,p] of BEAT.entries()){ const n=Math.floor(b2-p); if(n>Math.floor(beat-p)){ const t=ahead+(n+p-beat)/rate, g=near*(.5+.5*k)*(1-.3*fast)*[1,.72,.88,.62][i]*rnd(.93,1.05), low=s.bridge?.86:1; play(buf('click','',5),{bus:BUS.train,t,g:MIX.click*.78*g*(s.bridge?1.15:1),r:rnd(.97,1.03)*(i%2?1.07:1)*low,p:.12-i*.08}); play(buf('chuff','',5),{bus:BUS.train,t,g:MIX.chuff*.9*g,p:.12-i*.08,r:rnd(.96,1.04)*(i%2?1.14:1)*low}); } }
     // ровное пыхтение самого паровоза остаётся, но тихо и глухо, под стуком колёс
-    const d2=dist+v*dt; for(let n=Math.floor(dist/2.64)+1;n*2.64<=d2&&v>.2;n++) play(buf('chuff','',5),{bus:BUS.train,t:ahead+(n*2.64-dist)/v,g:MIX.chuff*.26*near*(v<9?1.3:Math.max(.4,1-(v-9)/22))*[1,.72,.86,.68][n&3],p:.3,r:rnd(.86,.94),lp:620}); dist=d2; if(dist>1e5) dist-=2.64*36000;
+    const d2=dist+v*dt; for(let n=Math.floor(dist/2.64)+1;n*2.64<=d2&&v>.2;n++) play(buf('chuff','',5),{bus:BUS.train,t:ahead+(n*2.64-dist)/v,g:MIX.chuff*.35*near*(v<9?1.3:Math.max(.4,1-(v-9)/22))*[1,.72,.86,.68][n&3],p:.3,r:rnd(.86,.94),lp:620}); dist=d2; if(dist>1e5) dist-=2.64*36000;
     beat=b2; ahead=end; if(beat>1e5) beat-=1e5;
     // пар при остановке. Сам поезд не гудит никогда: гудок только по нажатию игрока
     if(v<.3&&!stood){ stood=true; play(buf('hiss'),{bus:BUS.train,g:.3*near,p:.3,rev:.15}); } else if(v>1) stood=false;
