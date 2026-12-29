@@ -8,11 +8,12 @@ import { phase } from './street.js';
 const { pathZ, pathD, trackY, height, near, tunnelAt, clamp, ss, STREET, CITIES, CANAL } = K, rnd=(a,b)=>a+Math.random()*(b-a);
 
 // ---------- дым из труб ----------
-const chimV=`attribute vec4 iP; attribute vec2 iK; uniform float uTime,uGust; varying vec3 vW,vR,vUp,vF; varying vec2 vU; varying float vA,vS;
-void main(){ float big=step(2.,iK.x), a=fract(uTime/mix(9.,21.,big)+iP.w); vS=fract(iK.y*7.31+iP.w*3.7); vA=.10+.90*a; vU=position.xy*2.; vec3 c=iP.xyz;
+const chimV=`attribute vec4 iP; attribute vec2 iK; uniform float uTime,uGust; varying vec3 vW,vR,vUp,vF; varying vec2 vU; varying float vA,vS,vK;
+void main(){ vK=step(4.,iK.x); float big=step(2.,iK.x), a=fract(uTime/mix(9.,21.,big)+iP.w); vS=fract(iK.y*7.31+iP.w*3.7); vA=.10+.90*a; vU=position.xy*2.; vec3 c=iP.xyz;
   c.y+=mix(6.5,30.,big)*pow(a,.82); c.xz+=vec2(-1.,.55)*a*a*mix(3.2,17.,big)*(1.+uGust*.6)+vec2(sin(vS*40.),cos(vS*57.))*a*.45*iK.x; float R=iK.x*mix(.26,1.25,pow(a,.7))*(.85+.3*vS);
   vR=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]); vUp=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]); vF=vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2]); vW=c+(vR*vU.x+vUp*vU.y)*R; gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*(vW-cameraPosition),1.); }`;
-export const chimneyMat=U=>new THREE.ShaderMaterial({uniforms:U,vertexShader:chimV,fragmentShader:G.steamF,transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneMinusSrcAlphaFactor});
+/* vK: густой тёмный дым заводов Челябинска */ const chimF=G.steamF.replace('varying float vA,vS;','varying float vA,vS,vK;').replace('o=fogged(o,vW);','o*=1.-vK*vec3(.46,.52,.56); o=mix(o,fogged(o,vW),1.-.22*vK);');
+export const chimneyMat=U=>new THREE.ShaderMaterial({uniforms:U,vertexShader:chimV,fragmentShader:chimF,transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneMinusSrcAlphaFactor});
 const plane=new THREE.PlaneGeometry(1,1);
 // vents: [x,y,z,сила]. Из одной трубы идёт ровная цепочка клубов
 export function chimneys(vents){ const P=[], Q=[]; for(const [x,y,z,k] of vents){ const n=k>1?18:10, o=Math.abs(Math.sin(x*3.1+z*1.7)); for(let i=0;i<n;i++){ P.push(x,y,z,(i/n+o)%1); Q.push(k,o*9+i*.37); } } const g=new THREE.InstancedBufferGeometry(); g.index=plane.index; g.setAttribute('position',plane.attributes.position); g.setAttribute('iP',new THREE.InstancedBufferAttribute(new Float32Array(P),4)); g.setAttribute('iK',new THREE.InstancedBufferAttribute(new Float32Array(Q),2)); g.instanceCount=Q.length/2; return g; }
