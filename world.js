@@ -374,7 +374,7 @@ export const tunnelAt = (x,pad=0) => near(x).find(f=>f.t==='tunnel'&&Math.abs(x-
 export const OPEN=new Set(['avenue','field','flags','mirror','cause','swan','glow','rice','candy','sea']);
 // места, где рельеф особенный и дома не ставятся: сколько метров в стороны от пути
 const WILD={viad:400,gall:330,cause:400,swan:440,glow:120,rice:290,candy:420,sea:600,high:600};
-export const wildAt=(x,z,pad=0)=>{ const a=Math.abs(z-pathZ(x)); return SITES.find(f=>WILD[f.t]&&Math.abs(x-f.x)<f.L+pad&&a<WILD[f.t]); };
+export const wildAt=(x,z,pad=0)=>{ const a=Math.abs(z-pathZ(x)); for(let i=0;i<SITES.length;i++){ const f=SITES[i]; if(Math.abs(x-f.x)<f.L+pad&&a<(WILD[f.t]||0)) return f; } };
 const QUIET=new Set([...OPEN,'gare','fall','mount','port','fork','lake','vale','wall','yard']);
 export const busy = (x,pad=8) => near(x).some(f=>!QUIET.has(f.t)&&Math.abs(x-f.x)<(f.t==='tunnel'?f.L:f.t==='road'?0:f.w+14)+pad);
 
@@ -396,7 +396,7 @@ function crag(x, z, k, ad, A){
 export const wallO=(f,x)=>150+26*Math.sin(x*.006+f.k)+9*Math.sin(x*.019), wallK=(f,x)=>1-ss(f.L-160,f.L,Math.abs(x-f.x));
 // стена обрывается перед рекой, ущельем и дорогой: 0 у русла, 1 там, где она снова стоит
 export const wallCut=(f,x)=>{ const z=pathZ(x)+f.s*wallO(f,x); let m=1; for(const g of near(x)) if(g.t==='river'||g.t==='gorge') m=Math.min(m,ss(g.w+9,g.w+36,Math.abs(x-bed(g,z)))); else if(g.t==='road') m=Math.min(m,ss(7,20,Math.abs(x-roadX(g,z)))); return m; };
-export const siteAt=(t,x,pad=0)=>SITES.find(f=>f.t===t&&Math.abs(x-f.x)<f.L+pad);
+let siB=null, siO=null; const NOS=[]; /* места разложены по видам: ищем среди пяти, а не среди всех */ export const siteAt=(t,x,pad=0)=>{ if(siO!==SITES){ siO=SITES; siB={}; for(const f of SITES) (siB[f.t]??=[]).push(f); } const L=siB[t]||NOS; for(let i=0;i<L.length;i++) if(Math.abs(x-L[i].x)<L[i].L+pad) return L[i]; };
 // запасные пути кладбища локомотивов: сдвиг пути номер o в точке x
 export const yardOff=(f,o,x)=>o*ss(0,30+Math.abs(o)*3,f.L-Math.abs(x-f.x));
 export const tmp = {};             // биом последней точки, для которой считали высоту
