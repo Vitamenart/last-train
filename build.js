@@ -390,9 +390,9 @@ function car(o){ const b=start(), L=12.8, h=L/2, body=o.body; b.box(0,.85,0,L,.3
   bogie(b,4.1); bogie(b,-4.1); return b.unstick().geometry(VX); }
 
 export function trainParts(){ return [ {g:loco(),len:LOCO.len}, {g:tender(),len:7.6}, {g:car({body:'#2c5148',rib:'#3c6a5c',door:'#244239',tank:'#8d9099',solar:1}),len:13.5}, {g:car({body:'#7f352e',rib:'#9c4a3d',door:'#652a26',tank:CU,gear:1,last:1}),len:13.5} ]; }
-export function wheel(s){ const b=start(), R=LOCO.R; b.tubeZ(0,0,s*.82,R,.2,ST2,'cyl16').tubeZ(0,0,s*.87,R*.9,.16,RD,'cyl16').tubeZ(0,0,s*.93,R*.72,.08,'#4a1f1c','cyl16').tubeZ(0,0,s*.98,.2,.1,ST); for(let k=0;k<5;k++) b.add('box',0,0,s*.96,R*1.5,.1,.07,RD,GLOSS,0,0,k*.628); b.box(-.45,-.25,s*.97,.3,.5,.1,RD).tubeZ(LOCO.crank,0,s*1.06,.1,.22,ST,'cyl8'); return b.geometry(.14); }
+export function wheel(s){ const b=start(), R=LOCO.R; b.tubeZ(0,0,s*.82,R,.2,ST2,'cyl16').tubeZ(0,0,s*.87,R*.9,.16,RD,'cyl16').tubeZ(0,0,s*.93,R*.72,.08,'#4a1f1c','cyl16').tubeZ(0,0,s*.98,.2,.1,ST); for(let k=0;k<5;k++) b.add('box',0,0,s*.96,R*1.5,.1,.07,RD,GLOSS,0,0,k*.628); b.box(-.45,-.25,s*.97,.3,.5,.1,RD).tubeZ(LOCO.crank,0,s*1.06,.1,.22,ST,'cyl8'); return b.geometry(); /* без сдвига: колесо вращается вокруг своей оси */ }
 export function rods(s){ const L=LOCO, b=start(), a=L.wheels[0], e=L.wheels[3]; b.box((a+e)/2,-.09,s*L.sideZ,e-a,.18,.09,ST); for(const x of L.wheels) b.tubeZ(x,0,s*L.sideZ,.18,.13,ST,'cyl8'); 
-  const m=start(); m.box(L.rod/2,-.1,s*(L.sideZ+.13),L.rod,.2,.09,'#a9aeb9').tubeZ(0,0,s*(L.sideZ+.13),.2,.13,BR,'cyl8'); const p=start(); p.box(0,-.24,s*(L.sideZ+.1),.4,.5,.26,ST2).tubeX(.75,0,s*(L.sideZ+.1),.07,1.5,'#c3c8d2','cyl8'); return {side:b.geometry(.14),main:m.geometry(.14),piston:p.geometry(.14)}; }
+  const m=start(); m.box(L.rod/2,-.1,s*(L.sideZ+.13),L.rod,.2,.09,'#a9aeb9').tubeZ(0,0,s*(L.sideZ+.13),.2,.13,BR,'cyl8'); const p=start(); p.box(0,-.24,s*(L.sideZ+.1),.4,.5,.26,ST2).tubeX(.75,0,s*(L.sideZ+.1),.07,1.5,'#c3c8d2','cyl8'); return {side:b.geometry(.14),main:m.geometry(),piston:p.geometry(.14)}; }
 
 // ---------- ЗВЕРИ ----------
 export const animal=makeBeasts(Vox); export { FAUNA };
