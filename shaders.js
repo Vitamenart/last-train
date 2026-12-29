@@ -198,7 +198,7 @@ export const plantD = `varying vec4 vK; float hash3(vec3 p){ p=fract(p*vec3(.103
 export const depthF = `void main(){ gl_FragColor=vec4(1.); }`;
 export const solidV = `
 attribute vec3 color,ex; varying vec3 vW,vN,vC,vL,vM; varying float vE,vX,vS;
-void main(){ vC=color; vE=ex.x; vX=ex.y; vS=ex.z; vL=position; vM=normal; vec4 w=modelMatrix*vec4(position,1.); vN=normalize(mat3(modelMatrix)*normal); vW=w.xyz; gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*(modelMatrix[3].xyz-cameraPosition+mat3(modelMatrix)*position),1.); }`;
+void main(){ vC=color; vE=ex.x; vX=ex.y; vS=ex.z; vL=position; vM=normal; vec4 w=modelMatrix*vec4(position,1.); vN=normalize(mat3(modelMatrix)*normal); vW=w.xyz; vec3 e=modelMatrix[3].xyz-cameraPosition+mat3(modelMatrix)*position; if(dot(vN,e)>0.) e*=1.+.05/max(length(e),1.); /* изнанка на 5 см дальше: где две коробки стоят вплотную, сквозь точки они иначе спорят за одно место и мерцают */ gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*e,1.); }`;
 // МИР В ОТРАЖЕНИИ: небо с облаками, дальние холмы, ближние деревья и земля у путей. Им блестят стёкла, краска и латунь поезда
 const MIRROR=`uniform vec3 uRefG,uRefT; uniform float uRefD;
 vec3 mirrorWorld(vec3 P0,vec3 r,vec3 n,float by){ float k=1./max(length(r.xz),.12), base=uCars[1].y-2.; vec3 c=mix(mix(uFog,uTop,.35),uTop*1.08,smoothstep(0.,.34,r.y));
@@ -214,6 +214,7 @@ varying vec3 vW,vN,vC,vL,vM; varying float vE,vX,vS;
 vec3 skinA(vec3 c){ float X=vX<-.5?-vX-1.:vX; vec3 m=normalize(vM), t=abs(m.y)>.97?vec3(1.,0.,0.):normalize(cross(vec3(0.,1.,0.),m)), b=cross(m,t); vec2 u=vec2(dot(vL,t),dot(vL,b))+.01; vec2 p=floor(u/.085);
   float h=hash3(vec3(p,3.));
   if(X<.5) return c*(.94+.1*h);
+  if(X>6.5){ float r=floor(u.y/.50), o=u.x/.62+mod(r,2.)*.5, k=hash3(vec3(floor(o),r,6.)); return c*(.63+.56*k)*mix(vec3(1.),vec3(1.06,.97,.90),step(.7,k))*(1.-.45*step(fract(u.y/.50),.24))*(1.-.24*step(fract(o),.17)); } // черепица замков: крупнее, чем на домах, чтобы читалась издалека
   if(X>5.5) return c*(.90+.12*h+.10*texture2D(uNoise,(vL.xz+vL.y)*.21).r);
   if(X>4.5&&vS>5.5){ // мех: vS 6 короткий, 7 со светлыми пятнами на спине, 8 овечья шерсть клубками, 9 длинные пряди
     vec3 q=floor(vL/.045)*.045; float hq=hash3(q*37.), nz=texture2D(uNoise,q.xy*.23+q.z*.31).r;
@@ -228,7 +229,7 @@ vec3 skinA(vec3 c){ float X=vX<-.5?-vX-1.:vX; vec3 m=normalize(vM), t=abs(m.y)>.
   if(X<2.5){ float r=floor(u.y/.30), o=u.x/.38+mod(r,2.)*.5, i=floor(o); return c*(.74+.5*hash3(vec3(i,r,6.)))*(1.-.42*step(fract(u.y/.30),.26))*(1.-.22*step(fract(o),.2)); }
   if(abs(m.y)<.6) u.y-=vS; float R=X<3.5?.24:.62, Wd=X<3.5?.52:1.1, r=floor(u.y/R), o=u.x/Wd+mod(r,2.)*.5; return c*(.84+.3*hash3(vec3(floor(o),r,9.)))*(1.-.26*max(step(fract(u.y/R),X<3.5?.3:.14),step(fract(o),X<3.5?.16:.09))); }
 // издалека кирпичи и черепица меньше точки экрана: рисунок тает, иначе на стенах выходят косые полосы и рябь
-vec3 skin(vec3 c){ vec3 q=skinA(c); float X=vX<-.5?-vX-1.:vX; return X>.5&&X<4.5?mix(q,c*.92,smoothstep(45.,120.,distance(vW,uCam))*.85):q; }
+vec3 skin(vec3 c){ vec3 q=skinA(c); float X=vX<-.5?-vX-1.:vX; if(X>6.5) return mix(q,c*.92,smoothstep(110.,260.,distance(vW,uCam))*.85); return X>.5&&X<4.5?mix(q,c*.92,smoothstep(45.,120.,distance(vW,uCam))*.85):q; }
 void main(){
 #ifdef FADE
   if(vX>-.5) dotFade(vW);

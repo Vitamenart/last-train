@@ -11,11 +11,12 @@ import { streetShapes, streets, railLight, crossLight, gateBox } from './street.
 const M=new THREE.Matrix4(), Q=new THREE.Quaternion(), E=new THREE.Euler(), P=new THREE.Vector3(), S=new THREE.Vector3(), C=new THREE.Color(), V=new THREE.Vector3(), N3=new THREE.Matrix3();
 const geo = {}, RUST=new THREE.Color('#7a4a34');
 const flat = g => { const n=g.index?g.toNonIndexed():g; n.computeVertexNormals(); return n; };
+export { geo, flat };
 geo.rock = (()=>{ const g=flat(new THREE.IcosahedronGeometry(1,1)), p=g.attributes.position; for(let i=0;i<p.count;i++){ const x=p.getX(i),y=p.getY(i),z=p.getZ(i), k=.86+.2*Math.sin(x*5+y*3)+.13*Math.sin(z*7-x*2); p.setXYZ(i,x*k,y*k,z*k); } g.computeVertexNormals(); return g; })();
 geo.box = flat(new THREE.BoxGeometry(1,1,1));
 for (const n of [6,8,12,16]) geo['cyl'+n]=flat(new THREE.CylinderGeometry(1,1,1,n));
 geo.cone = flat(new THREE.CylinderGeometry(.62,1,1,8)); geo.tip = flat(new THREE.CylinderGeometry(.02,1,1,8));
-geo.ball = flat(new THREE.SphereGeometry(1,10,7)); geo.dome = flat(new THREE.SphereGeometry(1,12,5,0,6.2832,0,1.5708));
+geo.ring = flat(new THREE.TorusGeometry(1,.13,4,14)); geo.ball = flat(new THREE.SphereGeometry(1,10,7)); geo.dome = flat(new THREE.SphereGeometry(1,12,5,0,6.2832,0,1.5708));
 { const s=new THREE.Shape(); s.moveTo(-.5,0); s.lineTo(.5,0); s.lineTo(0,1); const g=new THREE.ExtrudeGeometry(s,{depth:1,bevelEnabled:false}); g.translate(0,0,-.5); geo.roof=flat(g); }
 addShapes(THREE,geo,flat); streetShapes(THREE,geo,flat); stationShapes(THREE,geo,flat);
 
@@ -73,6 +74,15 @@ Object.assign(HOMES,{
   hay(b,r){ for(let i=0;i<4;i++) b.add('dome',(r()-.5)*7,0,(r()-.5)*7,1.2,1.5+r()*.6,1.2,'#cda44c'); },
   ruin(b){ b.box(0,-1,0,4.8,1.6,4,'#6b6460').box(-1.2,.5,0,1.2,5,1.2,'#8f4a3b').box(2.2,.5,0,.4,1.6,4,'#7a5a4a').box(.6,.5,1.8,3,1,.4,'#7a5a4a'); },
   icehut(b,r){ const W=['#8a6248','#5f7f86'][r()*2|0]; b.dead=1; b.rust=.15; for(const s of [-1,1]) b.box(0,0,s*.8,3,.16,.14,'#4a3a3c'); b.mat(1).box(0,.16,0,2.5,1.9,2,W).mat(0); for(const s of [-1,1]) b.add('box',0,2.3,s*.56,2.9,.1,1.35,'#6d7391',0,0,s*.5).add('box',0,2.39,s*.58,2.8,.12,1.3,'#eef2fa',0,0,s*.5); b.box(1.27,.3,.3,.06,1.5,.7,'#3c2f38').box(1.27,1.1,-.5,.06,.5,.5,'#2b2f45').add('cyl8',-.7,2.8,.4,.11,1,.11,'#4a4e57'); b.add('disc',3,.03,0,.5,.5,.5,'#20344a',0,0,0,1.5708).add('cyl12',3,.0,0,.62,.08,.62,'#e6edf7'); b.add('cyl6',2.5,.5,.9,.03,1.1,.03,'#6f5344',0,0,0,-.8).box(2.2,0,1.1,.5,.45,.5,'#7a5a48'); b.rust=0; },
+  // скамейка со спинкой: рядом корзина или термос с пледом
+  bench(b,r){ const c=['#9a6a42','#5f8a6a','#b0574a'][r()*3|0]; for(const z of [-.27,0,.27]) b.box(0,.56,z,2.6,.09,.22,c); for(const y of [.86,1.14]) b.add('box',0,y,-.44-(y-.86)*.25,2.6,.2,.08,c,0,-.2); for(const x of [-1,1]) b.box(x,-.6,.24,.13,1.17,.13,'#3a3640').add('box',x,.35,-.42,.13,1.9,.13,'#3a3640',0,-.12);
+    if(r()<.5) b.box(.7,.65,0,.62,.3,.42,'#c99a5a').box(.7,.95,0,.66,.05,.46,'#e8dcc4').add('box',.7,1.1,0,.06,.3,.4,'#a87a42'); else b.box(-.6,.65,.02,.9,.08,.62,'#d8604a').box(-.6,.66,.02,.2,.085,.63,'#f0e2c4').add('cyl8',.35,.84,0,.09,.38,.09,'#4c7a8c'); },
+  // велосипед прислонён к деревянной ограде, на багажнике корзина
+  bike(b,r){ const c=['#c8463c','#3f86a0','#e0a83a','#5f8a56'][r()*4|0], T='#2a2730', Z=.42, L=-.13, rod=(x,y,X,Y,q,col)=>{ const l=Math.hypot(X-x,Y-y); b.add('box',(x+X)/2,(y+Y)/2,Z-((y+Y)/2)*.13,l,q,q,col,0,0,0,Math.atan2(Y-y,X-x)); };
+    b.mat(PLANK); for(const x of [-1.9,0,1.9]) b.box(x,-.7,0,.18,2,.18,'#8a6a4c'); for(const y of [.45,.95]) b.box(0,y,.02,4.4,.16,.09,'#a5805a'); b.mat(0);
+    for(const x of [-.72,.72]) b.add('ring',x,.46,Z-.06,.44,.44,.44,T,0,L).add('box',x,.46,Z-.06,.84,.03,.03,'#b8bcc0',0,L).add('box',x,.46,Z-.06,.03,.84,.03,'#b8bcc0',0,L);
+    rod(-.72,.46,-.1,.42,.07,c); rod(-.72,.46,-.32,1.05,.06,c); rod(-.1,.42,-.36,1.2,.08,c); rod(-.1,.42,.5,1.05,.08,c); rod(-.32,1.05,.5,1.12,.08,c); rod(.72,.46,.44,1.36,.07,c);
+    b.box(-.4,1.2,Z-.16,.36,.1,.2,T).box(.4,1.34,Z-.17,.09,.08,.72,T).box(-.86,.95,Z-.12,.56,.05,.3,T).box(-.86,1,Z-.12,.5,.3,.4,'#c99a5a').add('ball',-.8,1.3,Z-.12,.14,.12,.12,'#f0d060').add('ball',-.98,1.3,Z-.1,.12,.1,.1,'#e8788a'); },
   boat(b){ b.add('box',0,.5,0,4.6,.9,1.7,'#4c7a8c',0,.35).add('box',0,.98,0,4.2,.15,1.3,'#b98656',0,.35).box(-.4,1,.1,1.2,1,1,'#e0d6c4'); } });
 // порт, ветряки, маяк
 Object.assign(HOMES,{
@@ -141,7 +151,7 @@ export function homesFor(ci,CH){ if(hcache.has(ci)) return hcache.get(ci); const
   // ветряки стоят рядами
   if(!city&&!town&&K.hill<.3&&(K.kind==='nl'||K.kind==='fach'||K.kind==='yurt')&&r()<.65) for(let i=0;i<2;i++) put(x0+15+i*30,pathZ(x0+15+i*30)+(ci%2?1:-1)*(58+r()*50),'turbine',5,{light:0});
   // находки у путей и подальше
-  if(x0+CH>120&&x0<END-60){ const L=city||town?['wreck','wreck','wreck','sign','halt','tank']:['wreck','wreck','boulder','boulder','ruin','sign','tank','camp','hay','boat','halt']; for(let i=0,n=2+(r()*3|0);i<n;i++){ const k=L[r()*L.length|0], x=x0+r()*CH; if(town) continue; const q=put(x,pathZ(x)+(r()<.5?-1:1)*(k==='sign'?9+r()*5:10+r()*r()*60),k,k==='boulder'?4.5:4,{light:k==='camp'?.9:0}); if(q&&k==='wreck') out.pop(); }
+  if(x0+CH>120&&x0<END-60){ const L=city||town?['wreck','wreck','wreck','sign','halt','tank']:['wreck','wreck','boulder','boulder','ruin','sign','tank','camp','hay','boat','halt']; for(let i=0,n=2+(r()*3|0);i<n;i++){ const k0=L[r()*L.length|0], k=k0==='boat'?['bench','bike','hay'][((ci+i)%3+3)%3]:k0, x=x0+r()*CH; if(town) continue; const sd=r()<.5?-1:1, q=put(x,pathZ(x)+sd*(k==='sign'?9+r()*5:10+r()*r()*60),k,k==='boulder'?4.5:4,{light:k==='camp'?.9:0,...(k==='bench'||k==='bike'?{ry:sd<0?0:Math.PI}:{})}); /* скамейка и велосипед лицом к поезду */ if(q&&k==='wreck') out.pop(); }
     if(!city&&!town&&K.hill>.2&&r()<.42){ const x=x0+r()*CH; put(x,pathZ(x)+(r()<.5?-1:1)*(19+r()*60),'crag',8,{light:0}); } }
   // в реке лежит лодка
   for(const f of near(x0+30)){
