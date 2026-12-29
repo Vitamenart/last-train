@@ -282,7 +282,7 @@ void main(){ float r=length(vU); if(r>1.) discard; float w=vS*6.28+vA*(vS-.5)*2.
   vec2 g=vec2(nz(q+vec2(.09,0.))-n,nz(q+vec2(0.,.09))-n)*M*3.6; vec3 N=normalize(vR*(vU.x-g.x)+vUp*(vU.y-g.y)+vF*sqrt(1.-r*r)*.72); float k=clamp(.47+.46*dot(N,normalize(uSun+vec3(0.,.55,0.)))+(n-.5)*.4,0.,1.); k=floor(k*9.+(by-.5)*.9+.5)/9.;
   vec3 c=mix(vec3(.55,.52,.68),vec3(.98,.97,1.),k)*mix(.74,1.,smoothstep(0.,.25,vA));
   vec3 L=mix(uGnd,uSky,.4+.6*k)*(1.+.45*uOver*(1.-uNight*.4))+uSunCol*k*min(1.,cloudShade(vW)+.25), o=c*L+c*warm(vW,N,0.)*.7; o=mix(o,c*mix(uTop*1.15,uSunCol*1.2,k),uDream*.55); o+=uLumC*pow(max(dot(normalize(vW-uCam),uLum),0.),8.)*uLumI*(1.-d*.6)*.5; o=fogged(o,vW); gl_FragColor=vec4(o,(al)*gMist); }`;
-// вода: базовый уровень биома + потоп, который идёт следом за поездом
+// вода: базовый уровень биома и подъём воды
 const SWELL=`
 uniform float uGust; // волны океана: высота и наклон в точке
 vec3 swell(vec2 p){ float t=uTime, a=dot(p,vec2(.24,.33))+t*1.05, b=dot(p,vec2(-.19,.43))+t*1.3+1.7, c=dot(p,vec2(.58,-.27))+t*1.75; return vec3(sin(a)*.5+sin(b)*.32+sin(c)*.18, cos(a)*.5*vec2(.24,.33)+cos(b)*.32*vec2(-.19,.43)+cos(c)*.18*vec2(.58,-.27)); }
