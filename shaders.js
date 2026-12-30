@@ -532,3 +532,14 @@ export const seaF = COMMON+`uniform vec4 uCs,uCe; varying vec3 vW,vN; varying fl
 // ФЛАЖКИ на верёвке: треплются на ветру
 export const flagV = `attribute vec4 fd; attribute vec2 fu; uniform float uTime,uGust; varying vec3 vW,vC,vN; void main(){ float s=fd.w*6.283, w=sin(uTime*(4.+fd.w*2.)+s+position.x*.4), l=fu.y*(.35+.4*min(uGust,2.))*(.6+.4*w); vec3 a=vec3(fd.x,0.,fd.y), b=normalize(vec3(-fd.y,0.,fd.x)); vec3 p=position+a*(fu.x*.25)+b*l*.52+vec3(0.,-fu.y*.5*(1.-.45*min(l*l*2.,.8)),0.); p+=b*.06*sin(uTime*7.+fu.x*3.+s)*fu.y; vN=normalize(b+vec3(0.,.5,0.)+a*w*.4); int k=int(fd.z+.5); vC=k==0?vec3(.31,.52,.78):k==1?vec3(.95,.94,.90):k==2?vec3(.85,.28,.24):k==3?vec3(.31,.60,.35):vec3(.91,.75,.29); vW=p; gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*(p-cameraPosition),1.); }`;
 export const flagF = COMMON+`varying vec3 vW,vC,vN; void main(){ if(vW.y<uClipY) discard; vec3 n=normalize(vN); if(!gl_FrontFacing) n.xz=-n.xz; gl_FragColor=vec4(fogged(shade(vC,n,vW,0.),vW),.12); }`;
+
+// линза tilt-shift: полоса вдоль поезда резкая, дальше картинка размывается и собирается из точек. uTs: точка на оси (0..1), угол, полуширина; uTk: сила
+export const tiltV = `varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }`;
+export const tiltF = `uniform sampler2D tC; uniform vec2 uPx; uniform vec4 uTs; uniform float uTk,uAsp; varying vec2 v;
+float by(vec2 p){ p=mod(floor(p),4.); vec2 a=mod(p,2.), b=floor(p/2.); float A=a.x<.5?(a.y<.5?0.:3.):(a.y<.5?2.:1.), B=b.x<.5?(b.y<.5?0.:3.):(b.y<.5?2.:1.); return (A*4.+B+.5)/16.; }
+void main(){ vec2 px=floor(v/uPx), t=(px+.5)*uPx, d=(t-uTs.xy)*vec2(uAsp,1.); vec4 s=texture2D(tC,t); float o=by(px);
+  float q=abs(d.y*cos(uTs.z)-d.x*sin(uTs.z)), b=smoothstep(uTs.w,uTs.w+.40,q)*(.35+.65*uTk);
+  float lv=floor(b*6.+o); if(lv<.5){ gl_FragColor=s; return; } /* граница резкости рассыпана на точки */
+  float R=lv/6.*(4.+12.*uTk)/560./uPx.y; vec3 c=vec3(0.); float W=0.;
+  for(int i=0;i<28;i++){ float k=float(i)+.5; vec3 e=texture2D(tC,clamp(t+vec2(cos(k*2.39996),sin(k*2.39996))*sqrt(k/28.)*R*uPx,uPx*.5,1.-uPx*.5)).rgb; float l=dot(e,vec3(.3,.59,.11)), w=1.+5.*l*l*l*l; c+=e*w; W+=w; } c/=W; /* светлое расплывается кружком, как в настоящем объективе */
+  float g=dot(c,vec3(.3,.59,.11)); c=mix(vec3(g),c,1.+.18*b); float N=mix(20.,9.,b); gl_FragColor=vec4(floor(clamp(c,0.,1.)*N+o)/N,1.); }`;
