@@ -377,7 +377,7 @@ $('rooms').onclick=e=>{ const b=e.target.closest('button'); if(!b||!walk) return
 const zoom=k=>{ if(vw===3) eye.h=clamp(eye.h*k,30,170); else if(vw===1) st.dist=clamp(st.dist*k,20,170); };
 function turn2(a,b){ eye.yaw+=a; if(vw>3) eye.yaw=clamp(eye.yaw,-3.1,3.1); eye.pitch=vw===3?clamp(eye.pitch+b,-.8,0):clamp(eye.pitch+b,-1.1,1.1); }
 // СТРЕЛКИ крутят камеру во всех видах и в вагоне. Скорость плавно набирается и плавно гаснет (около секунды), у края наклона поворот сам замедляется
-const arrows=new Set(), glide={x:{v:0,a:0},y:{v:0,a:0}}, GLIDE={w:4.2,yaw:.6,pitch:.32};
+const arrows=new Set(), glide={x:{v:0,a:0},y:{v:0,a:0}}, GLIDE={w:4.2,yaw:.3,pitch:.16};
 function ease(q,to,dt){ const w=GLIDE.w, d=q.v-to, j=(q.a+w*d)*dt, e=Math.exp(-w*dt); q.a=(q.a-w*j)*e; q.v=to+(d+j)*e; if(!to&&Math.abs(q.v)<.0008&&Math.abs(q.a)<.004) q.v=q.a=0; return q.v; }
 const brake=(v,x,lo,hi)=>v*clamp((v>0?hi-x:x-lo)/.22);
 function glideCam(dt){ const k=c=>arrows.has('Arrow'+c)?1:0, x=ease(glide.x,k('Right')-k('Left'),dt)*GLIDE.yaw*dt, y=ease(glide.y,k('Up')-k('Down'),dt)*GLIDE.pitch*dt; if(!x&&!y) return;
