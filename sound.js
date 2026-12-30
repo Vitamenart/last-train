@@ -84,7 +84,7 @@ export const PLACES = {
  'Нидерланды':P(['lark','finch','robin'],[['creak',38,'a',.7],['frog',30,'e',.6]],'curlew',{frogs:.6}),
  'Рур':P(['robin','tit'],[['metal',26,'a',.9],['crow',50,'d',.6],['drip',30,'a',.5]],'swift'),
  'Альпы':P(['finch','cuckoo','robin'],[['cowbell',24,'d',.8],['owl',34,'n',.8],['wolf',130,'n',1]],'swift'),
- 'Альпийский перевал':P(['finch'],[['cowbell',46,'d',.4],['eagle',60,'d',.8],['wolf',110,'n',1],['rocks',55,'a',.7]],'swift'),
+ 'Альпийский перевал':P(['finch'],[['cowbell',46,'d',.4],['wolf',110,'n',1],['rocks',55,'a',.7]],'swift'),
  'Германия':P(['robin','finch','cuckoo','tit'],[['knock',44,'d',.6],['owl',30,'n',.9],['creak',60,'a',.4],['wolf',130,'n',1]],'curlew',{hop:.35}),
  'Польша':P(['cuckoo','robin','finch','tit'],[['knock',46,'d',.7],['stag',60,'e',.8],['owl',28,'n',.9],['wolf',130,'n',1]],'plover'),
  'Трансильвания':P([],[],'bat'),
@@ -99,18 +99,19 @@ export const PLACES = {
  'Западная Сибирь':P(['tit'],[['ice',34,'a',.8],['wolf',110,'n',1],['knock',50,'d',.6],['raven',48,'d',.7]],'swift'),
  'Озёрный край':P(['cuckoo','robin'],[['loon',30,'e',.9],['loon',42,'n',.9],['frog',30,'e',.6],['wolf',130,'n',1]],'curlew',{frogs:.7}),
  'Астана':P(['lark'],[['glass',28,'a',.7],['metal',38,'a',.6]],'swift',{hop:.5}),
- 'Казахстан':P(['lark','lark'],[['eagle',70,'d',.8],['wolf',110,'n',1]],'plover',{hop:1}),
+ 'Казахстан':P(['lark','lark'],[['wolf',110,'n',1]],'plover',{hop:1}),
  'Озеро Балхаш':P(['lark'],[['creak',34,'a',.7],['metal',46,'a',.5]],'gull',{hop:.4,frogs:.4}),
- 'Чарынский каньон':P(['chough'],[['rocks',30,'a',.9],['eagle',60,'d',.9],['owl',50,'n',.6]],'swift'),
- 'Предгорья Алматы':P(['cuckoo','lark','robin'],[['eagle',70,'d',.7]],'swift',{hop:.8}),
- 'Тянь-Шань':P(['finch','cuckoo'],[['rocks',44,'a',.8],['eagle',50,'d',.9],['wolf',110,'n',1]],'swift'),
+ 'Чарынский каньон':P(['chough'],[['rocks',30,'a',.9],['owl',50,'n',.6]],'swift'),
+ 'Предгорья Алматы':P(['cuckoo','lark','robin'],[],'swift',{hop:.8}),
+ 'Тянь-Шань':P(['finch','cuckoo'],[['rocks',44,'a',.8],['wolf',110,'n',1]],'swift'),
  'Турфан':P(['finch'],[['chime',60,'a',.4],['creak',50,'a',.5]],'swift',{hop:.9}),
  'Китай, пустыня':P([],[['rocks',44,'a',.7],['raven',60,'d',.5],['wolf',90,'n',.5]],'swift',{dune:.4}),
  'Дюны Дуньхуана':P([],[['chime',40,'a',.6]],'',{dune:1}),
  'Солёные озёра Цинхая':P([],[['ice',36,'a',.7],['curlew',70,'d',.6]],'curlew'),
  'Бамбуковый лес':P(['robin','cuckoo','finch'],[['clack',13,'a',1],['drip',26,'a',.6],['chime',60,'a',.4],['frog',26,'e',.6]],'plover',{frogs:.4,hop:.3}),
  'Тибет':P(['chough'],[['chime',20,'a',1],['horn',55,'e',.8],['horn',80,'d',.5]],'swift'),
- 'Гималаи':P([],[['ice',40,'a',.8],['rocks',38,'a',.9],['chime',50,'a',.6],['eagle',70,'d',.7]],'swift') };
+ 'Гималаи':P([],[['ice',40,'a',.8],['rocks',38,'a',.9],['chime',50,'a',.6]],'swift') };
+/* новые края звучат как похожие на них старые */ for(const [n,o] of [['Пекин', 'Астана'], ['Долина Ганга', 'Бамбуковый лес'], ['Раджастхан', 'Турфан'], ['Пенджаб', 'Поля Беларуси'], ['Хайберский проход', 'Чарынский каньон'], ['Гиндукуш', 'Гималаи'], ['Герат', 'Турфан'], ['Пустыня Лут', 'Дюны Дуньхуана'], ['Иранское нагорье', 'Предгорья Алматы'], ['Озеро Ван', 'Озеро Балхаш'], ['Керала', 'Бамбуковый лес'], ['Шри-Ланка', 'Бамбуковый лес'], ['Индийский океан', 'Озеро Балхаш'], ['Петра', 'Чарынский каньон'], ['Египет', 'Турфан'], ['Греция', 'Озеро Балхаш'], ['Каппадокия', 'Турфан'], ['Стамбул', 'Озеро Балхаш'], ['Долина роз', 'Альпы'], ['Сербия', 'Германия'], ['Венеция', 'Озеро Балхаш'], ['Италия', 'Предгорья Алматы'], ['Прованс', 'Поля Беларуси'], ['Париж', 'Рур'], ['Бельгия', 'Нидерланды'], ['Голландия', 'Нидерланды']]) PLACES[n]=PLACES[o];
 const FORM = [['A',4,0,0],['A',8,1,1],['A',8,1,1],['B',8,1,1],['A',8,1,1],['A',4,0,0],['B',8,1,1],['A',8,1,1],['A',4,0,0]];
 
 // ---------- инструменты синтеза: считают звук в массив ----------
@@ -137,6 +138,8 @@ const BANK={
   // поезд
   click:()=>{ const k=rnd(.94,1.06); return peak(modes(.3,[[74*k,1.1,24],[212*k,.5,34],[405*k,.34,46],[930*k,.13,70],[1610*k,.06,90]],.45,1700)); },
   chuff:()=>{ const b1=biquad('bp',rnd(300,380),.8), b2=biquad('bp',rnd(900,1200),.7), lo=biquad('lp',130); return peak(map(.42,t=>{ const e=Math.min(1,t/.018)*Math.exp(-t*10.5), w=white(); return (b1(w)*1.3+b2(w)*.45+lo(w)*2)*e; })); },
+  // ровная середина гудка по кругу: все частоты и дрожь укладываются в 2 с целое число раз, шум сшит внахлёст, поэтому стыка не слышно
+  whistleHold:()=>{ const D=2, F=[349,440,523.5,659.5], n=biquad('bp',1500,.6), N=D*SR, x=SR>>2, ns=new Float32Array(N+x), a=arr(D), ph=F.map(()=>0); for(let i=0;i<N+x;i++) ns[i]=n(white()); for(let i=0;i<N;i++){ const t=i/SR, k=Math.min(1,i/x); let y=(ns[i]*Math.sqrt(k)+(i<x?ns[N+i]*Math.sqrt(1-k):0))*.5; F.forEach((f,j)=>{ const p=TAU*f*t-.0035*f/5.5*Math.cos(TAU*5.5*t); y+=(Math.sin(p)+.28*Math.sin(2*p)+.1*Math.sin(3*p))*[.8,.7,.8,.5][j]; }); a[i]=y; } return peak(a); },
   whistle:(d=1.5)=>{ const F=[349.2,440,523.3,659.3], ph=F.map(()=>0), n=biquad('bp',1500,.6); return peak(map(d+.5,t=>{ const e=Math.min(1,t/.09)*(t>d?Math.max(0,1-(t-d)/.5)**2:1), bend=1-.05*Math.exp(-t*9)-(t>d?(t-d)*.09:0), vib=1+.0035*Math.sin(TAU*5.3*t); let y=n(white())*.5; F.forEach((f,i)=>{ ph[i]+=TAU*f*bend*vib/SR; y+=(Math.sin(ph[i])+.28*Math.sin(2*ph[i])+.1*Math.sin(3*ph[i]))*[.8,.7,.8,.5][i]; }); return y*e; })); },
   // стая срывается с места: много быстрых взмахов вразнобой
   snowhit:()=>{ const l=biquad('lp',900,.6), h=biquad('lp',2600,.5); return peak(map(1.5,t=>l(white())*Math.exp(-t*7)*Math.min(1,t/.012)*2.2+h(white())*Math.exp(-t*2.6)*Math.min(1,t/.08)*.5)); }, // поезд пробивает занос: глухой удар и шорох снега
@@ -152,10 +155,16 @@ const BANK={
   robin:()=>{ const s=[]; let t=0; for(let i=0;i<9+rnd(6)|0;i++){ const f=rnd(2500,5200), l=rnd(.05,.2); Math.random()<.3?s.push([t,l+.1,f,f*rnd(.9,1.1),.7,.07,rnd(24,38)]):s.push([t,l,f,f*rnd(.72,1.35),rnd(.5,1)]); t+=l+rnd(.02,.12); } return peak(sing(3.2,s)); },
   cuckoo:()=>{ const s=[]; for(let i=0;i<3+rnd(2)|0;i++) s.push([i*1.25,.2,668,655,1],[i*1.25+.42,.32,528,520,.9]); return peak(sing(5.4,s,[1,.06])); },
   lark:()=>{ const s=[]; let t=0; while(t<4.4){ const f=rnd(3000,5400), n=2+rnd(5)|0, l=rnd(.04,.09); for(let i=0;i<n;i++){ s.push([t,l,f,f*rnd(.8,1.2),rnd(.4,.9)]); t+=l*1.25; } } return peak(sing(5,s)); },
-  gull:()=>{ const s=[], n=2+rnd(4)|0; let t=0; for(let i=0;i<n;i++){ const f=rnd(760,900), l=.4-i*.04; s.push([t,l*.35,f,f*1.5,.9],[t+l*.33,l*.75,f*1.5,f*1.02,1,.012,30]); t+=l+rnd(.06,.16); } const lp=biquad('lp',2300); return peak(sing(2.8,s,[1,.42,.16,.05],.03).map(lp)); },
+  // чайка. Голос носовой: много гармоник, а громче всего те, что попали в резонанс клюва, он открывается и закрывается: «кьяу». Три вида крика: протяжный зов с быстрой серией, пара «киий-яу», низкое «га-га-га»
+  gull:()=>{ const s=[], K=rnd(.94,1.08), kind=Math.random(); let t=.02; const add=(l,f0,f1,f2,v,o=1)=>{ s.push([t,l,f0*K,f1*K,f2*K,v,o]); t+=l; };
+    if(kind<.5){ for(let i=0,n=1+rnd(2)|0;i<n;i++){ add(rnd(.5,.72),640,1180,880,.85); t+=.09; } for(let i=0,n=4+rnd(4)|0;i<n;i++){ add(.2+.012*i,820-i*12,1290-i*28,860-i*14,1-i*.085); t+=.075+i*.008; } }
+    else if(kind<.82) for(let i=0,n=2+rnd(2)|0;i<n;i++){ add(rnd(.38,.5),760,1340,720,1-i*.12,1.15); t+=rnd(.12,.24); }
+    else for(let i=0,n=3+rnd(3)|0;i<n;i++){ add(.095,470,620,480,.8-i*.05,.75); t+=.075; }
+    const a=arr(t+.25), B=(f,c,w)=>Math.exp(-(((f-c)/w)**2)); for(const [t0,l,f0,f1,f2,v,o] of s){ const s0=t0*SR|0, n=l*SR|0, wob=rnd(5,8); let p=Math.random(), r=0; for(let i=0;i<n;i++){ const q=i/n, u=i/SR, up=Math.min(1,q/.22), dn=Math.max(0,(q-.42)/.58), f=(f0+(f1-f0)*Math.sin(up*Math.PI/2)-(f1-f2)*dn*dn*(3-2*dn))*(1+.006*Math.sin(TAU*wob*u)); p+=f/SR; r+=(white()-r)*.02; const op=Math.sin(Math.PI*Math.min(1,q*1.25)**.8), F=(1350+1450*op)*o; let y=0; for(let h=1;h<=9;h++){ const g=h*f; if(g>8500) break; y+=Math.sin(TAU*p*h)*(.10/h+B(g,F,620)+.42*B(g,F*1.9,900)+.22*B(g,1050,420)); }
+      const e=Math.min(1,u/.022)*Math.min(1,(l-u)/(.10*Math.min(1,l*3)))*(1-.35*q); a[s0+i]+=(y*(1+2.2*r)+white()*.05*op)*e*v; } }
+    const lp=biquad('lp',5200), D=.071*SR|0, O=a.map(lp); for(let i=D;i<a.length;i++) O[i]+=O[i-D]*.10; /* лёгкий отзвук над водой */ return peak(O); },
   crow:()=>{ const s=[]; for(let i=0;i<2+rnd(2)|0;i++) s.push([i*.55,.34,rnd(500,540),430,1,.02,40]); const f=biquad('bp',1250,.6); return peak(sing(2.1,s,[.6,.8,1,.8,.6,.4,.3],.7,.5).map(f)); },
   owl:()=>peak(sing(3.4,[[0,.4,372,362,.8],[.95,.18,362,366,.6,.01,9],[1.22,.18,366,370,.7,.01,9],[1.5,1.1,376,350,1,.012,7]],[1,.12,.04],.04)),
-  eagle:()=>peak(sing(1.7,[[0,.16,2300,3000,.6],[.14,1.2,3000,2050,1,.018,17]],[1,.35,.12],.15)),
   // голоса зверей: связки (толчки воздуха) и рот (резонансы), который открывается и закрывается
   cow:()=>{ const D=rnd(1.6,2.4), A=rnd(98,122); return throat(D,t=>A*(1+.32*Math.sin(Math.PI*Math.min(1,t/D*1.15))**.8)*(1+.01*Math.sin(TAU*5*t)),[[230,4,1],[600,5,.12]],[[330,3,1],[620,4,.75],[1900,5,.12]],t=>clamp((t-.22)/.35)*(1-clamp((t-D+.45)/.4)),t=>env(t,D,.12,.45),.1,.1); },
   sheep:()=>{ const D=rnd(.7,1.1), A=rnd(300,390); return throat(D,t=>A*(1-.12*t/D)*(1+.05*Math.sin(TAU*7.5*t)),[[700,4,1],[1500,5,.8],[2700,5,.5]],[[820,4,1],[1750,5,.9],[2800,5,.5]],t=>t/D,t=>env(t,D,.05,.2)*(1-.45*(.5+.5*Math.sin(TAU*7.5*t))),.22,.15); },
@@ -309,15 +318,15 @@ export function createSound(opt={}){
     const url=URL.createObjectURL(new Blob([v],{type:'audio/wav'})), a=new Audio(url), both=[a.play(),route()]; try{ await Promise.all(both); await wait(1.7); return `проигрыватель, ${a.currentTime.toFixed(1)} с, громкость ${a.volume}${a.muted?', заглушен':''}`; } finally{ URL.revokeObjectURL(url); } }
 
   // ---------- поезд ----------
-  let beat=0, dist=0, ahead=0, bellT=0, stood=true, wasTun=false, warned=0, honkT=0;
+  let beat=0, dist=0, ahead=0, bellT=0, stood=true, wasTun=false, warned=0, blow=null;
   function trainTick(s,now){ const v=s.v, k=clamp(v/14), fast=clamp((v-14)/46), near=clamp(1.25-(s.cam??70)/210,.45,1.1);
     set(L.rumble.g,MIX.rumble*near*(.55*k+.5*fast)*(s.tunnel?1.5:1)); set(L.rumble.f,110+90*k+130*fast); set(L.roll.g,MIX.roll*near*(.45*k**1.5+.6*fast)); set(L.roll.f,300+260*k+520*fast); set(L.hollow.g,s.bridge?1.1*k*near:0,.12); set(L.steam.g,MIX.steam*near*(v<1?.42:.12)); set(BUS.tun.gain,s.tunnel?.8:.05,.2);
     // стук по стыкам: чух-чух, чух-чух, пауза около секунды, и снова. beat считает круги, BEAT это место каждого удара в круге.
     // Быстрее поезд, чаще круги, но не в прямой пропорции: иначе на полном ходу удары слились бы в дробь
     const end=now+.13; if(ahead<now||ahead>end+.2) ahead=now; const dt=end-ahead; if(dt<=0) return; const rate=v/(RAIL*Math.max(1,v/24)**.6), b2=beat+rate*dt;
-    if(v>.4) for(const [i,p] of BEAT.entries()){ const n=Math.floor(b2-p); if(n>Math.floor(beat-p)){ const t=ahead+(n+p-beat)/rate, g=near*(.5+.5*k)*(1-.3*fast)*[1,.72,.88,.62][i]*rnd(.93,1.05), low=s.bridge?.86:1; play(buf('click','',5),{bus:BUS.train,t,g:MIX.click*.95*g*(s.bridge?1.15:1),r:rnd(.97,1.03)*(i%2?1.07:1)*low,p:.12-i*.08}); play(buf('chuff','',5),{bus:BUS.train,t,g:MIX.chuff*.8*g,p:.12-i*.08,r:rnd(.96,1.04)*(i%2?1.14:1)*low}); } }
+    if(v>.4) for(const [i,p] of BEAT.entries()){ const n=Math.floor(b2-p); if(n>Math.floor(beat-p)){ const t=ahead+(n+p-beat)/rate, g=near*(.5+.5*k)*(1-.3*fast)*[1,.72,.88,.62][i]*rnd(.93,1.05), low=s.bridge?.86:1; play(buf('click','',5),{bus:BUS.train,t,g:MIX.click*.78*g*(s.bridge?1.15:1),r:rnd(.97,1.03)*(i%2?1.07:1)*low,p:.12-i*.08}); play(buf('chuff','',5),{bus:BUS.train,t,g:MIX.chuff*.9*g,p:.12-i*.08,r:rnd(.96,1.04)*(i%2?1.14:1)*low}); } }
     // ровное пыхтение самого паровоза остаётся, но тихо и глухо, под стуком колёс
-    const d2=dist+v*dt; for(let n=Math.floor(dist/2.64)+1;n*2.64<=d2&&v>.2;n++) play(buf('chuff','',5),{bus:BUS.train,t:ahead+(n*2.64-dist)/v,g:MIX.chuff*.26*near*(v<9?1.3:Math.max(.4,1-(v-9)/22))*[1,.72,.86,.68][n&3],p:.3,r:rnd(.86,.94),lp:620}); dist=d2; if(dist>1e5) dist-=2.64*36000;
+    const d2=dist+v*dt; for(let n=Math.floor(dist/2.64)+1;n*2.64<=d2&&v>.2;n++) play(buf('chuff','',5),{bus:BUS.train,t:ahead+(n*2.64-dist)/v,g:MIX.chuff*.35*near*(v<9?1.3:Math.max(.4,1-(v-9)/22))*[1,.72,.86,.68][n&3],p:.3,r:rnd(.86,.94),lp:620}); dist=d2; if(dist>1e5) dist-=2.64*36000;
     beat=b2; ahead=end; if(beat>1e5) beat-=1e5;
     // пар при остановке. Сам поезд не гудит никогда: гудок только по нажатию игрока
     if(v<.3&&!stood){ stood=true; play(buf('hiss'),{bus:BUS.train,g:.3*near,p:.3,rev:.15}); } else if(v>1) stood=false;
@@ -328,13 +337,16 @@ export function createSound(opt={}){
   const flutter=(g=1)=>{ if(ready) play(buf('flutter','',3),{bus:BUS.air,g:.13*g,p:rnd(-.3,.3),lp:2600,rev:.12}); }, moan=(g=1)=>{ if(ready) play(buf('moan','',3),{bus:BUS.air,g:.10*g,p:rnd(-.8,.8),r:rnd(.85,1.15),rev:.8}); };
   // кабина: щелчки рычагов, лязг дверцы топки, выпуск пара
   const clank=k=>{ if(!ready) return; const [r,g]={lever:[1.7,.22],brake:[1.15,.34],door:[.8,.5],switch:[2.6,.13]}[k], t=ctx.currentTime+.01; play(buf('click','',5),{bus:BUS.train,t,g,r:r*rnd(.95,1.05),rev:.08}); if(k!=='switch') play(buf('click','',5),{bus:BUS.train,t:t+(k==='door'?.42:.11),g:g*.6,r:r*1.25,rev:.08}); }, steam=()=>{ if(ready) play(buf('hiss'),{bus:BUS.train,g:.34,p:.2,rev:.15}); };
-  function honk(kind='go'){ if(!ready) return; const now=ctx.currentTime; if(now-honkT<2.4&&honkT) return; honkT=now; let t=now+.05; for(const d of kind==='road'?[.9,.35]:[.45,1.4]){ play(buf('whistle',d),{bus:BUS.train,t,g:MIX.whistle,p:.35,lp:3400,rev:.5}); t+=d+.42; } }
+  // гудок звучит, пока его держат: on да/нет. Начало чуть ниже тоном, как у настоящего свистка, в конце пар спадает. Короче .16 с не бывает
+  function honk(on){ if(!ready) return; const now=ctx.currentTime; if(on&&!blow){ const s=ctx.createBufferSource(), v=gain(0), f=filt('lowpass',3400,.5), p=pan(.35,BUS.train), e=gain(.5,BUS.echo); s.buffer=buf('whistleHold'); s.loop=true; s.connect(f); f.connect(v); v.connect(p); v.connect(e);
+      s.playbackRate.setValueAtTime(.95,now); s.playbackRate.setTargetAtTime(1,now,.11); v.gain.setValueAtTime(0,now); v.gain.linearRampToValueAtTime(MIX.whistle,now+.09); s.start(now); s.onended=()=>{ for(const n of [s,f,v,e]) n.disconnect(); if(p!==BUS.train) p.disconnect(); }; blow={s,v,t:now}; }
+    else if(!on&&blow){ const {s,v,t}=blow, e=Math.max(now,t+.16); blow=null; v.gain.setTargetAtTime(0,e,.10); s.playbackRate.setTargetAtTime(.95,e,.2); s.stop(e+.9); } }
 
   // ---------- природа ----------
   const next={}; let gust=0, gustTo=.5, gt=0, st0=null;
   const GROUP=['Нидерланды','Германия','Русская равнина','Западная Сибирь','Казахстан','Китай, пустыня','Гималаи']; // если место не названо
   // голос выбирается из шести вариантов, но не из двух последних, и каждый раз чуть другой высоты: без одинаковых повторов
-  const LOUD={ cuckoo:.55, owl:.6, lark:.42, eagle:.55, crow:.5, chough:.4, bat:.25, knock:.6, swift:.16, curlew:.24, plover:.24, gull:.34 }, last={};
+  const LOUD={ cuckoo:.55, owl:.6, lark:.42, crow:.5, chough:.4, bat:.25, knock:.6, swift:.16, curlew:.24, plover:.24, gull:.27 }, last={};
   function fresh(k,then){ const l=last[k]??=[]; let n; do n=Math.random()*6|0; while(l.includes(n)); l.push(n); if(l.length>2) l.shift(); const id=k+'~'+n, b=cache.get(id); if(b) return then(b); const use=(a,r)=>{ if(!a) [a,r]=make(k); const q=ctx.createBuffer(1,a.length,r); q.copyToChannel(a,0); cache.set(id,q); then(q); }; if(helper&&!opt.ctx){ (asked.get(k)||asked.set(k,[]).get(k)).push(use); helper.postMessage(k); } else use(); }
   function voice(k,g=1,p=rnd(-.85,.85),far=rnd(.35,1)){ if(!ready||!BANK[k]) return; fresh(k,b=>play(b,{bus:BUS.air,g:MIX.birds*(LOUD[k]||.62)*g*(1.15-far*.6),p,r:rnd(.93,1.08),lp:9000-far*4500,rev:.12+far*.3})); }
   // зверь у путей: k вид, near близость 0..1, p сторона
@@ -360,7 +372,7 @@ const place=PLACES[s.place]||PLACES[GROUP[b]], h=s.hour??(night>.5?0:7), haunt=c
     const dawn=step(4.3,5.6,h)*(1-step(8.6,10,h))*(1-haunt); if(now>bout){ singing=!singing; bout=now+(singing?rnd(9,20):rnd(16,45)); } if(singing) for(const n of new Set(place.song)) call(n,9,quiet*dawn);
     // звуки места
     const eve=step(17.5,19,h)*(1-step(22,23.5,h)), when={ d:(1-night)*(1-dawn*.5), e:eve, n:night, a:1 }; place.amb.forEach(([k,every,w2,v],i)=>{ const id=k+w2, t=next[id]??(next[id]=now+rnd(.2,1)*every*.6); if(now<t) return; next[id]=now+every*rnd(.6,1.6); const q=out*k_(k)*(1-haunt)*(k==='wolf'&&night<.7?0:when[w2]); if(q>.15) LOUD[k]||k==='wolf'||k==='raven'?voice(k,v*q*(k==='wolf'?1.1:1),undefined,rnd(.6,1)):bells(k,v*q); });
-    function k_(n){ return /owl|crow|raven|eagle|knock|frog|loon|bittern|corncrake|stag|wolf/.test(n)?quiet:k*(1-clamp(w.r*.5+w.s*.3)); }
+    function k_(n){ return /owl|crow|raven|knock|frog|loon|bittern|corncrake|stag|wolf/.test(n)?quiet:k*(1-clamp(w.r*.5+w.s*.3)); }
     const bed=place.bed, warmDay=1-clamp(w.s*2+w.r*1.4); if(L.frogs) set(L.frogs.g,.5*MIX.place*k*out*(bed.frogs||0)*Math.max(eve,night*.8)*warmDay*(1-haunt),1); if(L.hop) set(L.hop.g,.42*MIX.place*k*out*(bed.hop||0)*(1-night)*step(8,11,h)*warmDay*(1-clamp(w.g/3)*.6),1); if(L.dune) set(L.dune.g,MIX.place*k*out*(bed.dune||0)*(.25+.75*gust)*(.4+g),1);
     // город-призрак и замок: музыка почти стихает, остаются гул, шёпот, колокол, волки и вороны, у самого замка орган
     set(BUS.mood.gain,1-.88*step(.2,.8,haunt),1.2); if(L.dread) set(L.dread.g,MIX.dread*k*haunt*(.7+.3*gust),1.2);
