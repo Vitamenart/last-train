@@ -3,7 +3,7 @@
 
 // ---------- настройки ----------
 export const MIX = { rumble:.55, roll:.26, click:.5, chuff:.3, whistle:.3, bell:.13, steam:.13,
-  rain:.3, thunder:1, wind:.5, howl:.16, leaves:.2, sea:.38, wade:.5, falls:.42, stream:.2, crickets:.12, blizzard:.34, birds:.25, dust:.22, beasts:.34, place:.2, dread:.12 };
+  rain:.3, thunder:1, salute:.21, wind:.5, howl:.16, leaves:.2, sea:.38, wade:.5, falls:.42, stream:.2, crickets:.12, blizzard:.34, birds:.25, dust:.22, beasts:.34, place:.2, dread:.12 };
 const RAIL = 25, BEAT = [0,.10,.28,.38];     // круг стука в метрах и места четырёх ударов в нём, дальше тишина до конца круга
 
 // Мелодии. Аккорд: 'бас|ноты', '/' делит такт пополам. Мелодия: 'шаг нота', в такте 16 шагов.
@@ -149,6 +149,9 @@ const BANK={
   bell:()=>peak(map(1.1,t=>[[880,1,4],[1318,.5,6],[1790,.35,8],[2640,.16,13]].reduce((y,[f,a,k])=>y+a*Math.sin(TAU*f*t)*Math.exp(-t*k),0)*Math.min(1,t/.003))),
   // гром: удар и раскаты из многих отражений
   near:()=>thunder(1), far:()=>thunder(0),
+  // салют вдали: глухой хлопок и его отзвук от домов, без резкого начала; отдельно мягкий треск искр
+  salvo:()=>{ const l=biquad('lp',rnd(230,330)), m=biquad('lp',rnd(620,820)), f0=rnd(82,104), E=[[0,1,9]]; let t=rnd(.16,.26); while(t<1.9){ E.push([t,rnd(.12,.34)*Math.exp(-t*1.1),rnd(4,7)]); t+=rnd(.14,.36); } let p=0; return peak(map(2.8,t=>{ p+=TAU*(40+(f0-40)*Math.exp(-t*11))/SR; let e=0; for(const [h,v,k] of E) if(t>h) e+=v*Math.min(1,(t-h)/.012)*Math.exp(-(t-h)*k); const w=white(); return (Math.sin(p)*.9*Math.min(1,t/.008)*Math.exp(-t*8)+(l(w)*2.6+m(w)*.5)*e)*Math.min(1,(2.8-t)/.5); })); },
+  sparks:()=>{ const h=biquad('hp',900), l=biquad('lp',3200), a=arr(2); for(let i=0;i<110;i++){ const t=.05+1.7*Math.random()**.8, j=t*SR|0, v=rnd(.2,1)*Math.sin(Math.PI*Math.min(1,t/1.8))**.6; for(let q=0;q<SR*.006&&j+q<a.length;q++) a[j+q]+=white()*v*Math.exp(-q/SR*700); } return peak(a.map(v=>l(h(v)))); },
   // птицы
   tit:()=>{ const s=[], f=rnd(3900,4500); for(let i=0;i<4+rnd(3)|0;i++) s.push([i*.3,.1,f*1.02,f,.8],[i*.3+.13,.13,f*.76,f*.74,1]); return peak(sing(2.4,s)); },
   finch:()=>{ const s=[]; let t=0,f=4700; for(let i=0;i<10;i++){ s.push([t,.075,f*1.12,f*.88,.4+i*.05]); t+=.15-i*.007; f*=.955; } s.push([t,.09,2700,3300,1],[t+.1,.16,4700,2900,1]); return peak(sing(1.8,s)); },
@@ -380,6 +383,10 @@ const place=PLACES[s.place]||PLACES[GROUP[b]], h=s.hour??(night>.5?0:7), haunt=c
     call('gull',20,quiet*sea*(1-night*.7)); }
   function lightning(far=Math.random()){ if(!ready) return; const t=ctx.currentTime+.06+far*2.2; play(buf(far<.45?'near':'far','',3),{bus:BUS.air,t,g:MIX.thunder*(far<.45?1.15:lerp(1.5,.8,far)),p:rnd(-.6,.6),r:far<.45?rnd(.94,1.05):rnd(.82,1.08),lp:lerp(12000,900,Math.min(1,far*1.25)),rev:.12}); }
 
+  // салют над дальним городом: звук приходит позже вспышки, те, что за спиной, тише
+  let salT=0; function salute({side=0,front=1,k=1,spark=false}={}){ if(!ready) return; const t=ctx.currentTime+rnd(.9,1.5); if(t<salT+.38||front<0&&Math.random()<.5) return; salT=t; const q=MIX.salute*k*rnd(.55,1)*(front>.2?1:.55), p=clamp(side,-1,1)*.7;
+    fresh('salvo',b=>play(b,{bus:BUS.air,t,g:q,p,r:rnd(.86,1.14),lp:rnd(520,900),rev:.35})); if(spark) fresh('sparks',b=>play(b,{bus:BUS.air,t:t+rnd(.7,1),g:q*.16,p,r:rnd(.9,1.1),lp:2600,rev:.4})); }
+
   // ---------- музыка ----------
   const M={ on:true, track:-1, t:0, bar:0, step:0, sec:0, inSec:0, gap:0, want:null, live:[], past:[], dial:false };
   const HELD=new Set(['flute','reed','glow']); // тянут звук, пока не придёт следующая нота
@@ -419,7 +426,7 @@ const place=PLACES[s.place]||PLACES[GROUP[b]], h=s.hour??(night>.5?0:7), haunt=c
   const api={ BUS, tracks:TRACKS.map(t=>t.name), get ready(){ return ready; }, get track(){ return M.on&&M.track>=0&&!M.gap?TRACKS[M.track].name:''; }, get analyser(){ return BUS.an; }, get muted(){ return muted; }, get context(){ return ctx; }, get helper(){ return !!helper; },
     start(){ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'playback'}); if(!opt.ctx&&ctx.state!=='running') ctx.resume(); if(!opt.ctx) hire(); return booting??=build(); },
     update(s,dt){ if(!ready) return; const now=ctx.currentTime; if(now-tick<.045&&now>=tick) return; tick=now; s={v:0,biome:0,...s}; trainTick(s,now); worldTick(s,now); musicTick(s,now); },
-    test, lightning, clank, steam, honk, moan, snowhit, flutter, voice, beast, flock:p=>PLACES[p]?.fly??'swift', radio, get radioOn(){ return M.on; }, get station(){ return M.want??(M.track>=0?M.track:M.last??0); }, get beatNow(){ return M.on&&M.track>=0&&!M.gap?M.step:-1; }, get dialed(){ return M.on&&M.dial; }, /* выбор мелодии: номер, дальше по кругу; -1: снова сама, по месту и времени */ pickTrack(i){ if(i<0){ M.dial=false; M.want=null; M.on=true; if(ready) set(BUS.music.gain,vol.music,.1); } else { M.want=i-1; radio(1); } }, playTrack(i){ M.want=i; M.on=true; if(ready) set(BUS.music.gain,vol.music,.1); },
+    test, lightning, salute, clank, steam, honk, moan, snowhit, flutter, voice, beast, flock:p=>PLACES[p]?.fly??'swift', radio, get radioOn(){ return M.on; }, get station(){ return M.want??(M.track>=0?M.track:M.last??0); }, get beatNow(){ return M.on&&M.track>=0&&!M.gap?M.step:-1; }, get dialed(){ return M.on&&M.dial; }, /* выбор мелодии: номер, дальше по кругу; -1: снова сама, по месту и времени */ pickTrack(i){ if(i<0){ M.dial=false; M.want=null; M.on=true; if(ready) set(BUS.music.gain,vol.music,.1); } else { M.want=i-1; radio(1); } }, playTrack(i){ M.want=i; M.on=true; if(ready) set(BUS.music.gain,vol.music,.1); },
     setMusic(v){ if(typeof v==='boolean'){ M.on=v; if(ready) set(BUS.music.gain,v?vol.music:0,.25); if(!v){ M.track=-1; M.gap=0; } } else api.setVolume('music',v); },
     setMuted(v){ muted=!!v; if(ready) set(BUS.out.gain,muted?0:vol.master,.08); },
     setVolume(k,v){ if(typeof k==='number'){ v=k; k='master'; } vol[k]=clamp(+v||0)*(BASE[k]?BASE[k]*2:1); /* у слоёв .5 это обычная громкость, 1 вдвое громче */ if(!ready) return; if(k==='master') set(BUS.out.gain,muted?0:vol.master,.05); else if(k==='music') set(BUS.music.gain,M.on?vol.music:0,.05); else set(BUS[k].gain,vol[k],.05); } };

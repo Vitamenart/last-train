@@ -580,7 +580,7 @@ function whistle(dt){ const on=hornBy.size>0; if(walk) walk.pull(on); scareT-=dt
   if((puffT-=dt)<0){ puffT=.11; if(!tunnelAt(st.x-4,2)){ pp2.set(1.7,4.6,0).applyMatrix4(train[0].o.matrixWorld); emit(NT+si++%(NS-NT),pp2.x,pp2.y,pp2.z,6.5,.34); } } } const pp2=V3();
 const ev=createEvents({U,chunks,scene,st,wx,herd,foc,cam,pan,snd,emit,TEST,goX,sky:mSky,say(){}, /* события надписями не объявляются */ toHour:h=>{ hourTo=h; if(TEST){ st.hour=h; hourTo=null; } },weather:w=>{ st.weather=w; $('weather').value=w; }});
 useNoise(U.uNoise.value.image.data);
-const volcano=createVolcano({scene,U,G,cam,overMix}), diyas=createLamps({scene,U,G,glowMix}), salute=createFireworks({scene,U,G,cam,overMix});
+const volcano=createVolcano({scene,U,G,cam,overMix}), diyas=createLamps({scene,U,G,glowMix}), salute=createFireworks({scene,U,G,cam,overMix,boom:q=>{ if(!tunnelAt(foc.x)) snd.salute(q); }});
 const leaves=createLeaves({scene,U,st,wx,foc,mat,small:TOUCH,LEN:noseTo(train.length-1)+train[train.length-1].len/2});
 const uVis={value:1}, mBoat=mat(G.solidV,G.solidF,{...DS,defines:{VIS:1}}); mBoat.uniforms={...mBoat.uniforms,uVis}; const boats=createBoats({solid:g=>{ const h=solid(g,scene,mBoat), m=h.children[0]; h.vis=1; m.onBeforeRender=()=>{ uVis.value=h.vis; mBoat.uniformsNeedUpdate=true; }; return h; },U,st,foc,chunks,small:TOUCH}), crowd=createCrowd({scene,U,st,wx,foc,cam,small:TOUCH,train,solid,chunks,inside:()=>!!walk,boats});
 const alive=createAlive({scene,U,st,wx,foc,cam,pan,mesh,caster,glowMix});
