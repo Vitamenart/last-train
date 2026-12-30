@@ -46,7 +46,8 @@ const LEG_S=['#mm#.','#mm#.','#ddd#'];
 
 export const W=20, H=23, OX=3, OY=5; // клетка с запасом на шляпу, пучок и чемодан
 export const DIRS=5, FRAMES=6, WORK=2, TILTS=5; // спереди, вполоборота, сбоку, сзади вполоборота, сзади; стоит, моргнул, шаг, другой шаг, машет, машет. Кадры WORK (6 и 7) есть только у работников: замах и удар. TALK рот открыт, TEL и два следующих: смотрит в телефон стоя и на ходу
-export const TALK=8, TEL=9, framesOf=(L,v)=>v>3?(L.phone?[0,TEL]:[0]):[0,1,2,3,4,5,...(L.tool||L.carry||L.tie?[6,7]:[]),TALK,...(L.phone?[TEL,TEL+1,TEL+2]:[])];
+// SIT и три следующих: сидит, сидит и моргнул, сидит и говорит, сидит с телефоном. Нужны только пассажирам
+export const TALK=8, TEL=9, SIT=12, framesOf=(L,v)=>v>3?(L.phone?[0,TEL]:[0]):[0,1,2,3,4,5,...(L.tool||L.carry||L.tie?[6,7]:[]),TALK,...(L.phone?[TEL,TEL+1,TEL+2]:[]),...(L.job?[]:[SIT,SIT+1,SIT+2,...(L.phone?[SIT+3]:[])])];
 // НАКЛОН v: 0 камера на уровне глаз, 1-3 всё выше, 4 строго сверху. Голова надвигается на тело, лицо сползает к подбородку, в конце видна одна макушка
 const HEAD_DY=[0,1,3,5,8], FACE_DY=[0,1,2,4,9];
 
@@ -86,21 +87,24 @@ function matOf(p,y,L){
   if(p==='a'||p==='b'||p==='n') return y>=13?'skin':y>=(L.sleeve??13)?'skin':'top';
   if(p==='t'&&y<15&&(L.overall&&y>10||L.vest)) return L.overall?'legs':y===12?'band':'vest';
   if(p==='t') return y===14&&!L.coat?'legs':y>=15&&L.coat?'top':y>=15?'legs':L.stripe&&y%2?'top2':'top';
+  if(L.skate&&y>=16) return y>16?'metal':'shoes';
   return y>=17?'shoes':L.coat&&y===15?'top':y>=(L.hem??17)?'skin':'legs'; }
 
 // Собрать человека: d направление, f кадр. Возвращает клетки {p часть, t тон, m материал} или null
 export function build(L={},d=0,f=0,v=0){
-  const talk=f===TALK, tel=f>=TEL; if(v>3) return crown(L,d,tel); f=talk?0:tel?[0,2,3][f-TEL]:f;
+  const sit=f>=SIT; if(sit){ f=[0,1,TALK,TEL][f-SIT]; if(L.bag||L.pack) L={...L,bag:false,pack:false}; } const talk=f===TALK, tel=f>=TEL; if(v>3) return crown(L,d,tel); f=talk?0:tel?[0,2,3][f-TEL]:f;
   const g=Array(W*H).fill(null), put=(x,y,p,t,m)=>{ x+=OX; y+=OY; if(x>=0&&x<W&&y>=0&&y<H) g[y*W+x]={p,t,m}; };
   const step=f===2?1:f===3?-1:0, side=d===2, back=d>=3, wave=f===4||f===5, work=f>5;
   const T=(y,x)=>side&&y>9?SIDE_T[y-10][x]:TONE[y][x], P=(y,x)=>side&&y>9?SIDE_P[y-10][x]:PART[y][x];
   const part=(q,dx=0,dy=0)=>{ for(let y=0;y<18;y++) for(let x=0;x<14;x++) if(q.includes(P(y,x))) put(x+dx,y+dy,P(y,x),T(y,x),matOf(P(y,x),y,L)); };
   // ноги рисуются первыми и чуть длиннее вверх: поднятая нога уходит под туловище
-  if(side){ const leg=(dx,far,up)=>LEG_S.forEach((r,i)=>[...r].forEach((t,x)=>t!=='.'&&put(5+x+dx,15+i-up,far?'l':'r',far&&t==='m'?'d':t,matOf('l',15+i,L)))); leg(-2*step,1,0); leg(2*step,0,0); }
-  else { part('l',0,step>0?-1:0); part('r',0,step<0?-1:0); }
+  if(sit); else if(side){ const k=L.skate&&step?1:0, leg=(dx,far,up)=>LEG_S.forEach((r,i)=>[...r].forEach((t,x)=>t!=='.'&&put(5+x+dx,15+i-up,far?'l':'r',far&&t==='m'?'d':t,matOf('l',15+i,L)))); leg((-2-k)*step,1,k&&step>0?1:0); leg((2+k)*step,0,k&&step<0?1:0); }
+  else { const k=L.skate?1:0; part('l',step>0?-k:0,step>0?-1:0); part('r',step<0?k:0,step<0?-1:0); }
   if(!side) for(let y=11;y<15;y++) for(const x of [3,10]) put(x,y,'t','#',matOf('t',y,L)); // бока туловища под руками, видны, когда рука поднята
   if(side) for(let y=10;y<15;y++) for(let x=5;x<9;x++) put(x,y,'t',x===8?'d':'m',matOf('t',y,L));
   part('t');
+  // СИДИТ: колени вперёд, голени свисают с дивана. Со спины ног не видно
+  if(sit){ const R=(x,y,q)=>[...q].forEach((t,i)=>t!=='.'&&put(x+i,y,'l',t,matOf('l',y===14?15:y,y<16?{...L,hem:17}:L))); if(side){ R(9,13,'###'); R(5,14,'mmmmmLm#'); R(5,15,'dddddmm#'); R(5,16,'#####mm#'); R(9,17,'#mmd#'); } else if(back){ R(3,14,'#mmmmmm#'); R(3,15,'########'); } else { const o=3+(d===1?1:0); R(o,14,'#Lm##Lm#'); R(o,15,'#mm##mm#'); R(o,16,'.#m##m#.'); R(o,17,'.#m##m#.'); } }
   if(L.pack&&back) for(let y=10;y<14;y++) for(let x=4;x<10;x++) put(x,y,'x',x===4||x===9||y===13?'#':y===11?'d':y===10?'L':'m','bag');
   const left=!!L.bag&&d<2, bent=tel&&d<3; let lamp=null; // сумка в одной руке, машет другая
   if(side){ if(f<4&&!L.carry&&!bent) part('n',step); } else { const k=d===1||d===3?1:0; if(!(wave||bent)||!left) part('a',k,step<0?-1:0); if(f<4&&!bent||(wave||bent)&&left) part('b',-k,step>0?-1:0); }
@@ -189,7 +193,7 @@ export function person(r){ const q=a=>a[r()*a.length|0], k=r(), body=k<.14?'kid'
 export function gear(L,r){ L.phone=r()<.42; if(r()<.2){ L.cans=true; L.hat='none'; L.cansC=['#f1ece0','#c8503f','#2f3340','#4b9a94','#e0b43a'][r()*5|0]; } return L; }
 
 // РАБОТНИКИ: форма для каждого дела. Поля те же, что у пассажиров, плюс tool (инструмент), carry (ящик в руках), overall (комбинезон), vest (жилет), tie (галстук)
-const job=(skins,o)=>skins.map(([skin,hair,x={}])=>({body:'base',hair:'short',skinC:SKIN[skin],hairC:HAIRC[hair],topC:'#5f7f94',legsC:'#34405c',shoesC:'#3a3340',hat:'none',sleeve:13,...o,...x}));
+const job=(skins,o)=>skins.map(([skin,hair,x={}])=>({job:true,body:'base',hair:'short',skinC:SKIN[skin],hairC:HAIRC[hair],topC:'#5f7f94',legsC:'#34405c',shoesC:'#3a3340',hat:'none',sleeve:13,...o,...x}));
 export const JOBS={
   gondolier:job([[0,1],[1,0],[1,2,{beard:true,hatC:'#efe2b8'}]],{topC:'#f1ece0',top2C:'#33527a',stripe:true,legsC:'#26242c',hat:'straw',hatC:'#ead9a0',scarf:true,scarfC:'#b8342c',tool:'oar'}),
   boatman:job([[3,0],[4,0,{topC:'#d8783a'}],[3,0,{topC:'#4f7aa0',beard:true}]],{topC:'#e8e0d0',legsC:'#d9cfb8',hem:16,sleeve:11,hat:'cone',hatC:'#d8b56a',tool:'oar'}),
@@ -204,5 +208,7 @@ export const JOBS={
   factory:job([[0,1],[1,2,{beard:true,tool:'broom'}],[2,0,{hatC:'#f0ece2',carry:true,carryC:'#8a8f99'}],[0,3,{glasses:true,topC:'#5b6f86'}]],{topC:'#7c8794',legsC:'#4a6a94',overall:true,hat:'helmet',hatC:'#e8792c',shoesC:'#26242c',tool:'shovel'}),
   rail:job([[1,2],[0,1,{beard:true,tool:'hoe'}],[3,0]],{topC:'#4a4f5c',legsC:'#e8792c',vest:true,vestC:'#e8792c',hat:'helmet',hatC:'#f4efe2',tool:'shovel'}),
   staff:job([[0,1],[1,5,{beard:true}],[2,0,{hair:'long'}],[3,0]],{topC:'#27395c',legsC:'#27395c',tie:true,scarfC:'#c8432f',hat:'peak',hatC:'#27395c'}),
-  sweeper:job([[1,5,{beard:true}],[3,0]],{topC:'#5c8a55',legsC:'#4d4a55',vest:true,vestC:'#d9c832',hat:'cap',hatC:'#4f6a45',tool:'broom'}) };
+  sweeper:job([[1,5,{beard:true}],[3,0]],{topC:'#5c8a55',legsC:'#4d4a55',vest:true,vestC:'#d9c832',hat:'cap',hatC:'#4f6a45',tool:'broom'}),
+  // на катке: тёплая одежда, вместо ботинок коньки
+  skater:job([[0,1],[0,4,{hair:'long',hat:'beanie',hatC:'#e6ddcb',topC:'#4b9a94',scarfC:'#e6ddcb'}],[1,2,{hat:'beanie',hatC:'#2f4a68',topC:'#d9a441',scarfC:'#2f4a68'}],[0,3,{body:'kid',hat:'beanie',hatC:'#d9a441',topC:'#3f6f8f',scarfC:'#d9a441'}],[1,0,{hair:'bun',topC:'#7b5a8c',coat:false,scarf:false,cans:true,cansC:'#f1ece0'}],[2,0,{hat:'beanie',hatC:'#5c8a55',topC:'#e6ddcb',scarfC:'#5c8a55',beard:true}],[0,6,{body:'kid',hair:'long',hat:'beanie',hatC:'#c77f92',topC:'#c77f92',scarfC:'#e6ddcb'}],[0,5,{glasses:true,topC:'#39424f',scarfC:'#c8503f',hat:'cap',hatC:'#39424f'}],[3,0,{hair:'long',topC:'#c8503f',scarfC:'#d9a441'}],[0,2,{body:'big',beard:true,hat:'beanie',hatC:'#b8432f',topC:'#5c8a55',scarfC:'#b8432f'}]],{topC:'#c8503f',legsC:'#34405c',shoesC:'#f1ece0',coat:true,scarf:true,scarfC:'#f1ece0',skate:true}) };
 export const CREW=Object.values(JOBS).flat(); { let i=0; for(const k in JOBS) JOBS[k].at=i, i+=JOBS[k].length; }

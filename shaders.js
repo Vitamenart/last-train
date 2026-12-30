@@ -252,7 +252,7 @@ void main(){
   if(vX>-.5) dotFade(vW);
 #endif
   vec3 n=normalize(vN), c=skin(vC); float h=hash3(floor(vL*8.)+5.);
-  if(n.y>.4) c=mix(c,vec3(.86,.9,.98),step(h*.9+.06,uSnow)); c*=1.-.15*uWet;
+  if(n.y>.4&&(vE>-.004||vE<-.01)) c=mix(c,vec3(.86,.9,.98),step(h*.9+.06,uSnow)); c*=1.-.15*uWet;
   vec3 o=shade(c,n,vW,0.); float lit=0.;
   if(vE<-.01){ // краска, сталь и латунь: пиксельная маска решает, где отполировано, а где потёрто
     vec3 v=normalize(uCam-vW), t=abs(n.y)>.9?vec3(1.,0.,0.):vec3(0.,1.,0.); float by=bayer4(gl_FragCoord.xy), nv=max(dot(n,v),0.); vec2 px=floor(vec2(vL.x+vL.z*.7,vL.y+vL.z*.7)/.07); float wear=texture2D(uNoise,px*.0061+.13).r*.6+texture2D(uNoise,px*.029).g*.4, m=smoothstep(.34,.60,wear)*.8+.2; m*=.72+.28*step(.22,hash3(vec3(px,7.))); m*=1.-.55*step(.86,texture2D(uNoise,vec2(px.x*.011,px.y*.0009+.6)).g+.25*(1.-smoothstep(1.2,1.9,vL.y)));
@@ -262,6 +262,7 @@ void main(){
     vec3 hv=normalize(v+uLum); float sp=dot(n,hv), cs=cloudShade(vW)*min(uLumI,1.); o+=-vE*uLumC*cs*m*(step(.968+.02*(by-.5),sp)*.75+step(.90+.05*(by-.5),sp)*.20)*(1.-.45*uNight); }
   if(vE>4.5){ float q=mod(uTime+fract(vE)/.98*24.,24.), k=floor(vE), on=k<5.5?step(q,11.):k<6.5?step(11.,q)*step(q,13.):step(13.,q); o=mix(vC*.24*(uSky+uSunCol*.4+.1),vC*1.3,on); } // городской светофор
   else if(vE>3.5){ float up=.72+.28*n.y+.12*abs(n.z); o=mix(vC*up*(uSky*.80+uSunCol*.24+.12),vC*up*vec3(1.42,1.10,.72)+vec3(.17,.10,.03),smoothstep(.12,.55,uNight)); }
+  else if(vE>3.005&&vE<3.025) o=vC*(1.2+.2*uNight)*(.76+.24*sin(uTime*1.6+(vE-3.01)*628.))+.05; // огоньки на ёлке горят и днём, медленно переливаются
   else if(vE>2.) o=mix(o,vC*1.35,.45+.55*uNight); else if(vE>.01){ float tw=mix(.80,.10,clamp((vE-.5)/.75,0.,1.)); lit=vE<1.3?smoothstep(tw,tw+.08,uDark):smoothstep(.12,.5,uNight*vE); /* окна домов горят только в тёмное время суток, у каждого свой час */ o=mix(o,vec3(1.18,.74,.32)*(.9+.2*h),lit); }
   { float wt=max(uWet,uPud*.75)*(1.-uIn)*step(.55,n.y)*(1.-uSnow); if(wt>.03) wt*=1.-roofed(vW,.7); if(wt>.03){ vec3 v2=normalize(uCam-vW); float fr2=pow(1.-max(dot(n,v2),0.),3.), by2=bayer4(gl_FragCoord.xy), wn=texture2D(uNoise,vW.xz*.31).g; float k2=wt*(.10+.62*fr2)*smoothstep(.30,.55,wn+.12); o=mix(o,mix(uFog,uSky*1.25,.45)*1.02,floor(k2*8.+by2)/8.); o+=uLumC*glint(vW,n,46.,.9)*wt; } } // мокрые рельсы, крыши и платформы ловят небо
 #ifdef TRAIN
