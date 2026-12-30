@@ -488,7 +488,7 @@ void main(){ vec2 t=(floor(v/uPx)+.5)*uPx; vec4 s=texture2D(tD,t); vec3 c=s.rgb;
     for(int i=0;i<5;i++){ float k=i==0?.45:i==1?.8:i==2?1.15:i==3?1.5:-.3, R=i==0?.02:i==1?.045:i==2?.028:i==3?.085:.03; vec3 gc=i==0?vec3(1.,.8,.4):i==1?vec3(.5,.9,.75):i==2?vec3(1.,.55,.4):i==3?vec3(.5,.65,1.):vec3(1.,.75,.45); vec2 q=abs(p+S*k); float hx=max(q.x*.866+q.y*.5,q.y); f+=gc*smoothstep(R,R*.9,hx)*(.35+.65*smoothstep(R*.3,R,hx))*.13; }
     f*=hI; c=min(c,vec3(1.)); c=min(c+f*(1.-c*.45),vec3(1.)); }
   // свечение вокруг ярких мест
-  { vec3 G=(texture2D(tGlow,v).rgb*.62+texture2D(tHalo,v).rgb*1.6)*(1.+.7*uNight)*(1.-.78*uIn)*(uSunS.z>.003?1.-.8*vVis*exp(-length((v-uSunS.xy)*vec2(uAsp,1.))*3.):1.); c=min(c,vec3(1.)); c+=G*(1.-c*.55); c=min(c,vec3(1.)); }
+  { vec3 G=(texture2D(tGlow,v).rgb*.31+texture2D(tHalo,v).rgb*.7)*(1.+.35*uNight)*(1.-.78*uIn)*(uSunS.z>.003?1.-.8*vVis*exp(-length((v-uSunS.xy)*vec2(uAsp,1.))*3.):1.); c=min(c,vec3(1.)); c+=G*(1.-c*.55); c=min(c,vec3(1.)); }
   float g=dot(c,vec3(.3,.59,.11)); c*=mix(uGrS,uGrH,smoothstep(.12,.72,g)); c=mix(vec3(g),c,1.12*uGrK); // свой цвет у каждого края: отдельно тени, отдельно свет c=mix(c,c*c*(3.-2.*c),.3); vec2 q=v-.5; c*=1.-dot(q,q)*.3;
   float N=26.; gl_FragColor=vec4(floor(clamp(c,0.,1.)*N+.5+(by(v/uPx)-.5))/N,1.); } // точки по всему кадру: без них вокруг солнца в тумане видны кольца`;
 
