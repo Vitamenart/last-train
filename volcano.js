@@ -2,8 +2,14 @@
 import * as THREE from './three.module.js';
 import * as K from './world.js';
 export const ETNA={x:K.spot('Этна',.50),d:11500,s:-1,x0:K.spot('Этна',1/3)-150,x1:K.spot('Этна',2/3)+150};
-// сколько пепла в этом месте пути: 0 чистая земля, 1 всё покрыто. То же самое считает ashK в shaders.js
-export const ashAt=x=>K.ss(0,900,x-ETNA.x0)*K.ss(0,900,ETNA.x1-x);
+// сплошной чёрный пепел только вокруг Катании, ближайшей к вулкану остановки. У Мессины и Рандаццо он лежит островками
+export const CORE=[K.spot('Этна',.47)-1630-ETNA.x0,K.spot('Этна',.47)+2720-ETNA.x0];
+const edge=x=>K.ss(0,700,x-ETNA.x0)*K.ss(0,700,ETNA.x1-x), core=x=>K.ss(0,700,x-ETNA.x0-CORE[0])*K.ss(0,700,CORE[1]-x+ETNA.x0);
+// сколько пепла в воздухе и в небе: у соседних остановок вдвое меньше
+export const ashAt=x=>edge(x)*(.45+.55*core(x));
+// лежит ли пепел в этой точке земли, 0..1. То же самое считает ashK в shaders.js
+let ND=null; export const useNoise=d=>{ ND=d; }; /* тот же рисунок шума, что у видеокарты */ const tx=(u,v,k)=>{ u=((u%1+1)%1)*256-.5; v=((v%1+1)%1)*256-.5; const i=Math.floor(u), j=Math.floor(v), a=u-i, b=v-j, q=(x,y)=>ND[((x&255)+(y&255)*256)*4+k]/255; return (q(i,j)*(1-a)+q(i+1,j)*a)*(1-b)+(q(i,j+1)*(1-a)+q(i+1,j+1)*a)*b; };
+export const ashIn=(x,z)=>{ const e=edge(x); if(e<.01) return 0; const c=core(x); if(c>.99) return 1; const n=tx(x/256,z/256,0)*.7+tx(z*5/1024+.31,x*5/1024+.31,1)*.3, t=.54+.35*(1-e)-.54*c; return K.ss(t-.022,t+.022,n); };
 export function createVolcano({scene,U,G,cam,overMix}){
   const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(new Float32Array([-6,-.6,0,6,-.6,0,6,6.6,0,-6,6.6,0]),3)); g.setIndex([0,1,2,0,2,3]);
   const uK={value:0}, uL={value:new THREE.Vector2()}, m=new THREE.ShaderMaterial({uniforms:{...U,uK,uL},...overMix,side:THREE.DoubleSide,vertexShader:'varying vec2 p; varying vec3 vD; void main(){ p=position.xy; vD=(modelMatrix*vec4(position,1.)).xyz-cameraPosition; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',fragmentShader:G.COMMON+`uniform float uK; uniform vec2 uL; varying vec2 p; varying vec3 vD;
