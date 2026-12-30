@@ -5,6 +5,8 @@ export const ROOF = `uniform vec4 uRf0,uRf1,uRf2; uniform vec2 uRf3;
 float roofed(vec3 w,float gap){ if(uRf1.x<1.) return 0.; vec2 d=w.xz-uRf0.xy; float x=abs(d.x*uRf0.z-d.y*uRf0.w), z=abs(d.x*uRf0.w+d.y*uRf0.z), y=w.y-uRf1.w+gap; if(x>uRf1.x) return 0.;
   float k=z/uRf1.z, h=z<uRf1.y||k>=1.?-99.:uRf2.x+uRf2.y*pow(1.-k*k,uRf2.z*.5); if(z<uRf3.x&&k>=1.) h=uRf3.y; return step(y,h)*smoothstep(0.,uRf2.w,uRf1.x-x); }`;
 export const COMMON = ROOF+`
+uniform vec3 uAshA,uAshB; float ashK(float x){ return smoothstep(0.,900.,x-uAshA.x)*smoothstep(0.,900.,uAshB.x-x); }
+const vec3 ASH=vec3(.150,.142,.158);
 uniform float uTime,uCloud,uWet,uPud,uSnow,uNight,uDark,uFogK,uCamD,uFlash,uFlood,uDream,uClipY,uOver; uniform vec3 uTop,uSun,uSunCol,uSky,uGnd,uFog,uCam,uLamp,uLampDir; uniform vec2 uCloudOff,uEdge; uniform vec3 uCars[5],uCarD[5],uBeam,uBeamD; uniform vec3 uLum,uLumC; uniform float uLumI,uLow,uMist,uMurk,uPour,uHaunt; uniform float uIn; uniform sampler2D uNoise,uBrush,uSM,uTM; uniform mat4 uSMat,uTMat; uniform float uSMR; uniform sampler2D tWl; uniform vec4 uWl; uniform vec3 uBrz,uCb,uFrC; uniform vec4 uFr;
 // ВЕТЕР: полосы порывов бегут по земле. Одна и та же картина гнёт траву, качает деревья и рисует волны на лугу
 float gust(vec2 p){ float a=texture2D(uNoise,p*vec2(.0052,.0088)+uBrz.xy).r*.68+texture2D(uNoise,p*vec2(.017,.029)+uBrz.xy*2.).g*.32; return smoothstep(.47,.66,a); }
@@ -46,6 +48,7 @@ vec3 warm(vec3 w,vec3 n,float glow){
   vec3 v=w-uLamp; float d=length(v), c=dot(v/d,uLampDir); float s=smoothstep(.80,.985,c)*pow(smoothstep(85.,4.,d),1.3); s*=mix(smoothstep(-11.,-3.5,w.y-uCars[2].y),1.,smoothstep(25.,60.,d)); s=dots(s,5.); if(s>0.) s*=beamMask(w,n,d);
   g=dots(1.-exp(-g*.85),7.); return (g*vec3(.92,.46,.16)+(s+dots(bs,5.)*.9)*vec3(.8,.68,.42))*uNight+pw*vec3(.58,.35,.13)*min(1.,uNight*1.7); }
 // снег на ветках: вблизи чёткие пятна, вдали мягче, чтобы мелкие белые точки не рябили на ходу
+float ashOn(float q,vec3 w){ float k=ashK(w.x), t=1.30-k*.78, f=smoothstep(45.,150.,distance(w,uCam)); return k<.02?0.:mix(step(t,q),smoothstep(t-.4,t+.3,q),f*.75); } // пепел ложится на ветки и крыши, как снег
 float snowOn(float q,vec3 w){ float t=1.25-uSnow*.55, f=smoothstep(45.,150.,distance(w,uCam)); return mix(step(t,q),smoothstep(t-.5,t+.35,q),f*.75)*step(.05,uSnow); }
 vec3 shade(vec3 a,vec3 n,vec3 w,float glow){
   float nl=dot(n,uSun), d=smoothstep(-.1,.85,nl);
@@ -97,7 +100,7 @@ void main(){ vec3 n=normalize(vN);
   // большие наклонные пласты, тёмные промоины сверху вниз, пятна мха и светлые осыпи на пологом
   float eb=ed*.09, ba=texture2D(uNoise,vec2((q.x+(hr-.5)*5.)*.0015,(q.y+q.x*.22)*.021)).r+eb, gu=texture2D(uNoise,vec2(q.x*.021+ba*.05,(q.y+(h2-.5)*3.2)*.0024)).g+eb; rc*=.88+.10*step(.44,ba)+.11*step(.55,ba); rc=mix(rc,rc*vec3(1.1,1.,.88),step(.6,ba)); rc*=1.-.19*step(.58,gu)+.08*step(gu,.36);
   float sl=n.y+ed*.1; rc=mix(rc,mix(vR*(.90+.22*hr),vC,.25),step(.63,sl)); rc=mix(rc,vC*(.80+.12*hr),step(.55,mr)*step(.5,sl)*step(vW.y-vT,46.+k*30.)*.8); c=mix(c,rc,rk);
-  float up=vW.y-vT, sn=vM.x*(.80+smoothstep(6.,42.,up))+(m-.5)*1.2; float cover=max(step(.62,sn),step(vM.x>.02?41.+(m-.5)*50.:74.,up)); cover=max(cover,step(h*.9+.06,uSnow)); cover*=step(.6+ed*.17,n.y); c=mix(c,vec3(.80,.85,.95)*(.95+.06*hb),cover);
+  float up=vW.y-vT, sn=vM.x*(.80+smoothstep(6.,42.,up))+(m-.5)*1.2; float cover=max(step(.62,sn),step(vM.x>.02?41.+(m-.5)*50.:74.,up)); cover=max(cover,step(h*.9+.06,uSnow)); cover*=step(.6+ed*.17,n.y); c=mix(c,vec3(.80,.85,.95)*(.95+.06*hb),cover); { float as=ashK(vW.x); if(as>.01){ float ac=step(h*.30+(m-.2)*1.05+.10*hb,as*1.02)*step(.52+ed*.17,n.y); c=mix(c,mix(c,ASH*1.6,.55),as*.6); c=mix(c,ASH*(.86+.24*hb+.22*step(.90,h)),ac*.94); } } // чёрный пепел лежит, как снег, на краю видны проплешины
   // дорога у переезда
   if(vM.y<-.01){ float rd=9.*(1.+vM.y)+ed*.7; vec3 as=mix(vec3(.43,.42,.47),vec3(.60,.50,.40),step(.5,vR.r))*(.86+.2*hb+.08*h); if(rd<2.5) c=mix(rd<.24&&fract(vW.z/4.2)<.55?vec3(.92,.90,.82):as,vec3(.84,.88,.97),step(h*.9+.2,uSnow)*.8); else if(rd<3.4) c=mix(c,as*.86,step(.45,h)); }
   // поля полосами: x отрицательный это сила, y вид (1 тюльпаны, 2 подсолнухи)
@@ -180,9 +183,10 @@ export const plantF = COMMON+`
 varying vec3 vW,vN,vC; varying vec4 vK,vS; varying float vGl,vLod,vSm;`+CLUMP+`
 void main(){ float h; if(vLod>bayer4(gl_FragCoord.xy)) discard; if(clump(h)<.5) discard; if(vSm>.5) lensFade(vW); else dotFade(vW); vec3 n=normalize(vN), c=vC;
   if(vK.z>5.5) c*=.66+.46*h+.10*vK.y;
-  if(vK.z>.5&&vK.z<2.5){ c*=.84+.3*step(.5,h)*step(-.1,vK.y+h*.4)+.06*vK.y; c=mix(c,vec3(.86,.9,.98),snowOn(n.y*.75+h*.5,vW)); }
+  if(vK.z>.5&&vK.z<2.5){ c*=.84+.3*step(.5,h)*step(-.1,vK.y+h*.4)+.06*vK.y; c=mix(c,vec3(.86,.9,.98),snowOn(n.y*.75+h*.5,vW)); c=mix(c,ASH*1.25,ashK(vW.x)*.58); c=mix(c,ASH*(.9+.25*h),ashOn(n.y*.75+h*.5,vW)); }
   else if(vK.z<.5){ float g=hash3(floor(vW*vec3(7.,3.2,7.))); c*=.84+.28*g; } else if(vK.z<3.5) c*=.72+.32*(vK.y*.5+.5);
   if(vK.z>4.05&&vK.z<4.5) c=h>3.5?mix(vec3(.30,.18,.12),vec3(.44,.28,.14),step(.5,fract((vK.x+vK.y)*5.))):h>2.5?vec3(.13,.10,.15):h>1.5?vec3(.97,.76,.20):c*(.66+.44*h);
+  { float as=ashK(vW.x); if(as>.01&&(vK.z<.5||vK.z>2.5&&vK.z<4.)){ c=mix(c,ASH*1.9,as*.62); c=mix(c,ASH*(.9+.25*h),step(1.02-.55*as,n.y*.8+h*.3)*step(vK.z,.5)); } } /* камни и сухая трава под пеплом */
   c*=1.-.15*uWet; if(vS.w>0.){ gS=vS.xyz+uSun*vS.w*.9-vW; gL=vec4(vS.xyz-vW,vS.w*.9); } vec3 o=shade(c,n,vW,vGl); if(vK.z>.5){ float bk=pow(max(dot(normalize(vW-uCam),uLum),0.),5.)*uLumI*(.4+.6*uLow)*cloudShade(vW); o+=c*uLumC*floor(bk*4.+bayer4(gl_FragCoord.xy))/4.*.75; } o=fogged(o,vW); gl_FragColor=vec4(o,(vK.z>2.5&&vK.z<4.5?.2:.6)*gMist); }`;
 // ДАЛЬНИЕ ДЕРЕВЬЯ. Модель один раз снята с 6 сторон и 2 высот в общую картинку; вдали рисуется плоская карточка
 // с нужным ракурсом. Во второй картинке лежат нормали, поэтому свет, снег и время суток ложатся как на модель.
@@ -208,7 +212,7 @@ const IMPUV=`uniform sampler2D tImpC,tImpN; varying vec3 vT; varying vec2 vU; va
 export const impF = COMMON+IMPUV+`
 varying vec3 vW,vC; varying vec2 vR; varying float vGl,vLod,vH;
 void main(){ float by=bayer4(gl_FragCoord.xy); if(vLod<=by) discard; vec2 q=impUv(bayer4(gl_FragCoord.xy+vec2(1.,2.))); vec4 A=texture2D(tImpC,q); if(A.a<.5) discard; dotFade(vW); vec4 N=texture2D(tImpN,q); vec3 m=N.xyz*2.-1., n=normalize(vec3(m.x*vR.x+m.z*vR.y,m.y,m.z*vR.x-m.x*vR.y)), c=A.rgb/.75*vC;
-  if(N.a>.03) c=mix(c,vec3(.86,.9,.98),snowOn(N.a*1.25,vW)); c*=1.-.15*uWet; gL=vec4(-uSun*vH,vH); vec3 o=shade(c,n,vW+uSun*vH,vGl);
+  if(N.a>.03) c=mix(c,vec3(.86,.9,.98),snowOn(N.a*1.25,vW)); c=mix(c,ASH*1.25,ashK(vW.x)*.58); c=mix(c,ASH*(.9+.25*N.a),ashOn(N.a*1.25,vW)); c*=1.-.15*uWet; gL=vec4(-uSun*vH,vH); vec3 o=shade(c,n,vW+uSun*vH,vGl);
   if(N.a>.03){ float bk=pow(max(dot(normalize(vW-uCam),uLum),0.),5.)*uLumI*(.4+.6*uLow)*cloudShade(vW); o+=c*uLumC*floor(bk*4.+by)/4.*.75; } o=fogged(o,vW); gl_FragColor=vec4(o,(.6)*gMist); }`;
 export const impD = IMPUV+`void main(){ if(texture2D(tImpC,impUv(.5)).a<.5) discard; gl_FragColor=vec4(1.); }`;
 export const plantD = `varying vec4 vK; float hash3(vec3 p){ p=fract(p*vec3(.1031,.1130,.1369)); p+=dot(p,p.yzx+33.33); return fract((p.x+p.y)*p.z); }`+CLUMP+`void main(){ float h; if(clump(h)<.5) discard; gl_FragColor=vec4(1.); }`;
@@ -225,6 +229,9 @@ vec3 mirrorWorld(vec3 P0,vec3 r,vec3 n,float by){ float k=1./max(length(r.xz),.1
   return c; }
 `;
 export const solidF = COMMON+MIRROR+`
+#ifdef VIS
+uniform float uVis;
+#endif
 uniform float uRoof;
 varying vec3 vW,vN,vC,vL,vM; varying float vE,vX,vS;
 // пиксельные текстуры: доски, черепица, кирпич, каменные блоки
@@ -251,8 +258,11 @@ void main(){
 #ifdef FADE
   if(vX>-.5) dotFade(vW);
 #endif
+#ifdef VIS
+  if(uVis<=bayer4(gl_FragCoord.xy)) discard; // лодка вдали проступает постепенно
+#endif
   vec3 n=normalize(vN), c=skin(vC); float h=hash3(floor(vL*8.)+5.);
-  if(n.y>.4&&(vE>-.004||vE<-.01)) c=mix(c,vec3(.86,.9,.98),step(h*.9+.06,uSnow)); c*=1.-.15*uWet;
+  if(n.y>.4&&(vE>-.004||vE<-.01)) c=mix(c,vec3(.86,.9,.98),step(h*.9+.06,uSnow)); { float as=ashK(vW.x); if(as>.01){ if(n.y>.3&&(vE>-.004||vE<-.01)&&vE<.5) c=mix(c,ASH*(.85+.4*h),step(h*.72+.22*(1.-n.y),as*.86)); else if(vE<=0.) c=mix(c,ASH*1.7,as*.16); } } c*=1.-.15*uWet;
   vec3 o=shade(c,n,vW,0.); float lit=0.;
   if(vE<-.01){ // краска, сталь и латунь: пиксельная маска решает, где отполировано, а где потёрто
     vec3 v=normalize(uCam-vW), t=abs(n.y)>.9?vec3(1.,0.,0.):vec3(0.,1.,0.); float by=bayer4(gl_FragCoord.xy), nv=max(dot(n,v),0.); vec2 px=floor(vec2(vL.x+vL.z*.7,vL.y+vL.z*.7)/.07); float wear=texture2D(uNoise,px*.0061+.13).r*.6+texture2D(uNoise,px*.029).g*.4, m=smoothstep(.34,.60,wear)*.8+.2; m*=.72+.28*step(.22,hash3(vec3(px,7.))); m*=1.-.55*step(.86,texture2D(uNoise,vec2(px.x*.011,px.y*.0009+.6)).g+.25*(1.-smoothstep(1.2,1.9,vL.y)));

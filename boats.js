@@ -13,7 +13,7 @@ export const FLEET={
   trawler:{v:0,r:5,w:2,crew:[[2.9,1.72,.6,'sailor'],[-4.2,1.72,-.4,'sailor']]},
   boat:{v:.35,r:2.4,w:.9,crew:[[-.35,.9,0,'fisher',1]]} };
 export function createBoats({solid,U,st,foc,chunks,small}){
-  const geoms=new Map(), pool=new Map(), byChunk=new Map(), live=[], crew=[], far=small?170:260, max=small?9:16; let ams=null;
+  const geoms=new Map(), pool=new Map(), byChunk=new Map(), live=[], crew=[], far=small?330:520, back=small?300:400, max=small?16:44, men=small?170:260; let fresh=true; /* far и back: до куда видно лодки впереди и позади, men: до куда видно людей в них */ let ams=null;
   const geom=(k,v)=>{ const id=k+v; if(!geoms.has(id)){ const b=new Builder(); b.keep=1; b.put(homeModel(k,v),0,0,0,0); geoms.set(id,b.geometry()); } return geoms.get(id); };
   const take=(k,v)=>{ const id=k+v, L=pool.get(id)||pool.set(id,[]).get(id), o=L.pop()||solid(geom(k,v)); o.visible=true; o.rotation.order='YXZ'; return o; }, give=q=>{ if(!q.o) return; q.o.visible=false; pool.get(q.kind+q.vr).push(q.o); q.o=null; };
   // вода по всей ширине лодки, без домов рядом
@@ -28,13 +28,13 @@ export function createBoats({solid,U,st,foc,chunks,small}){
       else q.a=h.ry; if(q.B-q.A<8){ if(h.kind==='gondola') continue; q.still=true; q.a=h.ry; } out.push(q); } return out; }
   // катера ходят посередине каналов, пригнувшись под мостами
   function canals(){ const c=K.CITIES[0], E=K.CANAL.E-24, r=rng(77), out=[]; for(const s of [-1,1]) for(const A of K.canalA(s)) for(const k of A<100?[-1,1]:[0]){ const q=make(null,'sloop',c.x+k*E/2+(r()-.5)*E*.5,s*A,K.CANAL.Y-.12,k<0?c.x-E:k?c.x+8:c.x-E,k<0?c.x-8:c.x+E,r); q.x=Math.max(q.A,Math.min(q.B,q.x)); out.push(q); } return out; }
-  return { crew, live, reset(){ for(const L of byChunk.values()) L.forEach(give); byChunk.clear(); ams?.forEach(give); ams=null; live.length=0; crew.length=0; },
+  return { crew, live, reset(){ for(const L of byChunk.values()) L.forEach(give); byChunk.clear(); ams?.forEach(give); ams=null; live.length=0; crew.length=0; fresh=true; },
     step(dt){ let n=0; const T=U.uTime.value; for(const [ci,L] of byChunk) if(!chunks.has(ci)){ L.forEach(give); byChunk.delete(ci); }
-      for(const ci of chunks.keys()) if(!byChunk.has(ci)&&Math.abs(ci*60+30-foc.x)<far+60&&n++<2) byChunk.set(ci,spawn(ci));
+      for(const ci of chunks.keys()) if(!byChunk.has(ci)&&Math.abs(ci*60+30-foc.x)<far+60&&(fresh||n++<2)) byChunk.set(ci,spawn(ci));
       const inA=Math.abs(foc.x-K.CITIES[0].x)<K.CANAL.E+far; if(inA&&!ams) ams=canals(); else if(!inA&&ams){ ams.forEach(give); ams=null; }
-      live.length=0; for(const L of [...byChunk.values(),ams||[]]) for(const q of L){ q.far=Math.hypot(q.x-foc.x,q.d); if(q.far<far) live.push(q); else give(q); } live.sort((a,b)=>a.far-b.far); for(const q of live.splice(max)) give(q);
-      crew.length=0; for(const q of live){ q.o??=take(q.kind,q.vr); q.ph+=dt; const want=q.dir>0?0:Math.PI;
+      live.length=0; for(const L of [...byChunk.values(),ams||[]]) for(const q of L){ q.far=Math.hypot(q.x-foc.x,q.d); q.on=q.far<(q.x<foc.x?back:far); if(q.on||q.o) live.push(q); } /* лишние дальние гаснут постепенно, а уже видимые уступают место последними, иначе лодки мигают */ live.sort((a,b)=>(b.on-a.on)||a.far-(a.o?60:0)-b.far+(b.o?60:0)); live.forEach((q,i)=>{ q.on&&=i<max; q.vis=fresh?+q.on:Math.max(0,Math.min(1,(q.vis||0)+(q.on?dt:-dt)/1.8)); if(q.vis<=0&&!q.on) give(q); }); for(let i=live.length;i--;) if(!live[i].on&&!live[i].o) live.splice(i,1); fresh=false;
+      crew.length=0; for(const q of live){ q.o??=take(q.kind,q.vr); q.o.vis=q.vis; q.ph+=dt; const want=q.dir>0?0:Math.PI;
         if(!q.still&&q.F.v){ const end=q.dir>0?q.B-q.x:q.x-q.A; if(end<.4&&!q.turn){ q.turn=1; q.dir=-q.dir; } if(q.turn){ const to=q.dir>0?0:Math.PI, e=to-q.a; q.v0*=Math.exp(-dt*2); q.a+=Math.sign(e)*Math.min(Math.abs(e),dt*.42); if(Math.abs(to-q.a)<.01) q.turn=0; } else q.v0+=(q.v*Math.min(1,.25+Math.max(0,end)/6)-q.v0)*Math.min(1,dt*.8); if(!q.turn) q.x+=q.dir*q.v0*dt; }
         const a=q.a-Math.atan(pathD(q.x))*(q.still?0:1), z=q.still?(q.h?q.h.z:pathZ(q.x)+q.d):pathZ(q.x)+q.d, y=q.y+Math.sin(q.ph*1.1)*.03, C=Math.cos(a), S=Math.sin(a), rl=Math.sin(q.ph*.9)*.018, pt=Math.sin(q.ph*.7+1)*.008; q.z=z; q.o.position.set(q.x,y,z); q.o.rotation.set(rl,a,pt);
-        const nose=st.x-q.x, near=nose>-46&&nose<66&&st.v>1; for(const m of q.men){ const [cx,cy,cz,,sit]=m.c; m.blink-=dt; if(m.blink<-.14) m.blink=1.6+Math.random()*4; const wave=near&&m.fr, look=wave?(q.d>0?Math.PI/2:-Math.PI/2):a+(m.row?0:Math.sin(m.ph+T*.12)*.9);
+        const nose=st.x-q.x, near=nose>-46&&nose<66&&st.v>1; if(q.far<men&&q.vis>.5) for(const m of q.men){ const [cx,cy,cz,,sit]=m.c; m.blink-=dt; if(m.blink<-.14) m.blink=1.6+Math.random()*4; const wave=near&&m.fr, look=wave?(q.d>0?Math.PI/2:-Math.PI/2):a+(m.row?0:Math.sin(m.ph+T*.12)*.9);
           Object.assign(m.q,{x:q.x+cx*C+cz*S,y:y+cy-(sit?(q.kind==='sloop'?.3:.55):0)+cx*pt,z:z-cx*S+cz*C,a:look,kind:m.kind,f:1,stp:wave?4+(Math.floor(T*3.2+m.n)&1):m.row&&q.v0>.15?6+(Math.sin(T*2.1+m.ph)>0?1:0):m.blink<0?1:0}); crew.push(m.q); } } } }; }

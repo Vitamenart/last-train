@@ -1,13 +1,14 @@
 // ЛЮДИ НА СТАНЦИЯХ: плоские рисунки из people.js, всегда лицом к камере. Какой из пяти поворотов показать, решает угол
 // между тем, куда человек смотрит, и камерой. Все люди это один рисунок-таблица и один вызов отрисовки
 import * as THREE from './three.module.js';
+import { spans, STEP } from './ghat.js';
 import * as G from './shaders.js';
 import * as P1 from './people.js'; /* import * as P2 from './people2.js'; */
 import * as K from './world.js'; import { homesFor, Builder } from './build.js'; import * as M2 from './umbrella.js'; import { SEATS, PXS, ROOM, DOORSET } from './seats.js';
 const { rng, pathZ, pathD, trackY, GARES, LOOSE } = K;
 
 // половина длины платформ, как в stations.js и tour.js: новому вокзалу нужна строка здесь
-const PLAT={ams:66,koln:70,berlin:78,warsaw:66,moscow:82,kazan:62,ekb:62,astana:80,almaty:58,beijing:80,lhasa:58,delhi:68,cairo:66,istanbul:58,milan:80,paris:74,antwerp:66};
+const PLAT={ams:66,koln:70,berlin:78,warsaw:66,moscow:82,kazan:62,ekb:62,astana:80,almaty:58,beijing:80,lhasa:58,delhi:68,cairo:66,tehran:66,istanbul:58,milan:80,paris:74,antwerp:66};
 // ДВА ВИДА ЛЮДЕЙ: 0 большеголовые, 1 стройные. Одни и те же люди, разные рисунки. DROP: на сколько точек опустить рисунок при каждом наклоне, high: верх головы над землёй в десятых метра
 const LOOKS=[{P:P1,PX:.1,DROP:[0,0,1,2,7],high:(v,kid)=>18-[0,1,3,5][v]-(kid?2:0)} /* СТРОЙНЫЕ, второй вид, отложен 30 декабря. Чтобы вернуть: снять комментарии здесь, в import выше, в game.js (setPeople) и в index.html (выбор «Люди»)
   ,{P:P2,PX:P2.PX,DROP:P2.DROP,high:(v,kid)=>(27-P2.LIFT[v]-(kid?5:0))*P2.PX*10} */];
@@ -130,8 +131,8 @@ export function createCrowd({scene,U,st,wx,foc,cam,small,train,solid,chunks,insi
   const dry=(x,z)=>{ const y=K.height(x,z); return y>K.waterAt(x,z,K.biomeAt(x,z,{}).water)+.12&&!K.brookAt(x,z,1.5); }, off=(x,z)=>Math.abs(z-pathZ(x));
   // у каждого идущего своя дорожка: ни у кого в том же месте нет второго человека, поэтому навстречу друг сквозь друга не ходят
   // ДИКИЕ МЕСТА: какая доля людей остаётся в биоме. Чего нет в списке, там людей как обычно. Города, вокзалы и катки не меняются
-  const WILD={ /* пустыни */ 'Китай, пустыня':.10,'Дюны Дуньхуана':.10,'Солёные озёра Цинхая':.10,'Турфан':.22,'Чарынский каньон':.12,'Петра':.20,'Раджастхан':.35,'Египет':.55, /* степь */ 'Казахстан':.18,'Озеро Балхаш':.18,'Астана':.35,'Каппадокия':.5,
-    /* леса и болота */ 'Тайга Предуралья':.12,'Болота Полесья':.10,'Бамбуковый лес':.15,'Польша':.25,'Трансильвания':.18,'Озёрный край':.22,'Русская равнина':.5,'Западная Сибирь':.14,'Снежный край':.18,'Екатеринбург':.4, /* высокие горы */ 'Тянь-Шань':.18,'Гималаи':.15,'Тибет':.35,'Альпийский перевал':.2 };
+  const WILD={ /* пустыни */ 'Китай, пустыня':.10,'Дюны Дуньхуана':.10,'Солёные озёра Цинхая':.10,'Турфан':.22,'Чарынский каньон':.12,'Пустыня Лут':.25,'Раджастхан':.35, /* степь */ 'Казахстан':.18,'Озеро Балхаш':.18,'Астана':.35,'Каппадокия':.5,
+    /* леса и болота */ 'Тайга Предуралья':.12,'Болота Полесья':.10,'Бамбуковый лес':.15,'Польша':.25,'Трансильвания':.18,'Озёрный край':.22,'Русская равнина':.5,'Западная Сибирь':.14,'Снежный край':.18,'Екатеринбург':.4, /* высокие горы */ 'Тянь-Шань':.18,'Гималаи':.15,'Тибет':.35,'Озеро Ван':.4,'Альпийский перевал':.2 };
   const wildAt=x=>K.cityAt(x)||crowd1?1:WILD[K.BIOMES[K.biomeI(x)].name]??1; let crowd1=false;
   function people(ci){ const r=rng(ci*53+19), wd=wildAt(ci*60+30), few=()=>wd<1&&r()>wd, out=[], x0=ci*60, H=[ci-1,ci,ci+1].flatMap(c=>homesFor(c,60)), old=[...(folk.get(ci-1)||[]),...(folk.get(ci+1)||[])], near=(x,z)=>H.some(h=>h.kind!=='farsky'&&Math.hypot(h.x-x,h.z-z)<(h.rad||4)*.8+.4);
     const busy=(d,A,B)=>[old,out].some(l=>l.some(q=>Math.abs(q.d-d)<.95&&A-1.1<q.B&&B+1.1>q.A)), mk=(x,d,o)=>{ const A=o.A??x, B=o.B??x; if(busy(d,A,B)) return null; const z=pathZ(x)+d, q={x,z,d,A,B,kind:r()*997|0,home:d>0?Math.PI/2:-Math.PI/2,a:r()*6.28,look:0,t:r()*6,v:.8+r()*.4,dir:r()<.5?-1:1,mv:false,ph:r()*9,blink:r()*4,sleep:.25+r()*1.05,wet:r(),fr:r()<.6,y:K.height(x,z)+.02,n:r()*8|0,f:0,...o}; q.look=q.face??q.a; out.push(q); return q; };
@@ -151,10 +152,12 @@ export function createCrowd({scene,U,st,wx,foc,cam,small,train,solid,chunks,insi
     // РАБОТНИКИ: у фабрик, кранов и складов, на полях, на рисовых террасах, бригады у пути
     const crew=(x,d,k,o={})=>{ const z=pathZ(x)+d; if(near(x,z)||GARES.some(g=>Math.abs(x-g.x)<g.L+12&&Math.abs(d)<34)||K.busy(x,2)&&Math.abs(d)<12) return null; return mk(x,d,{kind:hire(k,r),work:r()<.62,fr:r()<.5,sleep:9,wet:9,...o}); };
     for(const h of homesFor(ci,60)){ const J=PLANT[h.kind]; if(!J||h.dead||off(h.x,h.z)>150) continue; const s=h.z>pathZ(h.x)?-1:1; for(let i=J[1]+(r()*2|0);i>0;i--){ const x=h.x+(r()-.5)*h.rad*2, z=h.z+s*(h.rad*.82+1.2+r()*Math.min(7,h.rad)), d=z-pathZ(x); if(!dry(x,z)) continue; if(r()<.36){ let A=x, B=x; const good=X=>{ const Z=pathZ(X)+d; return !near(X,Z)&&dry(X,Z); }; while(x-A<14&&good(A-1.5)) A-=1.5; while(B-x<14&&good(B+1.5)) B+=1.5; crew(x,d,J[0],{A,B,walk:B-A>4,work:false}); } else crew(x,d,J[0]); } }
-    const land=K.BIOMES[K.biomeI(x0+30)].name, south=/Ганга|Раджастхан|Керала|Шри-Ланка|Египет|Петра/.test(land), east=/Пекин|Китай|Бамбук/.test(land);
+    const land=K.BIOMES[K.biomeI(x0+30)].name, south=/Ганг|Раджастхан|Керала|Чайные|Бенгал|Инда|Лут|Иранское/.test(land), east=/Пекин|Китай|Бамбук/.test(land);
     for(const f of K.CROPS) if(Math.abs(x0+30-f.x)<f.L+30) for(let i=0;i<6;i++){ const x=x0+3+i*9+r()*6, inn=f.kind===0&&i%3===2, d=f.s*(inn?16.5+r()*7:11+r()*2.6); if(Math.abs(x-f.x)>f.L-3||r()<.25||r()>Math.sqrt(wd)||!dry(x,pathZ(x)+d)) continue; crew(x,d,south?'farmerS':east?'rice':'farmer',{sleep:.3+r()*.4,face:f.s>0?-Math.PI/2:Math.PI/2,work:r()<.8}); }
     for(const f of K.SITES) if(f.t==='rice'&&Math.abs(x0+30-f.x)<f.L) for(let i=0;i<9;i++){ const x=x0+r()*58, d=(r()<.5?-1:1)*(10+r()*r()*60); if(Math.abs(K.height(x,pathZ(x)+d)-K.height(x+.8,pathZ(x)+d))<.2) crew(x,d,'rice',{sleep:.4,work:r()<.85}); }
     if(!c&&rng(ci*97+5)()<.035){ const x=x0+12+r()*30, s=r()<.5?-1:1; if(free(x,s*7)&&free(x+4,s*7)) for(let i=0;i<3;i++) crew(x+i*2.1,s*(6.6+(i&1)*1.2),'rail',{work:i<2,fr:true,face:s>0?Math.PI/2:-Math.PI/2}); }
+    // ночь огней: на ступенях у Ганга стоят и разговаривают люди, y берётся у ступеней, а не у земли
+    for(const f of K.SITES) if(f.gh) for(const [mx] of spans(f)) if(mx>=x0&&mx<x0+60){ const q=rng((mx|0)+7), n=5+(q()*4|0); for(let i=0;i<n;i++){ const k=i%2?(q()*4|0)*2+1:9+(q()*3|0), o=STEP.o+(k+.5)*STEP.d, x=mx-11+(i+.5)*22/n+(q()-.5), d=f.s*o, h={y:f.y+(k+1)*STEP.h+.02,sleep:9,fr:q()<.3}; const a=mk(x,d,{...h,face:q()<.7?(f.s>0?Math.PI/2:-Math.PI/2):q()*6.28}); if(a&&q()<.5) group(a,mk(x+1.3,d,{...h,face:Math.PI})); } }
     // у переезда ждут пешеходы
     for(const f of K.SITES) if(f.t==='road'&&f.x>=x0&&f.x<x0+60&&!f.sea) for(const s of [-1,1]) for(let i=0;i<2;i++) if(r()<(lived||c?.75:.35)&&!few()){ const d=s*(6.6+r()*1.8), x=(f.str?f.x:K.roadX(f,pathZ(f.x)+d))+(r()<.5?-1:1)*((f.str?3.7:2.8)+1+r()*2); if(Math.abs(x-f.x)<40&&dry(x,pathZ(x)+d)&&!near(x,pathZ(x)+d)&&!GARES.some(g=>Math.abs(x-g.x)<g.L+12)) mk(x,d,{fr:true,face:d>0?Math.PI/2:-Math.PI/2}); }
     return out; }
