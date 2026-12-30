@@ -7,7 +7,7 @@ import { addFinds } from './finds.js';
 import { PLACES } from './places.js';
 import { canals } from './canals.js'; import { findWindows } from './winlight.js';
 import { gare, addStations, stationShapes } from './stations.js'; import { addTour } from './tour.js'; import { addHulls } from './hulls.js';
-import { BAYS, GAP, ARM } from './seats.js'; import { streetShapes, streets, railLight, crossLight, gateBox } from './street.js';
+import { BAYS, GAP, ARM, hasDoor } from './seats.js'; import { streetShapes, streets, railLight, crossLight, gateBox } from './street.js';
 const M=new THREE.Matrix4(), Q=new THREE.Quaternion(), E=new THREE.Euler(), P=new THREE.Vector3(), S=new THREE.Vector3(), C=new THREE.Color(), V=new THREE.Vector3(), N3=new THREE.Matrix3();
 const geo = {}, RUST=new THREE.Color('#7a4a34');
 const flat = g => { const n=g.index?g.toNonIndexed():g; n.computeVertexNormals(); return n; };
@@ -415,7 +415,7 @@ function cab(b){ const I=(x,y,z,w,h,d,c,m=INNER)=>b.box(x,y,z,w,h,d,c,m), X=(x,y
   b.add('cyl8',-5.1,3.88,0,.15,.2,.15,'#ffe0a0',OWN); I(-5.1,3.98,0,.05,.1,.05,'#2b2933'); }
 // ---------- ВНУТРИ ВАГОНА ----------  людей пока нет, только обстановка
 function cabin(b,o){ const I=(x,y,z,w,h,d,c)=>b.box(x,y,z,w,h,d,c,INNER), T=(k,x,y,z,a,e,c2,c,m=INNER)=>b.add(k,x,y,z,a,e,c2,c,m), W1=o.gear?'#b98f62':'#d2ac78', W2=o.gear?'#8f6646':'#a87650';
-  I(0,1.15,0,9.2,.14,2.56,o.gear?'#5f4438':'#7a3a34'); I(0,3.1,0,9.2,.04,2.4,'#d8c6a4'); for(const e of [-1,1]) I(e*4.57,1.29,0,.05,1.8,2.4,W1); b.both(s=>{ I(0,1.29,s*1.265,9.1,.64,.03,W1); for(let i=0;i<8;i++) I(-4.55+i*1.3,1.95,s*1.215,.27,1.13,.03,W2); });
+  I(0,1.15,0,9.2,.14,2.56,o.gear?'#5f4438':'#7a3a34'); I(0,3.1,0,9.2,.04,2.4,'#d8c6a4'); for(const e of o.last?[1]:[-1,1]) I(e*4.57,1.29,0,.05,1.8,2.4,W1); b.both(s=>{ I(0,1.29,s*1.265,9.1,.64,.03,W1); for(let i=0;i<8;i++) I(-4.55+i*1.3,1.95,s*1.215,.27,1.13,.03,W2); });
   for(let i=0;i<4;i++){ const x=-3.25+i*2.2; T('cyl8',x,3.03,0,.16,.1,.16,'#ffe0a0',OWN); }
   // занавески по краям окон
   b.both(s=>{ for(let i=0;i<7;i++){ const x=-3.9+i*1.3; if((i*5+(s>0?2:0))%7===3) continue; for(const q of [-1,1]) I(x+q*.46,2.05,s*1.19,.12,1,.05,o.gear?'#b8894a':'#c9553f'); I(x,3,s*1.19,1,.08,.06,o.gear?'#8c6636':'#9c3a30'); } });
@@ -426,14 +426,21 @@ function cabin(b,o){ const I=(x,y,z,w,h,d,c)=>b.box(x,y,z,w,h,d,c,INNER), T=(k,x
   else { for(const s of [-1,1]){ I(ARM.x,1.46,s*ARM.z,.58,.3,.56,'#5a7d72'); I(ARM.x+.3,1.5,s*ARM.z,.16,.8,.6,'#4f7066'); } I(-3.86,1.29,-1.04,.56,.76,.44,W2); } }
 // стёкла: отдельный прозрачный слой, в нём отражается мир
 export function glassGeo(i){ const p=[], n=[], add=(x,y,z,w,h,N)=>{ const c=N[2]?[[-w,-h,0],[w,-h,0],[w,h,0],[-w,h,0]]:[[0,-h,-w],[0,-h,w],[0,h,w],[0,h,-w]]; for(const k of [0,1,2,0,2,3]){ p.push(x+c[k][0],y+c[k][1],z+c[k][2]); n.push(...N); } };
-  for(const s of [-1,1]){ if(i>1){ for(let q=0;q<7;q++) add(-3.9+q*1.3,2.52,s*1.35,.52,.575,[0,0,s]); for(const e of [-1,1]) add(e*5.65,2.63,s*1.5,.25,.32,[0,0,s]); } else if(!i) for(const x of [-5.71,-4.49]) add(x,3.5,s*1.36,.54,.57,[0,0,s]); }
+  for(const s of [-1,1]){ if(i>1){ for(let q=0;q<7;q++) add(-3.9+q*1.3,2.52,s*1.35,.52,.575,[0,0,s]); for(const e of [-1,1]) if(hasDoor(i,s,e)) add(e*5.65,2.63,s*1.5,.25,.32,[0,0,s]); if(i===3&&s<0) for(const q of [-1,0,1]) add(-6.37,(PANO.y0+PANO.y1)/2,q*.655,.31,(PANO.y1-PANO.y0)/2,[-1,0,0]); } else if(!i) for(const x of [-5.71,-4.49]) add(x,3.5,s*1.36,.54,.57,[0,0,s]); }
   const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(p,3)); g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3)); return g; }
 
+// хвост последнего вагона: пустая гостиная за широким окном, размеры окна те же, что внутри (rooms.js, задняя стена)
+export const PANO={z:.98,y0:1.92,y1:3.06};
+function lounge(b,o,h){ const {z:Z,y0,y1}=PANO, X=-h+.06, I=(x,y,z,w,hh,d,c,m=INNER)=>b.box(x,y,z,w,hh,d,c,m);
+  b.both(s=>{ b.box(-5.5,1.15,s*1.34,1.8,1.05,.12,o.body).box(-5.475,2.2,s*1.29,1.75,.95,.12,o.body); b.box(X,1.15,s*(Z+.18),.12,2,.36,o.body); I(-5.45,1.29,s*1.22,1.7,1.82,.03,'#8a5f42'); });
+  b.box(X,1.15,0,.12,y0-1.15,2*Z,o.body).box(X,y1,0,.12,3.15-y1,2*Z,o.body);
+  /* рама и переплёт */ b.box(X-.06,y0-.09,0,.14,.09,2*Z+.2,BR).box(X-.05,y1-.01,0,.12,.08,2*Z+.2,o.rib).both(s=>b.box(X-.05,y0,s*(Z+.04),.12,y1-y0,.09,o.rib).box(X-.03,y0,s*.33,.07,y1-y0,.05,o.rib)); b.box(X-.03,2.62,0,.06,.045,2*Z,o.rib);
+  /* внутри: пол, ковёр, потолок, столик, шторы, лампа */ I(-5.45,1.15,0,1.75,.14,2.44,'#6a4a38'); I(-5.3,1.29,0,1.9,.02,1.5,'#7a3a40'); I(-5.45,3.1,0,1.75,.04,2.4,'#d8c6a4'); b.add('cyl12',-5.62,1.83,0,.24,.04,.24,'#94603a',INNER); I(-5.62,1.31,0,.06,.52,.06,'#4a3226'); I(-5.55,1.86,.08,.09,.09,.09,'#4f7a86'); b.both(s=>I(X+.13,y0,s*(Z-.07),.06,y1-y0,.2,'#b8894a')); b.add('cyl8',-5.3,2.98,0,.16,.1,.16,'#ffe0a0',OWN); }
 function car(o){ const b=start(), L=12.8, h=L/2, body=o.body; b.box(0,.85,0,L,.3,2.4,DK2);
   // кузов пустой внутри: торцы сплошные, между ними стены с настоящими окнами
-  for(const e of [-1,1]) b.box(e*5.5,1.15,0,1.8,1.05,2.8,body).box(e*5.475,2.2,0,1.75,.95,2.7,body); b.box(0,3.15,0,L,.3,2.8,body); b.both(s=>{ b.box(0,1.15,s*1.34,9.2,.8,.12,body); for(let i=0;i<8;i++) b.box(-4.55+i*1.3,1.95,s*1.29,.28,1.2,.12,body); b.box(0,3.08,s*1.29,9.2,.08,.12,body); }); cabin(b,o); b.both(s=>{ b.box(0,1.9,s*1.42,L,.08,.07,BR).box(0,3.18,s*1.42,L,.07,.06,BR).box(0,1.12,s*1.42,L,.1,.08,DK); for(let i=0;i<13;i++) b.box(-h+.9+i*(L-1.8)/12,1.25,s*1.42,.07,.62,.05,o.rib); 
+  for(const e of o.last?[1]:[-1,1]) b.box(e*5.5,1.15,0,1.8,1.05,2.8,body).box(e*5.475,2.2,0,1.75,.95,2.7,body); if(o.last) lounge(b,o,h); b.box(0,3.15,0,L,.3,2.8,body); b.both(s=>{ b.box(0,1.15,s*1.34,9.2,.8,.12,body); for(let i=0;i<8;i++) b.box(-4.55+i*1.3,1.95,s*1.29,.28,1.2,.12,body); b.box(0,3.08,s*1.29,9.2,.08,.12,body); }); cabin(b,o); b.both(s=>{ b.box(0,1.9,s*1.42,L,.08,.07,BR).box(0,3.18,s*1.42,L,.07,.06,BR).box(0,1.12,s*1.42,L,.1,.08,DK); for(let i=0;i<13;i++) b.box(-h+.9+i*(L-1.8)/12,1.25,s*1.42,.07,.62,.05,o.rib); 
     for(let i=0;i<7;i++){ const x=-3.9+i*1.3; b.box(x,2.8,s*1.385,1.02,.045,.04,o.rib).box(x-.53,1.98,s*1.37,.05,1.12,.06,o.rib).box(x+.53,1.98,s*1.37,.05,1.12,.06,o.rib); }
-    for(const x of [-h+.75,h-.75]) b.box(x,1.2,s*1.41,.95,1.95,.08,o.door).box(x,2.3,s*1.46,.5,.65,.05,WIN,1).box(x+.4,1.7,s*1.47,.06,.7,.06,BR).box(x,.72,s*1.4,1,.08,.4,ST2).box(x,.42,s*1.5,1,.08,.4,ST2);
+    for(const x of [-h+.75,h-.75]) if(!hasDoor(o.last?3:2,s,x)) b.box(x,2.02,s*1.375,1.5,.05,.05,o.rib).box(x,3.02,s*1.375,1.5,.05,.05,o.rib).box(x-.73,2.02,s*1.375,.05,1.05,.05,o.rib).box(x+.73,2.02,s*1.375,.05,1.05,.05,o.rib); else b.box(x,1.2,s*1.41,.95,1.95,.08,o.door).box(x,2.3,s*1.46,.5,.65,.05,WIN,1).box(x+.4,1.7,s*1.47,.06,.7,.06,BR).box(x,.72,s*1.4,1,.08,.4,ST2).box(x,.42,s*1.5,1,.08,.4,ST2);
     // под вагоном: баки, аккумуляторы, баллоны
     b.box(-.9,.32,s*1.02,1.5,.52,.5,ST2).box(-.9,.4,s*1.29,1.2,.3,.04,DK).tubeX(1.2,.6,s*1,.25,1.9,o.tank,'cyl12').tubeX(.5,.6,s*1,.27,.07,ST).tubeX(1.9,.6,s*1,.27,.07,ST).box(-1.35,.6,s*1.32,.12,.1,.05,'#62e08a',OWN); });
   // крыша
@@ -443,8 +450,8 @@ function car(o){ const b=start(), L=12.8, h=L/2, body=o.body; b.box(0,.85,0,L,.3
   if(o.gear){ const r=rng(9), c=['#7d5238','#59664a','#9a7a4c','#634650']; for(let i=0;i<8;i++) b.box(-4.6+i*.78,top,-.45+r()*.9,.6+r()*.3,.35+r()*.4,.7+r()*.5,c[r()*4|0],0); b.rail(-5.1,1.6,top+.35,1.1,ST).rail(-5.1,1.6,top+.35,-1.1,ST).tubeX(3,top+.35,0,.42,1.7,'#5f7f95').tubeX(2.5,top+.35,0,.45,.08,ST).tubeX(3.5,top+.35,0,.45,.08,ST); }
   b.box(4.6,top,0,1.3,.42,1.4,ST).tubeY(4.6,top+.42,0,.45,.05,DK2,'cyl12'); b.tubeY(5.6,top-.1,.6,.12,.8,DK2).tubeY(5.6,top+.7,.6,.2,.1,DK2); if(o.solar) b.tubeY(3.4,top,.5,.04,1.5,DK2,'cyl6').tubeY(3.4,top,-.5,.04,1.1,DK2,'cyl6');
   // торцы: гармошка перехода, буфера, хвостовые огни
-  for(const s of [-1,1]){ b.box(s*(h+.02),2.3,1,.06,.6,.5,WIN,1).box(s*(h+.02),2.3,-1,.06,.6,.5,WIN,1); buffers(b,s*(h-.1),s); if(!(o.last&&s<0)) for(let i=0;i<3;i++) b.box(s*(h+.08+i*.14),1.2,0,.08,2.05,1.25,i%2?ST2:DK2,0); }
-  if(o.last) b.box(-h-.02,1.25,0,.08,1.9,.9,o.door).box(-h-.06,2.3,0,.05,.6,.5,WIN,1).both(s=>b.box(-h-.08,3.1,s*1.05,.12,.24,.3,'#ff4030',OWN).box(-h-.08,1.35,s*1.15,.12,.2,.26,'#ff4030',OWN)).ladder(-h-.1,1.2,.72,2.4);
+  for(const s of [-1,1]){ if(!(o.last&&s<0)) b.box(s*(h+.02),2.3,1,.06,.6,.5,WIN,1).box(s*(h+.02),2.3,-1,.06,.6,.5,WIN,1); buffers(b,s*(h-.1),s); if(!(o.last&&s<0)) for(let i=0;i<3;i++) b.box(s*(h+.08+i*.14),1.2,0,.08,2.05,1.25,i%2?ST2:DK2,0); }
+  if(o.last) b.both(s=>b.box(-h-.08,3.1,s*1.05,.12,.24,.3,'#ff4030',OWN).box(-h-.08,1.35,s*1.15,.12,.2,.26,'#ff4030',OWN));
   bogie(b,4.1); bogie(b,-4.1); return b.unstick().geometry(VX); }
 
 export function trainParts(){ return [ {g:loco(),len:LOCO.len}, {g:tender(),len:7.6}, {g:car({body:'#2c5148',rib:'#3c6a5c',door:'#244239',tank:'#8d9099',solar:1}),len:13.5}, {g:car({body:'#7f352e',rib:'#9c4a3d',door:'#652a26',tank:CU,gear:1,last:1}),len:13.5} ]; }

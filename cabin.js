@@ -5,14 +5,14 @@ import { Vox } from './build.js';
 import { COMMON } from './shaders.js';
 import { BIOMES } from './world.js';
 import { bakeAO } from './ao.js';
-import { BAYS, PXS } from './seats.js';
+import { BAYS, PXS, DOORSET } from './seats.js';
 
 import { details, MOVERS, SPOTS, POSES, STEPS, DIALS, RADIO } from './cabfit.js';
 import { kit, shell, gable, part, leaf, bay, wagon, tender, cab, stairs, both, FL, CF, EYE, WX, PLAIN, WOOD, CLOTH, WALL, METAL, RUG, MAPT, LEAF, LIGHT, FIRE, LACQ, BOOKS, OAK, DARK, PINE, BRASS, IRON, STEEL, RED, CREAM, GREEN } from './rooms.js';
 const MAP=[.55,.965,1.62,.56]; // карта на столе: центр x, z, ширина, глубина
 const LAMPS=[[-5.5,3.12,.55],[-3.25,3.02,0],[-1.05,3.02,0],[1.15,3.02,0],[3.35,3.02,0],[5.5,3.12,0]], STOVE=[-.35,1.75,-.62];
 
-function model(){ const k0=kit(), {b,solid,T,B,block,pipe,ring,bag,mug}=k0; shell(k0,{doors:[[1,0],[-1,.55]],sideDoors:[[-1,5.65],[1,-5.65],[1,5.65]]}); for(const [x,o,w] of [[4.58,0,.42],[-4.58,.55,.4]]){ part(k0,x,o,w); gable(k0,x,0); }
+function model(){ const k0=kit(), {b,solid,T,B,block,pipe,ring,bag,mug}=k0; shell(k0,{doors:[[1,0],[-1,.55]],sideDoors:DOORSET[2]}); for(const [x,o,w] of [[4.58,0,.42],[-4.58,.55,.4]]){ part(k0,x,o,w); gable(k0,x,0); }
   // передний тамбур: вешалка, сапоги, инструмент, огнетушитель
   B(LACQ,5.0,2.72,-1.23,.62,.1,.05,DARK); for(const [i,c] of ['#4a5a3e','#7a4632','#39465e'].entries()){ const x=4.82+i*.18; pipe([[x,2.74,-1.2],[x,2.7,-1.12]],.012,BRASS); T(CLOTH,'cone',x,2.28,-1.1,.12,.86,.085,c); T(CLOTH,'cyl8',x-.075,2.3,-1.08,.036,.62,.04,c,0,0,-.08); T(CLOTH,'cyl8',x+.075,2.3,-1.08,.036,.62,.04,c,0,0,.08); if(i!==1) T(CLOTH,'dome',x,2.78,-1.1,.1,.09,.1,i?'#2f3848':'#8a6a48'); } for(let i=0;i<4;i++){ const x=4.75+i*.17; T(PLAIN,'cyl8',x,FL+.17,-1.12,.052,.34,.06,i<2?'#2d2a30':'#5d3b28'); B(PLAIN,x,FL,-1.04,.1,.08,.22,i<2?'#2d2a30':'#5d3b28'); }
   T(METAL,'cyl12',4.8,1.72,1.12,.085,.46,.085,'#b5372f'); T(METAL,'cyl8',4.8,2.0,1.12,.035,.12,.035,IRON); pipe([[4.8,2.02,1.12],[4.92,1.96,1.1],[4.92,1.62,1.1]],.014,IRON,PLAIN); B(LACQ,6.05,2.1,1.24,.4,.7,.02,OAK); pipe([[5.95,2.15,1.2],[5.95,2.72,1.2]],.018,'#a87a4c',PLAIN); B(METAL,5.95,2.66,1.18,.2,.08,.06,STEEL); pipe([[6.12,2.2,1.2],[6.12,2.7,1.2]],.014,STEEL); T(METAL,'cyl6',6.12,2.72,1.2,.05,.03,.05,STEEL,1.57);

@@ -3,7 +3,7 @@
 import * as THREE from './three.module.js';
 import * as G from './shaders.js';
 import * as P1 from './people.js'; /* import * as P2 from './people2.js'; */
-import * as K from './world.js'; import { homesFor, Builder } from './build.js'; import * as M2 from './umbrella.js'; import { SEATS, PXS, ROOM } from './seats.js';
+import * as K from './world.js'; import { homesFor, Builder } from './build.js'; import * as M2 from './umbrella.js'; import { SEATS, PXS, ROOM, DOORSET } from './seats.js';
 const { rng, pathZ, pathD, trackY, GARES, LOOSE } = K;
 
 // половина длины платформ, как в stations.js и tour.js: новому вокзалу нужна строка здесь
@@ -39,9 +39,9 @@ export function walkers(L,dt){ for(const q of L){ q.x0=q.x; q.w0=q.w; } const ne
     for(const o of q.solid) if(Math.abs(q.x-o[0])<o[2]&&Math.abs(q.w-o[1])<.5){ if(Math.abs(q.w0-o[1])>=.5) q.w=o[1]+(q.w0<o[1]?-.5:.5); else if(Math.abs(q.x0-o[0])>=o[2]) q.x=q.x0; } } } // раздвигаются плавно, без скачков
 
 // ДВЕРИ: места по длине от середины вокзала, когда поезд стоит у платформы. Перед ними не встают
-export const DOORS=[[28.95,5.65],[28.95,-5.65],[42.45,5.65],[42.45,-5.65]], DOORX=DOORS.map(([d,e])=>16.1-d+e);
+export const DOORS=[2,3].flatMap(r=>DOORSET[r].map(([s,e])=>({s,x:16.1-(r===2?28.95:42.45)+e}))), DOORX=[...new Set(DOORS.map(d=>d.x))];
 // ПОСАДКА: двери открылись, сначала выходят приехавшие, потом по очереди заходят те, кто ждал. B живёт, пока стоит поезд
-export function arrive(L,ride,at,r,first){ const D=[]; for(const s of [-1,1]) for(const x of DOORX) D.push({x:x+at,s,out:[],q:[],t:r()*.6});
+export function arrive(L,ride,at,r,first){ const D=[]; for(const {s,x} of DOORS) D.push({x:x+at,s,out:[],q:[],t:r()*.6});
   if(!first&&ride.length) for(let n=Math.min(ride.length,5+(r()*5|0));n>0;n--) D[r()*D.length|0].out.push(ride.splice(r()*ride.length|0,1)[0]);
   const free=L.filter(q=>!q.mode&&q.kind<JOB); let room=Math.max(0,ROOM-ride.length); for(let k=0;k<2;k++) for(const d of [...D].sort(()=>r()-.5)){ if(room<=0||k&&r()<.45) continue; let b=null, bs=16; for(const q of free){ if(q.mode||q.s!==d.s) continue; const c=Math.abs(q.x-d.x)+(q.w>4.4?7:0)+r()*3; if(c<bs){ bs=c; b=q; } } if(!b) continue; room--; const e=b.x>d.x?1:-1, k2=d.q.filter(q=>q.side===e).length; b.side=e; b.late=0; Object.assign(b,{mode:'queue',mv:true,goal:[d.x+e*(1.35+k2*1.2),3.2],door:d,v:1.15+r()*.35}); d.q.push(b); }
   return {D,k:0,t:0,done:false}; }
@@ -124,7 +124,7 @@ export function createCrowd({scene,U,st,wx,foc,cam,small,train,solid,chunks,insi
   // настоящая тень: солнце видит того же человека со своей стороны, и его силуэт ложится в общую карту теней. На .8 м ближе к солнцу, потому что карта не видит тени ближе .84 м: иначе она начиналась бы не от ног
   const cast=add(M(vert('sB','(uBm>.5?0.:.8)','uniform float uBm; attribute vec4 iB; ','vec4 sB=uBm>.5?iB:iS;'),`uniform sampler2D tMen; varying vec2 vU; varying float vA; void main(){ if(vA<.5||texture2D(tMen,vU).a<.4) discard; gl_FragColor=vec4(1.); }`),0); cast.layers.set(1); /* для карты прожектора (uBm) свой рисунок iB: силуэт в полный рост со стороны фонаря, а не со стороны луны */ let F=null, L=[];
   // створка и тёмный проём у каждой двери вагона; пока закрыто, их нет и виден обычный вагон
-  const doors=[]; for(const [i,col] of [[2,'#244239'],[3,'#652a26']]) for(const s of [-1,1]) for(const x of [-5.65,5.65]){ if(!solid) break; const b=new Builder(), l=new Builder(); b.keep=l.keep=1; b.box(0,1.22,0,.9,1.92,.04,'#1e1614').box(0,1.22,s*.03,.9,.5,.03,'#5a3a26').box(0,1.22,s*.05,.9,.08,.05,'#c99a5a').box(0,2.9,s*.03,.3,.1,.03,'#ffd79a',2.5); l.box(0,1.2,0,.95,1.95,.05,col).box(0,2.3,s*.03,.5,.65,.03,'#23222c',1).box(-Math.sign(x)*.38,1.7,s*.04,.06,.7,.04,'#c99a5a'); const P=solid(b.geometry(),train[i].o), Q=solid(l.geometry(),train[i].o); P.position.set(x,0,s*1.50); Q.position.set(x,0,s*1.56); P.visible=Q.visible=false; doors.push({x,P,Q}); }
+  const doors=[]; for(const [i,col] of [[2,'#244239'],[3,'#652a26']]) for(const [s,x] of DOORSET[i]){ if(!solid) break; const b=new Builder(), l=new Builder(); b.keep=l.keep=1; b.box(0,1.22,0,.9,1.92,.04,'#1e1614').box(0,1.22,s*.03,.9,.5,.03,'#5a3a26').box(0,1.22,s*.05,.9,.08,.05,'#c99a5a').box(0,2.9,s*.03,.3,.1,.03,'#ffd79a',2.5); l.box(0,1.2,0,.95,1.95,.05,col).box(0,2.3,s*.03,.5,.65,.03,'#23222c',1).box(-Math.sign(x)*.38,1.7,s*.04,.06,.7,.04,'#c99a5a'); const P=solid(b.geometry(),train[i].o), Q=solid(l.geometry(),train[i].o); P.position.set(x,0,s*1.50); Q.position.set(x,0,s*1.56); P.visible=Q.visible=false; doors.push({x,P,Q}); }
   // ЛЮДИ ВНЕ ВОКЗАЛОВ: у домов, в деревнях и на городских улицах. Каждый участок в 60 м помнит своих
   const LIVE=new Set(['nl','fach','chalet','log','izba','yurt','clay','hutong','tibet','bazaar','haveli','kerala','tent','egypt','greek','fairy','ottoman','balkan','villa','hut','barn','chapel','church','camp','bench','halt','mill']), folk=new Map();
   const dry=(x,z)=>{ const y=K.height(x,z); return y>K.waterAt(x,z,K.biomeAt(x,z,{}).water)+.12&&!K.brookAt(x,z,1.5); }, off=(x,z)=>Math.abs(z-pathZ(x));
@@ -193,7 +193,7 @@ export function createCrowd({scene,U,st,wx,foc,cam,small,train,solid,chunks,insi
       for(const q of L){ const z=q.s*q.w, X=f.x+q.x*cs+z*sn, Z=Zc-q.x*sn+z*cs, lx=-q.full+7+14*Math.max(0,Math.round((q.x+q.full-7)/14))-q.x, lz=q.s*4.9-z, up=up1(q)/.3; q.f=q.w<1.95?Math.max(.05,(q.w-1.55)/.4):1;
         brolly(q,X,H0,Z,q.mode==='in'&&q.w<2.7||q.w<2.2); put(X,H0+up*.3,Z,q.a+a0,q.kind,pose(q,q.mv&&Math.hypot(q.vx,q.vz)>.22),q,q.f,[lx*cs+lz*sn,3.7,-lx*sn+lz*cs]); } }
     // пассажиры сидят на своих местах (seats.js). Снаружи их видно в окнах, а изнутри тех же людей рисует cabin.js
-    sitDown(dt); if(train&&!inside?.()) for(const c of chair){ if(!c||c.p.back) continue; const o=train[c.p.r].o; o.updateMatrixWorld(); v3.set(c.p.x,c.p.y-.13,c.p.z).applyMatrix4(o.matrixWorld); const m=o.matrixWorld.elements; put(v3.x,v3.y,v3.z,c.a+Math.atan2(-m[2],m[0]),c.kind,sitPose(c),c,c.f,[0,1.6,0],0,PXS/PX); }
+    sitDown(dt); if(train&&!inside?.()) for(const c of chair){ if(!c) continue; const o=train[c.p.r].o; o.updateMatrixWorld(); v3.set(c.p.x,c.p.y-.13,c.p.z).applyMatrix4(o.matrixWorld); const m=o.matrixWorld.elements; put(v3.x,v3.y,v3.z,c.a+Math.atan2(-m[2],m[0]),c.kind,sitPose(c),c,c.f,[0,1.6,0],0,PXS/PX); }
     skate(dt);
     roam(dt); greet(dt); for(const q of world) brolly(q,q.x,q.y,q.z), put(q.x,q.y,q.z,q.a,q.kind,pose(q,q.mv),q,q.f,[0,30,0]);
     if(boats) for(const q of boats.crew) brolly(q,q.x,q.y,q.z), put(q.x,q.y,q.z,q.a,q.kind,q.stp<2&&say(q,U.uTime.value)?P.TALK:q.stp<2&&tel(q)?P.TEL:q.stp,q,q.f,[0,30,0]);
