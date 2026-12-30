@@ -5,8 +5,8 @@ import { SMOG, GARES, CASTLE, gareAt, placeX, W, BIOMES, END, STATION, T, rng, l
 import { addShapes, dress, windows } from './homes.js';
 import { addFinds } from './finds.js';
 import { PLACES } from './places.js';
-import { canals } from './canals.js';
-import { gare, addStations, stationShapes } from './stations.js'; import { addTour } from './tour.js';
+import { canals } from './canals.js'; import { findWindows } from './winlight.js';
+import { gare, addStations, stationShapes } from './stations.js'; import { addTour } from './tour.js'; import { addHulls } from './hulls.js';
 import { streetShapes, streets, railLight, crossLight, gateBox } from './street.js';
 const M=new THREE.Matrix4(), Q=new THREE.Quaternion(), E=new THREE.Euler(), P=new THREE.Vector3(), S=new THREE.Vector3(), C=new THREE.Color(), V=new THREE.Vector3(), N3=new THREE.Matrix3();
 const geo = {}, RUST=new THREE.Color('#7a4a34');
@@ -20,6 +20,7 @@ geo.ring = flat(new THREE.TorusGeometry(1,.13,4,14)); geo.ball = flat(new THREE.
 { const s=new THREE.Shape(); s.moveTo(-.5,0); s.lineTo(.5,0); s.lineTo(0,1); const g=new THREE.ExtrudeGeometry(s,{depth:1,bevelEnabled:false}); g.translate(0,0,-.5); geo.roof=flat(g); }
 addShapes(THREE,geo,flat); streetShapes(THREE,geo,flat); stationShapes(THREE,geo,flat);
 
+const LOWCAST=-.0002;
 export class Builder {
   constructor(){ this.p=[];this.n=[];this.c=[];this.e=[]; this.q=[]; this.o=new THREE.Matrix4(); this.base=0; this.vents=[]; }
   at(x,y,z,ry=0,rz=0){ this.o.compose(P.set(x,y,z),Q.setFromEuler(E.set(0,ry,rz,'YXZ')),S.set(1,1,1)); this.base=y; return this; }
@@ -116,6 +117,7 @@ export function sails(){ const b=new Vox(); for(let k=0;k<4;k++){ const a=k*Math
 const CHIM={ship:[14.5,14.6],trawler:[2.4,4.8],nl:[1.6,6.4],log:[1.3,5.4],izba:[1.2,5.2],yurt:[0,3.4]}, models=new Map();
 dress(HOMES,rng); addFinds(HOMES);
 export const kinds=()=>Object.keys(HOMES);
+export const AFLOAT=new Set(['gondola','canoe','felucca','dhow','houseboat','trawler','boat']); // эти лодки плавают сами, их рисует boats.js
 export function homeModel(k,v){ const id=k+v; if(!models.has(id)){ const b=new Vox(0), r=rng((v>7?v-4:v)*17+5); if(v>3) b.dead=1; if(v>7) b.lit=1; HOMES[k](b,r); if(k!=='balloon') b.legs(); models.set(id,b.unstick().bake()); } return models.get(id); }
 const hcache=new Map();
 // список построек участка: координаты нужны и домам, и траве, и свету на земле
@@ -194,7 +196,7 @@ function shed(b,L,W,H,r){ const C='#8f5242', C2='#7a4436', S='#b9a688', G='#2a28
   b.mat(SHINGLE).add('roof',0,H,0,2*W+1.4,3.2,L+1.2,'#5d5660',0,0,Math.PI/2).mat(0); for(const s of [-1,1]) for(let i=0;i<n*2;i++) if(r()<.7) b.box(-L*.36+i*L*.72/(n*2-1),H+2.75,s*1.25,L*.72/(n*2)*.8,.8,.08,gl[r()*4|0]); b.box(0,H+2.5,0,L*.76,1.15,2.4,'#4a4650').add('roof',0,H+3.65,0,3.2,.9,L*.78,'#5d5660',0,0,Math.PI/2); for(let i=0;i<4;i++) b.add('cyl8',-L*.42+i*L*.28,H+2.9,W*.55,.35,2.6,.35,'#4a4650').add('cone',-L*.42+i*L*.28,H+4.4,W*.55,.6,.5,.6,'#3a3742'); for(let i=0;i<5;i++) b.add('rock',(r()-.5)*L,H+1,(r()<.5?-1:1)*W*.7,1,.5,.9,'#5a7a48'); }
 // мастерские: пилообразная крыша, труба
 function shop(b,r){ const C='#96584a', G='#2a2832'; b.mat(BRICK).box(0,-.6,0,27,7.2,14,C).mat(0).box(0,6.4,0,27.6,.4,14.6,'#b9a688'); for(let i=0;i<5;i++){ const x=-10.8+i*5.4; b.add('box',x+.5,8.1,0,5.6,.25,14,'#5d5660',0,0,0,.52).box(x-2.1,6.8,0,.2,2.6,13.6,'#6f8a94').mat(BRICK).box(x-.6,6.7,0,2.6,1.4,13.4,C).mat(0); for(const s of [-1,1]){ b.box(x,1.4,s*7.05,3,3,.16,G); for(let q=0;q<3;q++) if(r()<.6) b.box(x-1+q,1.6+(r()*3|0)*.9,s*7.16,.8,.8,.06,'#6f8a94'); } } b.box(13.55,0,0,.2,4.6,4,'#4f6a62'); b.mat(BRICK).add('cyl12',-11,9,-9.5,1.5,20,1.5,'#8a4f40').add('cyl12',-11,19.3,-9.5,1.75,1,1.75,'#6f3e34').mat(0); }
-addStations(HOMES); addTour(HOMES);
+addStations(HOMES); addTour(HOMES); addHulls(HOMES);
 // портал автотоннеля в склоне: каменная стена с аркой, внутри темно. Стоит там, где дорога упёрлась в гору
 function roadPortal(b,p,s,lamps){ const R=3.1, P=o=>{ const x=p.x(o); return [x,pathZ(x)+s*o]; }; let E=p.E, x, z, a; /* стена чуть повёрнута к рядам земли: выдвигаем её, пока склон не окажется за проёмом целиком */ for(let k=0;k<30;k++){ [x,z]=P(E); const [x1,z1]=P(E-4); a=Math.atan2(x1-x,z1-z); if([-1,1].every(q=>{ const X=x+Math.cos(a)*q*(R+.5), Z=z-Math.sin(a)*q*(R+.5); return (Z-pathZ(X))*s<p.E-1; })) break; E-=.25; } const S=2.4, top=6.7, W=6.1, D=5.5+(p.E-E)*1.6, st='#8b8593', st2='#a49dae';
   b.at(x,p.y(E),z,a); b.mat(0).box(0,-1,-D/2-.6,R*2+.2,top+.6,D,'#1d1a22').mat(BLOCK); for(const q of [-1,1]) b.box(q*(R+W)/2,-3,-D/2,W-R,top+3,D,st); b.box(0,S+R,-D/2,R*2,top-S-R,D,st);
@@ -273,12 +275,12 @@ function poleAt(x){ const z=pathZ(x)-5.6; if(canalD(x,z)<2||x>END-10||gareAt(x,3
 export function gateArm(){ const b=new Builder(); for(let i=0;i<8;i++) b.box(.45+i*.8,-.09,0,.8,.2,.14,i%2?'#f3efe8':'#d8453a'); b.box(-.5,-.2,0,.8,.42,.4,'#3a3742'); return b.geometry(); }
 export function solids(ci,CH){ const b=new Builder(), r=rng(ci*13+1), x0=ci*CH, spin=[], lamps=[], smoke=[], gates=[], wires=[], beams=[], vents=[]; b.panes=[]; b.rays=[]; b.motes=[]; b.flags=[];
   b.keep=1; // keep: не растворяется перед камерой (мосты, столбы, рельсы, мелочь). Растворяются только дома, вагоны и порталы тоннелей
-  // рельсы и шпалы
+  // рельсы и шпалы. LOWCAST: метка для теней прожектора, вдали их мелкие тени сливались в рябь (solidV, uBm)
   for(let i=0;i<CH;i++){ const x=x0+i+.5; if(x>END+14) break; const z=pathZ(x), a=-Math.atan(pathD(x)), y=trackY(x), g=Math.atan((trackY(x+1)-trackY(x-1))/2);
-    b.at(x,y,z,a,g).mat(-1); b.far=1; /* рельсы и шпалы видны на любом расстоянии */ b.box(0,-.3,0,.34,.2,3,'#5b4638'); b.far=0; /* -1: рельсы и шпалы никогда не растворяются перед камерой */ const L=1.03/Math.cos(a)/Math.cos(g); b.far=1; for(const s of [-1,1]) b.box(0,-.12,s*.78,L,.16,.13,'#8d8f9c'); b.far=0; b.mat(0); }
+    b.at(x,y,z,a,g).mat(-1); b.far=1; /* рельсы и шпалы видны на любом расстоянии */ b.box(0,-.3,0,.34,.2,3,'#5b4638',LOWCAST); b.far=0; /* -1: рельсы и шпалы никогда не растворяются перед камерой */ const L=1.03/Math.cos(a)/Math.cos(g); b.far=1; for(const s of [-1,1]) b.box(0,-.12,s*.78,L,.16,.13,'#8d8f9c',LOWCAST); b.far=0; b.mat(0); }
   // боковые пути: рельсы, стрелка, светофор, на разъезде стоят вагоны
   for(const f of near(x0+30).concat(near(x0),near(x0+CH-1)).filter((f,i,a)=>f.t==='fork'&&a.indexOf(f)===i)){ const put=(u,o=0)=>{ const x=f.x+f.dir*u; if(x<x0||x>=x0+CH) return 0; const m=sideSlope(f,x); b.at(x,trackY(x),pathZ(x)+sideTrack(f,x)+o*Math.hypot(1,m),-Math.atan(m)); return Math.hypot(1,m); };
-    for(let x=Math.max(x0+.5,Math.min(f.x,f.x+f.dir*f.len));x<Math.min(x0+CH,Math.max(f.x,f.x+f.dir*f.len));x+=1){ const o=Math.abs(sideTrack(f,x)??0), c=put((x-f.x)*f.dir); if(!c||o<.04) continue; b.mat(-1); if(o>1.7) b.box(0,-.3,0,.34,.2,3,'#5b4638'); else b.box(0,-.31,f.s*.9,.34,.2,1.8+o,'#5b4638'); for(const s of [-1,1]) b.box(0,-.121,s*.78,1.04*c,.16,.13,'#8d8f9c'); b.mat(0); }
+    for(let x=Math.max(x0+.5,Math.min(f.x,f.x+f.dir*f.len));x<Math.min(x0+CH,Math.max(f.x,f.x+f.dir*f.len));x+=1){ const o=Math.abs(sideTrack(f,x)??0), c=put((x-f.x)*f.dir); if(!c||o<.04) continue; b.mat(-1); if(o>1.7) b.box(0,-.3,0,.34,.2,3,'#5b4638',LOWCAST); else b.box(0,-.31,f.s*.9,.34,.2,1.8+o,'#5b4638',LOWCAST); for(const s of [-1,1]) b.box(0,-.121,s*.78,1.04*c,.16,.13,'#8d8f9c',LOWCAST); b.mat(0); }
     for(const u of f.loop?[3,f.len-3]:[3]) if(put(u,-f.s*2.7)){ b.box(0,-.4,0,.9,.35,.5,'#3a3742').box(0,-.1,0,.12,1.5,.12,'#26242e').add('cyl12',0,1.55,0,.34,.1,.34,'#d8453a',0,1.5708).box(.35,.3,0,.7,.08,.08,'#d8d4cf'); }
     for(const [u,o] of [[-14,2.9],[f.loop?f.len+0:26,f.loop?2.9:-3]]){ const x=f.x+f.dir*u; if(x<x0||x>=x0+CH) continue; /* светофор стоит сбоку от всех путей: берём ближайшее место, где до любого рельсового пути не меньше 2.8 */ const side=u<0?0:sideTrack(f,x)??0, off=[side+f.s*2.9,-f.s*2.9,side+f.s*3.6,-f.s*3.6,f.s*3.2,side+f.s*5].find(q=>Math.abs(q)>2.8&&Math.abs(sideDist(x,pathZ(x)+q))>2.7&&(!tunnelAt(x,6))&&!busy(x,4)); if(off===undefined) continue; const z=pathZ(x)+off; b.at(x,trackY(x),z,-Math.atan(pathD(x))); (globalThis.SEMA??=[]).push([x,z]); b.keep=1; railLight(b,u<0); lamps.push([x,trackY(x)+3.8,z,2.2]); }
     if(f.loop){ const n=2+(f.k|0)%3; for(let i=0;i<n;i++) if(put(80+i*10.4)){ b.keep=1; const k=(f.k*7+i*3|0)%3, col=['#8a4a36','#5d6a4a','#4c5a72'][(f.k+i|0)%3]; b.box(0,.7,0,9.2,.3,2.3,'#2b2933'); for(const x of [-3,3]) for(const q of [-.8,.8]) for(const s of [-1,1]) b.add('cyl12',x+q,.42,s*.8,.44,.2,.44,'#1f1d26',0,1.5708); b.box(-4.9,.75,0,.6,.2,.3,'#1f1d26').box(4.9,.75,0,.6,.2,.3,'#1f1d26');
@@ -314,14 +316,14 @@ export function solids(ci,CH){ const b=new Builder(), r=rng(ci*13+1), x0=ci*CH, 
     const at=(p,y,z)=>[p.x+Math.sin(p.a)*z,p.y+y,p.z+Math.cos(p.a)*z], D=q.x-p.x, n=Math.round(D/2.5); for(const [y,z] of ARMS){ const A=at(p,y,z), B=at(q,y,z), sag=.55+D*D*.0011; for(let k=0;k<n;k++) for(const t of [k/n,(k+1)/n]) wires.push(lerp(A[0],B[0],t),lerp(A[1],B[1],t)-4*sag*t*(1-t),lerp(A[2],B[2],t)); } }
   // высоковольтная линия вдали: опоры и провода, которые провисают
   const hv=[]; for(let k=Math.floor((x0-20)/HV.X);k*HV.X+20<x0+CH;k++){ const p=pylonAt(k); if(!p||p.x<x0) continue; b.keep=1; b.put(homeModel('pylon',0),p.x,p.y,p.z,p.a); const q=pylonAt(k+1)||pylonAt(k+2); if(!q||q.x-p.x>200) continue; const at=(p,y,z)=>[p.x+Math.sin(p.a)*z,p.y+y,p.z+Math.cos(p.a)*z], D=q.x-p.x, n=Math.round(D/6); for(const [y,z] of [[14.8,5.6],[14.8,-5.6],[18.2,4.2],[18.2,-4.2]]){ const A=at(p,y,z), B=at(q,y,z), sag=D*D*.00042; for(let i=0;i<n;i++) for(const t of [i/n,(i+1)/n]) hv.push(lerp(A[0],B[0],t),lerp(A[1],B[1],t)-4*sag*t*(1-t),lerp(A[2],B[2],t)); } }
-  for(const h of homesFor(ci,CH)){ const M=homeModel(h.kind,h.seed%4+(h.dead?h.lived?8:4:0)); if(M.top===undefined){ M.top=0; for(let i=1;i<M.p.length;i+=3) M.top=Math.max(M.top,M.p[i]); } b.keep=M.top<4.5?1:0; b.put(M,h.x,h.y,h.z,h.ry); b.keep=1; if(h.kind==='turbine') spin.push({k:1,x:h.x+2.6*Math.cos(h.ry),y:h.y+24.2,z:h.z-2.6*Math.sin(h.ry),ry:h.ry}); if(h.kind==='mill') spin.push({x:h.x+Math.cos(h.ry)*2.6,y:h.y+7.7,z:h.z-Math.sin(h.ry)*2.6,ry:h.ry});
+  for(const h of homesFor(ci,CH)){ if(AFLOAT.has(h.kind)&&!h.dead) continue; const M=homeModel(h.kind,h.seed%4+(h.dead?h.lived?8:4:0)); if(M.top===undefined){ M.top=0; for(let i=1;i<M.p.length;i+=3) M.top=Math.max(M.top,M.p[i]); } b.keep=M.top<4.5?1:0; b.put(M,h.x,h.y,h.z,h.ry); b.keep=1; if(h.kind==='turbine') spin.push({k:1,x:h.x+2.6*Math.cos(h.ry),y:h.y+24.2,z:h.z-2.6*Math.sin(h.ry),ry:h.ry}); if(h.kind==='mill') spin.push({x:h.x+Math.cos(h.ry)*2.6,y:h.y+7.7,z:h.z-Math.sin(h.ry)*2.6,ry:h.ry});
     if(!h.dead||h.lived) M.vents.forEach(([x,y,z,k],i)=>{ if(k>1||(h.seed*13+i*7+ci)%10<7){ const c=Math.round(Math.cos(h.ry)), s=Math.round(Math.sin(h.ry)); vents.push([h.x+x*c+z*s,h.y+y,h.z-x*s+z*c,h.smoke?k*1.45:k]); } });
     if(h.kind==='camp') smoke.push([h.x+1.8*Math.cos(h.ry),h.y+1.2,h.z-1.8*Math.sin(h.ry)]); else if(h.kind==='ship') smoke.push([h.x-CHIM[h.kind][0]*Math.cos(h.ry),h.y+CHIM[h.kind][1],h.z+CHIM[h.kind][0]*Math.sin(h.ry)]);
     if(h.kind==='light') beams.push([h.x,h.y+20.4,h.z]); if(h.light) lamps.push([h.x,h.y+(h.kind==='light'?17:h.kind==='crane'?12:2),h.z,h.light*(h.kind==='block'||h.kind==='sky'?0:5)]); }
   // вход в убежище
   streets(b,ci,x0,CH,lamps);
-  b.sort(); const G=b.geometry(x0); G.userData.lod=b.lod;
-  return { geometry:G, spin, lamps, smoke, gates, wires, hv, beams, vents, panes:b.panes, rays:b.rays, motes:b.motes, flags:b.flags }; }
+  const wins=findWindows(b,(x,z)=>height(x,z,true)); b.sort(); const G=b.geometry(x0); G.userData.lod=b.lod;
+  return { geometry:G, wins, spin, lamps, smoke, gates, wires, hv, beams, vents, panes:b.panes, rays:b.rays, motes:b.motes, flags:b.flags }; }
 
 // ---------- ПОЕЗД ----------
 // Старый паровоз, который переоборудовали для долгой дороги. Длина в условных метрах, ось x смотрит вперёд.
